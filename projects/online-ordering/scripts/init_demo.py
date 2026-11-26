@@ -2,6 +2,7 @@
 from datetime import datetime
 from getpass import getpass
 import json
+import os
 from pathlib import Path
 from werkzeug.security import generate_password_hash
 
@@ -10,7 +11,7 @@ destination = root / "data"
 seeds = root / "data_seed"
 if any(destination.glob("*.json")):
     raise SystemExit("教学数据已存在。请选用新的练习目录。")
-password = getpass("设置本地教学管理员密码（至少 12 位）：")
+password = os.environ.get("DEMO_ADMIN_PASSWORD") or getpass("设置本地教学管理员密码（至少 12 位）：")
 if len(password) < 12:
     raise SystemExit("请设置至少 12 位的密码。")
 destination.mkdir(exist_ok=True)
