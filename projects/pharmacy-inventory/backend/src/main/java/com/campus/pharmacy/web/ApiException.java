@@ -1,0 +1,1 @@
+package com.campus.pharmacy.web; public class ApiException extends RuntimeException { private final int status; public ApiException(String m){this(400,m);} public ApiException(int s,String m){super(m);status=s;} public int getStatus(){return status;} }

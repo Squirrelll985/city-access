@@ -1,0 +1,263 @@
+/* ==========================================================
+   喵趣管理后台 · 基础样式
+   深色侧栏 + 暖白内容区，与用户端同一套品牌色
+   ========================================================== */
+
+:root {
+  --ink: #201d19;
+  --ink-2: #4b443c;
+  --ink-3: #857c70;
+  --ink-4: #b5ac9e;
+  --bg: #f7f4ef;
+  --card: #ffffff;
+  --line: #ece5da;
+  --orange: #e8703a;
+  --orange-d: #cf5a27;
+  --orange-l: #fbeade;
+  --sage: #6f9c7c;
+  --gold: #c9973f;
+  --red: #c9524b;
+  --blue: #4d7f93;
+  --radius: 14px;
+  --shadow: 0 2px 14px rgba(60, 46, 32, 0.05);
+  --sans: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ---------- 通用卡片 ---------- */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.panel-head .hint {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.panel-body {
+  padding: 18px 20px;
+}
+
+/* ---------- 页面标题 ---------- */
+.page-head {
+  margin-bottom: 18px;
+}
+
+.page-head h2 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.page-head p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* ---------- 筛选工具条 ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar .grow {
+  flex: 1;
+}
+
+/* ---------- 表格 ---------- */
+.el-table {
+  --el-table-border-color: var(--line);
+  --el-table-header-bg-color: #faf7f2;
+  --el-table-header-text-color: #4b443c;
+  --el-table-row-hover-bg-color: #fdf8f2;
+  font-size: 13px;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 700;
+}
+
+.cell-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #f4efe7;
+}
+
+.cell-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cell-sub {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+/* ---------- 状态点 ---------- */
+.dot-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.dot-tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+
+.dot-tag.ok i { background: var(--sage); }
+.dot-tag.warn i { background: var(--gold); }
+.dot-tag.danger i { background: var(--red); }
+.dot-tag.info i { background: var(--blue); }
+
+/* ---------- 统计卡 ---------- */
+.stat-card {
+  position: relative;
+  padding: 20px 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.stat-card .label {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.stat-card .value {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.stat-card .sub {
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+.stat-card .icon {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: var(--orange-l);
+  color: var(--orange-d);
+}
+
+/* ---------- Element Plus 主题 ---------- */
+.el-button--primary {
+  --el-button-bg-color: var(--orange);
+  --el-button-border-color: var(--orange);
+  --el-button-hover-bg-color: var(--orange-d);
+  --el-button-hover-border-color: var(--orange-d);
+  --el-button-active-bg-color: var(--orange-d);
+  --el-button-active-border-color: var(--orange-d);
+}
+
+.el-link.el-link--primary {
+  --el-link-text-color: var(--orange-d);
+  --el-link-hover-text-color: var(--orange);
+}
+
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--orange) !important;
+}
+
+.el-dialog {
+  border-radius: var(--radius) !important;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--line);
+  margin-right: 0 !important;
+  padding-bottom: 14px !important;
+}
+
+.el-dialog__title {
+  font-size: 15px !important;
+  font-weight: 700;
+  color: var(--ink) !important;
+}
+
+.el-tabs__item.is-active {
+  color: var(--orange) !important;
+}
+
+.el-tabs__active-bar {
+  background: var(--orange) !important;
+}
+
+.el-form-item__label {
+  color: var(--ink-2);
+  font-weight: 500;
+}

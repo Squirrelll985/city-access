@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>后台登录 - {{ site.SITE_NAME }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<div class="admin-login">
+    <div class="login-box">
+        <div class="logo">
+            <span class="mark">CS</span>
+            <span>
+                <b>计算机科学与技术专业</b>
+                <i>NEWS ADMINISTRATION</i>
+            </span>
+        </div>
+        <h1>后台管理登录</h1>
+        <p class="sub">请使用管理员或编辑账号登录</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}
+                <div class="flash {{ category }}">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+        <form method="post" action="{{ url_for('admin.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="field">
+                <label for="username">账号</label>
+                <input type="text" id="username" name="username" required autofocus placeholder="请输入账号">
+            </div>
+            <div class="field">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required placeholder="请输入密码">
+            </div>
+            <button type="submit">登 录</button>
+        </form>
+        <a class="back" href="{{ url_for('front.index') }}">← 返回网站首页</a>
+    </div>
+</div>
+</body>
+</html>

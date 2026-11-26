@@ -1,0 +1,25 @@
+gen:
+  seed: 42
+  start_date: "2021-01-01"
+  end_date: "2025-12-31"
+  n_products: 30
+  n_markets: 20
+  dirty_rate: 0.05
+  sample_rows: 0          # >0 时只输出前 N 行，用于小样本验证链路
+
+dwd:
+  iqr_factor: 1.5
+  outlier_multiplier: 10.0
+  fill_window_days: 7
+
+spark:
+  app_name: agri-price
+  master: "local[*]"
+  driver_memory: 8g
+  shuffle_partitions: 24
+  log_level: WARN
+
+model:
+  gbt_max_iter: 30
+  gbt_max_depth: 5
+  train_ratio: 0.8

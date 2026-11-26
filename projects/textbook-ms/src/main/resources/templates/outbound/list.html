@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('发放出库')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('outbound')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('教材发放出库')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/outbound/list}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="出库单号 / 领用单号 / 班级"
+                               th:value="${kw}"/>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/outbound/list}">重置</a>
+                    </div>
+                    <a class="btn" th:href="@{/outbound/issue}">+ 发放教材</a>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>出库单号</th>
+                        <th>出库日期</th>
+                        <th>来源领用单</th>
+                        <th>领用班级</th>
+                        <th>院系</th>
+                        <th>出库类型</th>
+                        <th class="num">品种数</th>
+                        <th class="num">出库册数</th>
+                        <th class="num">金额</th>
+                        <th>经办人</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${list}">
+                        <td th:text="${o.out_no}">CK</td>
+                        <td th:text="${#dates.format(o.out_date, 'yyyy-MM-dd')}">2025-01-01</td>
+                        <td th:text="${o.req_no == null ? '—' : o.req_no}">—</td>
+                        <td th:text="${o.class_name == null ? '—' : o.class_name}">—</td>
+                        <td th:text="${o.dept_name == null ? '—' : o.dept_name}">—</td>
+                        <td th:text="${o.out_type}">领用出库</td>
+                        <td class="num" th:text="${o.item_count}">0</td>
+                        <td class="num" th:text="${o.total_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(o.total_amount, 1, 2)}">0.00</td>
+                        <td th:text="${o.operator_name}">经办人</td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/outbound/view/{id}(id=${o.out_id})}">明细</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="11" class="empty">没有符合条件的出库单</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

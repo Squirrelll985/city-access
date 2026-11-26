@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的成绩 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let terms = [];
+
+    (async function () {
+        await boot('student', 'score', '我的成绩');
+        const [list, summary] = await Promise.all([
+            api('/api/my/scores'),
+            api('/api/my/summary')
+        ]);
+        terms = [...new Set(list.map(s => s.term))];
+        renderShell(summary);
+        renderTable(list);
+    })();
+
+    function renderShell(sum) {
+        const cards = [
+            { label: '已修课程', num: sum.courseCount, unit: '门', icon: 'book' },
+            { label: '平均成绩', num: sum.avgScore, unit: '分', icon: 'chart' },
+            { label: '已获学分', num: sum.passedCredit, unit: '学分', icon: 'id' },
+            { label: '不及格门数', num: sum.failCount, unit: '门', icon: 'bell' }
+        ].map(c => `
+            <div class="stat-card">
+                <div class="label">${c.label}</div>
+                <div class="num">${c.num}<span class="unit">${c.unit}</span></div>
+                <div class="ico">${ICONS[c.icon]}</div>
+            </div>`).join('');
+
+        const termOptions = terms.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>我的成绩</h2>
+                <p>成绩由任课教师录入、教务处审核，如对成绩有疑问请在一周内向教务处申请复核。</p>
+            </div>
+            <div class="stat-grid">${cards}</div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <select class="select" id="termSelect" onchange="loadByTerm()">
+                            <option value="">全部学期</option>${termOptions}
+                        </select>
+                        <span style="font-size:12px;color:#9aa4b2">按学期筛选查看成绩</span>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>课程编号</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>任课教师</th>
+                            <th>学期</th>
+                            <th>成绩</th>
+                            <th>考试日期</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+            </div>`;
+    }
+
+    async function loadByTerm() {
+        const term = document.getElementById('termSelect').value;
+        const list = await api('/api/my/scores' + (term ? '?term=' + encodeURIComponent(term) : ''));
+        renderTable(list);
+    }
+
+    function renderTable(list) {
+        const tbody = document.getElementById('tbody');
+        if (!list || list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8"><div class="empty">暂无成绩记录</div></td></tr>`;
+            return;
+        }
+        tbody.innerHTML = list.map((s, i) => `
+            <tr>
+                <td class="mono">${i + 1}</td>
+                <td class="mono">${esc(s.courseNo)}</td>
+                <td>${esc(s.courseName)}</td>
+                <td class="mono">${s.credit}</td>
+                <td>${esc(s.teacher || '—')}</td>
+                <td class="mono">${esc(s.term)}</td>
+                <td>${scoreBadge(s.score)}</td>
+                <td class="mono">${fmtDate(s.examTime)}</td>
+            </tr>`).join('');
+    }
+</script>
+</body>
+</html>

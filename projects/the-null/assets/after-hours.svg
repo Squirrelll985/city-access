@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" fill="none">
+<defs><linearGradient id="a" y2="1"><stop stop-color="#070914"/><stop offset=".48" stop-color="#211132"/><stop offset="1" stop-color="#070812"/></linearGradient><linearGradient id="r" x2="1"><stop stop-color="#fd3059"/><stop offset="1" stop-color="#9b0e39"/></linearGradient><linearGradient id="b" x2="1"><stop stop-color="#1267c7"/><stop offset="1" stop-color="#131b56"/></linearGradient><radialGradient id="glow"><stop stop-color="#ff365c" stop-opacity=".85"/><stop offset="1" stop-color="#ff174d" stop-opacity="0"/></radialGradient><pattern id="tile" width="92" height="92" patternUnits="userSpaceOnUse"><path d="M0 46 46 0l46 46-46 46z" stroke="#e6d7f2" stroke-opacity=".35"/><path d="M0 0h92v92H0z" stroke="#dfd1ea" stroke-opacity=".14"/></pattern></defs>
+<path fill="url(#a)" d="M0 0h960v1200H0z"/><ellipse cx="485" cy="387" rx="418" ry="438" fill="url(#glow)"/>
+<path fill="#080b18" d="M0 0h960v311L0 470z"/><path fill="#10152b" d="M0 0h400v645H0z"/><path fill="#091329" d="M620 0h340v650H620z"/>
+<path d="M45 0v670M166 0v620M285 0v580M676 0v590M804 0v604M916 0v640" stroke="#78a9e8" stroke-opacity=".25" stroke-width="9"/>
+<path d="M0 172h960M0 335h960M0 503h960" stroke="#a3b9e1" stroke-opacity=".17" stroke-width="6"/>
+<path fill="#ee264f" d="M331 155h305v492H331z"/><path fill="#250d27" d="M357 179h254v451H357z"/>
+<path d="M380 211h207M380 242h207M380 273h207M380 304h207" stroke="#ed244f" stroke-opacity=".75" stroke-width="5"/>
+<path fill="#f62d55" d="M417 365q0-76 76-76t76 76v138H417z"/><path fill="#080b15" d="M448 405q0-41 44-41t44 41v98h-88z"/>
+<!-- pendants -->
+<g stroke="#dac49c" stroke-width="3"><path d="M207 0v153m-43 0h86l-17 49h-52z"/><path d="M745 0v118m-38 0h76l-15 43h-46z"/><path d="M831 0v172m-47 0h94l-18 52h-58z"/></g><path d="M164 153h86M707 118h76M784 172h94" stroke="#ffd391" stroke-width="8"/>
+<!-- person in negative space -->
+<ellipse cx="486" cy="635" rx="165" ry="20" fill="#ff244f" opacity=".34"/><circle cx="488" cy="417" r="31" fill="#070912"/><path fill="#080b14" d="M455 453q30-24 63 0l38 142-28 102h-62l-30-102z"/><path d="m457 482-61 82m126-80 53 49" stroke="#090c18" stroke-width="20" stroke-linecap="round"/><path d="M469 689 449 835m58-146 28 146" stroke="#090b14" stroke-width="18" stroke-linecap="round"/>
+<path fill="#101322" d="M0 745 960 668v532H0z"/><path fill="url(#tile)" d="M0 745 960 668v532H0z" opacity=".75"/>
+<path d="M0 911 960 836M0 1074l960-76" stroke="#ff345c" stroke-opacity=".47" stroke-width="4"/>
+<path d="M0 0h960v1200H0z" fill="url(#b)" opacity=".12"/>
+</svg>

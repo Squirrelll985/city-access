@@ -1,0 +1,79 @@
+<view class="page rooms-page">
+  <view class="rooms-head">
+    <view>
+      <view class="rooms-title">找一间安静的自习室</view>
+      <view class="rooms-sub">按楼宇与开放状态筛选，查看实时座位。</view>
+    </view>
+    <view class="open-switch {{openNow ? 'active' : ''}}" bindtap="toggleOpen">
+      <view class="switch-dot"></view>
+      <text>仅看开放</text>
+    </view>
+  </view>
+
+  <scroll-view class="chips-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="chips">
+      <view class="chip {{building === '' ? 'active' : ''}}" data-name="" bindtap="chooseBuilding">全部楼宇</view>
+      <view
+        wx:for="{{buildings}}"
+        wx:key="name"
+        class="chip {{building === item.name ? 'active' : ''}}"
+        data-name="{{item.name}}"
+        bindtap="chooseBuilding"
+      >{{item.name}}</view>
+      <view wx:if="{{favoriteOnly}}" class="chip active favorite-chip" bindtap="clearFavorite">我的收藏 ×</view>
+    </view>
+  </scroll-view>
+
+  <view class="list-head">
+    <text>{{rooms.length}} 间自习室</text>
+    <text class="list-tip">{{openNow ? '当前时段开放' : '按楼层排序'}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="room-loading">
+    <view class="card skeleton-card" wx:for="{{[1,2,3]}}" wx:key="*this">
+      <view class="skeleton-line short"></view>
+      <view class="skeleton-line"></view>
+      <view class="skeleton-line"></view>
+    </view>
+  </view>
+
+  <view wx:else class="rooms-list">
+    <view class="room-item card" wx:for="{{rooms}}" wx:key="id" data-id="{{item.id}}" bindtap="goRoom">
+      <view class="room-cover cover-{{item.cover}}">
+        <view class="cover-grid">
+          <view class="mini-seat"></view>
+          <view class="mini-seat filled"></view>
+          <view class="mini-seat"></view>
+          <view class="mini-seat"></view>
+          <view class="mini-seat filled"></view>
+          <view class="mini-seat"></view>
+          <view class="mini-seat"></view>
+          <view class="mini-seat"></view>
+          <view class="mini-seat filled"></view>
+        </view>
+        <view class="floor-label">{{item.building}} · {{item.floor}}F</view>
+        <view class="fav-btn {{item.favorite ? 'on' : ''}}" catchtap="toggleFavorite" data-id="{{item.id}}">{{item.favorite ? '★' : '☆'}}</view>
+      </view>
+      <view class="room-info">
+        <view class="room-title-row">
+          <view class="room-title">{{item.name}}</view>
+          <view class="status-dot {{item.openNow ? 'open' : ''}}"></view>
+        </view>
+        <view class="room-desc">{{item.description}}</view>
+        <view class="room-facts">
+          <view class="fact"><text class="fact-num">{{item.freeSeats}}</text><text class="fact-label">空闲</text></view>
+          <view class="fact"><text class="fact-num">{{item.totalSeats}}</text><text class="fact-label">总座位</text></view>
+          <view class="fact time-fact"><text class="fact-num small">{{item.openTime}}-{{item.closeTime}}</text><text class="fact-label">开放时间</text></view>
+          <view class="enter">选座 ›</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!rooms.length}}" class="empty card">
+      <text class="empty-mark">静</text>
+      <text class="empty-title">{{favoriteOnly ? '还没有收藏自习室' : '没有符合条件的自习室'}}</text>
+      <text>{{favoriteOnly ? '在自习室卡片上点星标即可收藏。' : '换个楼宇或关闭筛选条件再看看。'}}</text>
+    </view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

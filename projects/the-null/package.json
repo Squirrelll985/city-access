@@ -1,0 +1,11 @@
+{
+  "name": "the-null",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "THE NULL — an art-deco noir web artwork about a bright city and an empty body.",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "art": "node tools/make-deco.mjs"
+  }
+}

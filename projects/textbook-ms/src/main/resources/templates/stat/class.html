@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('班级领用台账')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('stat4')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('班级领用台账')}"></header>
+        <section class="content">
+            <div class="card">
+                <form class="toolbar" th:action="@{/stat/class}" method="get">
+                    <div class="filters">
+                        <span style="font-size:13px;color:#5b6976">班级名称</span>
+                        <input type="text" name="className" class="w-md" th:value="${className}"/>
+                        <button class="btn" type="submit">查询</button>
+                    </div>
+                    <div class="page-foot" style="margin:0">
+                        调用存储过程 sp_class_history(className)
+                    </div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>领用单号</th>
+                        <th>使用学期</th>
+                        <th>申请日期</th>
+                        <th class="num">申请册数</th>
+                        <th class="num">实发册数</th>
+                        <th class="num">领用金额（元）</th>
+                        <th class="center">单据状态</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${r.req_no}">LY</td>
+                        <td th:text="${r.term}">学期</td>
+                        <td th:text="${#dates.format(r.apply_date, 'yyyy-MM-dd')}">日期</td>
+                        <td class="num" th:text="${r.apply_qty}">0</td>
+                        <td class="num" th:text="${r.issue_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(r.amount, 1, 2)}">0.00</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${r.status == '已发放' ? 'badge-green' : (r.status == '已审核' ? 'badge-blue' : 'badge-orange')}"
+                                  th:text="${r.status}">状态</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="8" class="empty">该班级暂无领用记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

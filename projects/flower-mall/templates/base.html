@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ shop_name }} · 鲜花商城{% endblock %}</title>
+  <meta name="description" content="{{ shop_name }}鲜花商城，当日现扎鲜花、同城配送，玫瑰、百合、向日葵、康乃馨、绣球与干花礼盒。">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>满 199 元同城免配送费 · 每日 9:00 前下单当日送达</span>
+    <span class="topbar-right">
+      客服电话 {{ shop_phone }}
+      {% if current_user %}
+        <a href="{{ url_for('shop.profile') }}">{{ current_user.nickname or current_user.username }}</a>
+        <a href="{{ url_for('auth.logout') }}">退出</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">登录</a>
+        <a href="{{ url_for('auth.register') }}">注册</a>
+      {% endif %}
+    </span>
+  </div>
+</div>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="{{ url_for('shop.index') }}">
+      <span class="brand-cn">{{ shop_name }}</span>
+      <span class="brand-en">HUASHIJIAN FLORAL</span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="{{ url_for('shop.index') }}" class="{{ 'is-active' if request.path == '/' }}">首页</a>
+      <a href="{{ url_for('shop.product_list') }}" class="{{ 'is-active' if request.path.startswith('/product/list') }}">全部鲜花</a>
+      <div class="nav-item has-drop">
+        <span>花材分类</span>
+        <div class="drop-panel">
+          {% for c in nav_categories %}
+          <a href="{{ url_for('shop.product_list', category=c.slug) }}">{{ c.name }}<em>{{ c.cnt }}</em></a>
+          {% endfor %}
+        </div>
+      </div>
+      <a href="{{ url_for('shop.articles') }}" class="{{ 'is-active' if request.path.startswith('/article') }}">花语手记</a>
+      <a href="{{ url_for('shop.about') }}" class="{{ 'is-active' if request.path.startswith('/about') }}">关于我们</a>
+    </nav>
+
+    <div class="header-tools">
+      <form class="header-search" action="{{ url_for('shop.product_list') }}" method="get">
+        <input type="text" name="keyword" placeholder="搜索花材、场合" value="{{ request.args.get('keyword','') }}">
+        <button type="submit" aria-label="搜索">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        </button>
+      </form>
+      <a class="icon-btn" href="{{ url_for('shop.favorites') }}" title="我的收藏">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 3.7C19 15.6 12 20 12 20z"/></svg>
+      </a>
+      <a class="icon-btn cart-link" href="{{ url_for('shop.cart') }}" title="购物车">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h2l2.2 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L21 8H7"/><circle cx="10" cy="20" r="1.1"/><circle cx="18" cy="20" r="1.1"/></svg>
+        <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="菜单">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="flash-stack">
+    {% for cat, msg in msgs %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main class="page-main">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">{{ shop_name }}</div>
+      <p>一间开在海河边的花店。每天凌晨去花市挑花，下午在店里剪枝、扎束、写卡片。<br>我们相信花不必很贵，但一定要新鲜。</p>
+      <p class="footer-contact">电话 {{ shop_phone }}<br>{{ shop_address }}</p>
+    </div>
+    <div class="footer-col">
+      <h4>选购</h4>
+      {% for c in nav_categories[:5] %}
+      <a href="{{ url_for('shop.product_list', category=c.slug) }}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+    <div class="footer-col">
+      <h4>服务</h4>
+      <a href="{{ url_for('shop.product_list') }}">全部商品</a>
+      <a href="{{ url_for('shop.articles') }}">花语手记</a>
+      <a href="{{ url_for('shop.about') }}">配送与售后</a>
+      <a href="{{ url_for('shop.orders') }}">订单查询</a>
+    </div>
+    <div class="footer-col">
+      <h4>关于</h4>
+      <a href="{{ url_for('shop.about') }}">门店故事</a>
+      <a href="{{ url_for('shop.about') }}">花艺师团队</a>
+      <a href="{{ url_for('admin.login') }}">管理后台</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <span>© {{ now_year }} {{ shop_name }}鲜花商城 · 毕业设计作品，仅供教学演示</span>
+      <span>津ICP备 0000000 号</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

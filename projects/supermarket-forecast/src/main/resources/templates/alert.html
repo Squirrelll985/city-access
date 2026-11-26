@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('预警中心', ~{::section})}">
+<head><title>预警中心</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>系统每十分钟扫描一次库存，条件消失的预警会自动关闭</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="scan()">立即扫描</button>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi danger">
+            <div class="kpi-label">待处理预警</div>
+            <div class="kpi-value"><span th:text="${summary.unhandled}">0</span><small>条</small></div>
+            <div class="kpi-foot">处理完成后自动归档</div>
+        </div>
+        <div class="kpi warn">
+            <div class="kpi-label">低库存类预警</div>
+            <div class="kpi-value"><span th:text="${summary.lowStock}">0</span><small>条</small></div>
+            <div class="kpi-foot">库存低于再订货点</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">补货建议</div>
+            <div class="kpi-value"><span th:text="${pendingPlanCount}">0</span><small>单</small></div>
+            <div class="kpi-foot">待确认的补货计划</div>
+        </div>
+        <div class="kpi accent">
+            <div class="kpi-label">库存预警商品</div>
+            <div class="kpi-value"><span th:text="${alertCount}">0</span><small>个</small></div>
+            <div class="kpi-foot">建议优先处理高等级预警</div>
+        </div>
+    </div>
+
+    <div class="card-panel">
+        <form class="filter-bar" th:action="@{/alert}" method="get">
+            <select class="form-select" name="alertType">
+                <option value="">全部类型</option>
+                <option value="LOW_STOCK" th:selected="${alertType == 'LOW_STOCK'}">低库存</option>
+                <option value="OVER_STOCK" th:selected="${alertType == 'OVER_STOCK'}">库存积压</option>
+                <option value="SLOW_MOVING" th:selected="${alertType == 'SLOW_MOVING'}">商品滞销</option>
+            </select>
+            <select class="form-select" name="status">
+                <option value="">全部状态</option>
+                <option value="0" th:selected="${status != null and status == 0}">待处理</option>
+                <option value="1" th:selected="${status != null and status == 1}">已处理</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">查询</button>
+            <a class="btn btn-light btn-sm" th:href="@{/alert}">重置</a>
+        </form>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:150px">产生时间</th>
+                    <th>预警内容</th>
+                    <th style="width:96px">类型</th>
+                    <th style="width:76px">级别</th>
+                    <th style="width:80px">状态</th>
+                    <th style="width:80px">处理人</th>
+                    <th style="width:80px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${page.rows}">
+                    <td th:text="${#strings.substring(a.createTime, 0, 16)}">时间</td>
+                    <td>
+                        <div class="name-cell" th:text="${a.title}">标题</div>
+                        <small class="text-secondary" th:text="${a.content}">内容</small>
+                    </td>
+                    <td>
+                        <span class="tag tag-red" th:if="${a.alertType == 'LOW_STOCK'}">低库存</span>
+                        <span class="tag tag-amber" th:if="${a.alertType == 'OVER_STOCK'}">库存积压</span>
+                        <span class="tag tag-blue" th:if="${a.alertType == 'SLOW_MOVING'}">商品滞销</span>
+                    </td>
+                    <td>
+                        <span class="tag tag-red" th:if="${a.alertLevel == 'HIGH'}">高</span>
+                        <span class="tag tag-amber" th:if="${a.alertLevel == 'MID'}">中</span>
+                        <span class="tag tag-gray" th:if="${a.alertLevel == 'LOW'}">低</span>
+                    </td>
+                    <td>
+                        <span class="tag tag-red" th:if="${a.status == 0}">待处理</span>
+                        <span class="tag tag-green" th:if="${a.status == 1}">已处理</span>
+                    </td>
+                    <td th:text="${a.handler == null ? '—' : a.handler}">—</td>
+                    <td>
+                        <button class="link-btn" th:if="${a.status == 0}" data-act="handle"
+                                th:attr="data-id=${a.id}">标记处理</button>
+                        <span class="text-secondary" th:if="${a.status == 1}">—</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="7" class="empty">当前没有预警记录</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}"
+                   th:href="@{/alert(page=${page.pageNum - 1}, size=${page.pageSize}, alertType=${alertType}, status=${status})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}"
+                   th:href="@{/alert(page=${page.pageNum + 1}, size=${page.pageSize}, alertType=${alertType}, status=${status})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    function scan() {
+        App.post('/api/alert/scan').then(function (r) {
+            if (r) {
+                App.toast('扫描完成，新增 ' + r.data + ' 条预警', 'ok');
+                setTimeout(function () { location.reload(); }, 600);
+            }
+        });
+    }
+
+    function handle(id) {
+        App.post('/api/alert/handle/' + id).then(function (r) {
+            if (r) {
+                App.toast('预警已处理', 'ok');
+                setTimeout(function () { location.reload(); }, 500);
+            }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act="handle"]');
+        if (btn) {
+            handle(btn.dataset.id);
+        }
+    });
+</script>
+</section>
+</body>
+</html>

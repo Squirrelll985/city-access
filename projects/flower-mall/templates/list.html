@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ current_cat.name if current_cat else '全部鲜花' }} · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="{{ url_for('shop.index') }}">首页</a><span>/</span>
+      {% if current_cat %}<a href="{{ url_for('shop.product_list') }}">全部鲜花</a><span>/</span>{{ current_cat.name }}
+      {% elif keyword %}搜索结果{% else %}全部鲜花{% endif %}
+    </div>
+    <h1>{{ current_cat.name if current_cat else ('搜索：' + keyword if keyword else '全部鲜花') }}</h1>
+    <p>{{ current_cat.intro if current_cat else '共 ' ~ total ~ ' 件花礼，每日现扎，同城三小时送达。' }}</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="list-layout">
+    <aside class="list-side">
+      <div class="filter-block">
+        <h4>花材分类</h4>
+        <div class="filter-list">
+          <a class="{{ 'is-on' if not category_slug }}" href="{{ url_for('shop.product_list', keyword=keyword or None, sort=sort) }}">全部<em>{{ total if not category_slug else '' }}</em></a>
+          {% for c in categories %}
+          <a class="{{ 'is-on' if category_slug == c.slug }}"
+             href="{{ url_for('shop.product_list', category=c.slug, keyword=keyword or None, sort=sort) }}">{{ c.name }}<em>{{ c.cnt }}</em></a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4>价格区间</h4>
+        <div class="filter-list">
+          {% for label, value in [('150 元以下', '0-150'), ('150 - 250 元', '150-250'), ('250 - 350 元', '250-350'), ('350 元以上', '350-9999')] %}
+          <a class="{{ 'is-on' if price_range == value }}"
+             href="{{ url_for('shop.product_list', category=category_slug or None, price=value, keyword=keyword or None) }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4>送花场合</h4>
+        <div class="filter-list">
+          {% for label, value in [('爱情表达', '爱情'), ('生日礼物', '生日'), ('母亲节', '母亲'), ('婚礼', '婚礼'), ('开业乔迁', '开业'), ('家居装饰', '家居'), ('日常惊喜', '日常'), ('探望祝福', '探望')] %}
+          <a class="{{ 'is-on' if occasion == value }}"
+             href="{{ url_for('shop.product_list', category=category_slug or None, occasion=value, keyword=keyword or None) }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4>热门搜索</h4>
+        <div class="occasion-chips" style="gap:8px">
+          {% for w in hot_words %}
+          <a href="{{ url_for('shop.product_list', keyword=w) }}"
+             style="border-color:var(--line);color:var(--ink-2);padding:6px 12px;font-size:12px">{{ w }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="list-toolbar">
+        <span class="list-result">共 <em>{{ total }}</em> 件商品</span>
+        <div class="sort-tabs">
+          {% for key, label in [('default', '综合'), ('sales', '销量'), ('new', '上新'), ('price_asc', '价格↑'), ('price_desc', '价格↓')] %}
+          <a class="{{ 'is-on' if sort == key }}"
+             href="{{ url_for('shop.product_list', category=category_slug or None, keyword=keyword or None, price=price_range or None, occasion=occasion or None, sort=key) }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          {% include "_card.html" %}
+        {% endfor %}
+      </div>
+
+      {% if pages > 1 %}
+      <nav class="pager">
+        {% if page > 1 %}<a href="{{ url_for('shop.product_list', page=page-1, **query_args) }}">上一页</a>{% endif %}
+        {% for p in range(1, pages + 1) %}
+          {% if p == page %}<span class="is-on">{{ p }}</span>
+          {% elif p <= 2 or p > pages - 2 or (p - page)|abs <= 1 %}
+            <a href="{{ url_for('shop.product_list', page=p, **query_args) }}">{{ p }}</a>
+          {% elif p == 3 or p == pages - 2 %}<span class="is-off">…</span>
+          {% endif %}
+        {% endfor %}
+        {% if page < pages %}<a href="{{ url_for('shop.product_list', page=page+1, **query_args) }}">下一页</a>{% endif %}
+      </nav>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        <h3>没有找到合适的花</h3>
+        <p>换个关键词，或者直接看看热销款。</p>
+        <a class="btn btn-primary" href="{{ url_for('shop.product_list', sort='sales') }}">看看热销</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

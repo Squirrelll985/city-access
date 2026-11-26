@@ -1,0 +1,159 @@
+.profile-page { min-height: 100vh; background: var(--paper); }
+
+.profile-hero {
+  padding: 46rpx 34rpx 120rpx;
+  color: #f8f2e5;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(205, 172, 111, 0.25), transparent 38%),
+    linear-gradient(145deg, #18392b, #254d3a 72%);
+}
+.profile-top { display: flex; align-items: center; gap: 22rpx; }
+.profile-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: #d9c39b;
+  color: #234c3a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Songti SC", serif;
+  font-size: 40rpx;
+  border: 4rpx solid rgba(248, 242, 229, 0.2);
+}
+.profile-info { flex: 1; }
+.profile-name {
+  font-family: "Songti SC", serif;
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+.profile-no { margin-top: 5rpx; color: #b7c5ba; font-size: 21rpx; }
+.edit-entry {
+  padding: 8rpx 16rpx;
+  border: 1rpx solid rgba(248, 242, 229, 0.22);
+  border-radius: 22rpx;
+  color: #d8c6a6;
+  font-size: 20rpx;
+}
+.profile-quote {
+  margin-top: 32rpx;
+  color: #b8c7bc;
+  font-family: "Songti SC", serif;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+}
+
+.profile-body { margin-top: -90rpx; position: relative; z-index: 2; padding-top: 0; }
+
+.stats-card { padding: 28rpx 28rpx 8rpx; }
+.stats-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.stats-title { font-size: 24rpx; color: #606d63; }
+.stats-month { margin-top: 3rpx; color: #9da097; font-size: 19rpx; }
+.stats-big {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 60rpx;
+  line-height: 1;
+  color: var(--forest);
+}
+.stats-big text {
+  font-family: "PingFang SC", sans-serif;
+  font-size: 22rpx;
+  color: #8d9489;
+  margin-left: 5rpx;
+}
+.stats-grid {
+  margin-top: 24rpx;
+  padding: 20rpx 0 24rpx;
+  border-top: 1rpx solid #eee9dd;
+  display: flex;
+  align-items: center;
+}
+.stats-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.stats-num {
+  font-family: Georgia, serif;
+  font-size: 32rpx;
+  color: #304436;
+}
+.stats-num.small {
+  font-family: "PingFang SC", sans-serif;
+  font-size: 22rpx;
+  color: #4e5f53;
+}
+.stats-label { color: #9a9e95; font-size: 18rpx; margin-top: 4rpx; }
+.stats-line { width: 1rpx; height: 44rpx; background: #ebe6da; }
+
+.blacklist-card {
+  margin-top: 20rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 16rpx;
+  background: #f7e8e4;
+  border: 1rpx solid #ecd3cc;
+}
+.blacklist-title { color: #8c4035; font-size: 24rpx; font-weight: 600; }
+.blacklist-desc { color: #95625a; font-size: 20rpx; margin-top: 5rpx; line-height: 1.65; }
+
+.chart-unit { color: #a0a39a; font-size: 18rpx; }
+.chart-card {
+  position: relative;
+  padding: 10rpx 10rpx 2rpx;
+  min-height: 440rpx;
+}
+.chart-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #91978e;
+  font-size: 21rpx;
+}
+
+.menu-card { padding: 0 26rpx; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #efeadd;
+}
+.menu-item:last-child { border-bottom: 0; }
+.menu-icon {
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Songti SC", serif;
+  font-size: 25rpx;
+  flex: 0 0 66rpx;
+}
+.icon-green { background: #e8f0e9; color: #4b6c55; }
+.icon-gold { background: #f4e9d6; color: #8c6a37; }
+.icon-blue { background: #e8eef0; color: #59717a; }
+.icon-gray { background: #f0eee7; color: #70786f; }
+.menu-main { flex: 1; display: flex; flex-direction: column; }
+.menu-main text:first-child { font-size: 25rpx; color: #2f3d33; }
+.menu-sub { color: #9b9f96; font-size: 19rpx; margin-top: 3rpx; }
+.menu-arrow { color: #b3b4aa; font-size: 32rpx; }
+
+.logout-button {
+  margin-top: 34rpx;
+  height: 82rpx;
+  border-radius: 15rpx;
+  border: 1rpx solid #ded7c9;
+  background: #fffdf8;
+  color: #8f4c41;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-foot {
+  margin-top: 34rpx;
+  text-align: center;
+  color: #abadA3;
+  font-size: 18rpx;
+  letter-spacing: 1rpx;
+}

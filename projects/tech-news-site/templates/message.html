@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager_nav %}
+
+{% block title %}留言板 - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="wrap">
+        <div class="crumb"><a href="{{ url_for('front.index') }}">首页</a> / 留言板</div>
+        <h1>留言板</h1>
+        <p>欢迎对专业建设、网站功能提出意见与建议，留言经审核后公开显示。</p>
+    </div>
+</div>
+
+<div class="wrap message-layout">
+    <div class="form-card">
+        <h2>发表留言</h2>
+        <p class="hint">请填写真实有效的联系方式，便于我们回复。带 * 的为必填项。</p>
+        <form method="post" action="{{ url_for('front.message') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="field">
+                <label for="nickname">昵称 *</label>
+                <input type="text" id="nickname" name="nickname" maxlength="20" required placeholder="请输入您的昵称">
+            </div>
+            <div class="field">
+                <label for="email">邮箱</label>
+                <input type="email" id="email" name="email" maxlength="50" placeholder="用于接收回复提醒，可不填">
+            </div>
+            <div class="field">
+                <label for="content">留言内容 *</label>
+                <textarea id="content" name="content" rows="6" maxlength="500" required
+                          placeholder="请输入5至500字的留言内容"></textarea>
+            </div>
+            <button type="submit" class="btn btn-block">提交留言</button>
+        </form>
+    </div>
+
+    <div>
+        <div class="panel-head" style="border:0;padding:0 0 14px;">
+            <h3 style="font-size:17px;">最新留言</h3>
+            <span class="more">共 {{ pager.total }} 条</span>
+        </div>
+        <div class="msg-list">
+            {% for m in messages %}
+                <div class="msg-item">
+                    <div class="head">
+                        <span class="who">
+                            <span class="avatar">{{ m.nickname[0] }}</span>
+                            {{ m.nickname }}
+                        </span>
+                        <span class="time">{{ m.created_at|dt }}</span>
+                    </div>
+                    <div class="text">{{ m.content }}</div>
+                    {% if m.reply %}
+                        <div class="reply"><b>管理员回复：</b>{{ m.reply }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            {% if not messages %}
+                <div class="panel" style="padding:50px;text-align:center;color:#7b8794;">暂无留言，欢迎发表第一条留言。</div>
+            {% endif %}
+        </div>
+        {% if pager.pages > 1 %}{{ pager_nav(pager, page_url) }}{% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'admin/base.html' %}
+{% block title %}账号设置{% endblock %}
+{% block crumb %}后台管理 / 系统管理 / <b>账号设置</b>{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+    <section class="card">
+        <div class="card-head"><h2>当前账号</h2></div>
+        <div class="card-body">
+            <table class="table">
+                <tr><th style="width:110px;">用户名</th><td>{{ user.username }}</td></tr>
+                <tr><th>姓名</th><td>{{ user.real_name }}</td></tr>
+                <tr><th>角色</th><td>{{ '管理员' if user.role == 'admin' else '编辑' }}</td></tr>
+                <tr><th>注册时间</th><td>{{ user.created_at|dt }}</td></tr>
+                <tr><th>最后登录</th><td>{{ user.last_login|dt }}</td></tr>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>修改密码</h2></div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('admin.profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                    <label>原密码</label>
+                    <input type="password" name="old_password" required>
+                </div>
+                <div class="field">
+                    <label>新密码</label>
+                    <input type="password" name="new_password" required>
+                    <div class="help">长度不少于6位，建议包含字母与数字。</div>
+                </div>
+                <div class="field">
+                    <label>确认新密码</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
+                <button class="btn" type="submit">保存修改</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-head"><h2>操作日志</h2></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th style="width:180px;">时间</th><th>操作内容</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+                <tr><td class="muted">{{ log.created_at }}</td><td>{{ log.action }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

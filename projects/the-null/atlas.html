@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05060b">
+<title>The Night Atlas — THE NULL</title>
+<meta name="description" content="Six hundred structures, twenty-four districts, twelve windows still warm. Drag the night atlas and find the ones who are awake.">
+<link rel="stylesheet" href="deco.css?v=20261102a">
+<link rel="stylesheet" href="atlas.css?v=20261102b">
+<script>document.documentElement.classList.remove('no-js');</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a15a'/%3E%3Cpath d='M9 23 23 9' stroke='%23c9a15a'/%3E%3C/svg%3E">
+</head>
+<body class="page-atlas">
+<a class="skip" href="#atlas">Skip to the map</a>
+
+<header class="site-head is-stuck" data-head>
+  <div class="shell head-inner">
+    <a class="brand" href="index.html" aria-label="The Null, home">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <span class="brand-word">THE NULL</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="club.html"><i>01</i><span>Club</span></a>
+      <a href="ascent.html"><i>02</i><span>Ascent</span></a>
+      <a href="windows.html"><i>03</i><span>Windows</span></a>
+      <a href="film.html"><i>04</i><span>Film</span></a>
+      <a href="atlas.html" class="is-current"><i>05</i><span>Atlas</span></a>
+    </nav>
+    <div class="head-tools">
+      <button class="sound-btn" type="button" data-sound aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound off</span>
+      </button>
+      <button class="menu-btn" type="button" data-menu aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" data-menu-panel hidden>
+  <div class="menu-inner shell">
+    <p class="kicker">THE NULL / INDEX</p>
+    <nav aria-label="Menu">
+      <a href="index.html"><i>00</i>Lobby</a>
+      <a href="club.html"><i>01</i>Last Call</a>
+      <a href="ascent.html"><i>02</i>The Ascent</a>
+      <a href="windows.html"><i>03</i>Twelve Windows</a>
+      <a href="film.html"><i>04</i>No Arrival</a>
+      <a href="atlas.html" class="is-current"><i>05</i>The Night Atlas</a>
+    </nav>
+    <p class="menu-note">No map. No answer. Only distance.<br><span>越繁华的城市，越安静地空着。</span></p>
+  </div>
+</div>
+
+<main class="atlas-page" id="atlas">
+  <section class="atlas-stage" data-atlas-stage aria-labelledby="atlas-title">
+    <div class="atlas-sky" aria-hidden="true">
+      <i class="atlas-moon"></i>
+      <i class="atlas-stars"></i>
+    </div>
+
+    <div class="atlas-view" data-atlas-view>
+      <canvas class="atlas-canvas" data-atlas-canvas aria-hidden="true"></canvas>
+      <div class="atlas-hotspots" data-hotspots></div>
+      <div class="atlas-labels" data-labels aria-hidden="true"></div>
+      <div class="atlas-fog" aria-hidden="true"></div>
+      <div class="atlas-frame" aria-hidden="true"></div>
+    </div>
+
+    <div class="atlas-head">
+      <p class="kicker">Chapter 05 / the night atlas / 03:12 a.m.</p>
+      <h1 id="atlas-title" class="atlas-title">The Night <em>Atlas</em></h1>
+      <p class="atlas-intro">Hundreds of structures. Twenty-four districts. Twelve windows still warm. Drag the city; the ones who are awake will find you.</p>
+    </div>
+
+    <div class="atlas-hud">
+      <div class="atlas-count" aria-live="polite"><b data-found>00</b><span>of 12 warm windows</span></div>
+      <div class="atlas-dots" data-dots aria-hidden="true"></div>
+      <div class="atlas-hud-actions">
+        <button class="atlas-mini" type="button" data-focus>Find a warm window</button>
+        <button class="atlas-mini" type="button" data-reset-view>Reset view</button>
+      </div>
+    </div>
+
+    <div class="atlas-legend" aria-hidden="true">
+      <span><i class="dot warm"></i>someone is awake</span>
+      <span><i class="dot cold"></i>lit for show</span>
+      <span class="atlas-gesture">Drag to move · scroll to zoom</span>
+    </div>
+
+    <div class="atlas-zoom" aria-label="Map zoom">
+      <button type="button" data-zoom-in aria-label="Zoom in">+</button>
+      <button type="button" data-zoom-out aria-label="Zoom out">−</button>
+      <button type="button" data-zoom-fit aria-label="Fit the whole city">⤢</button>
+    </div>
+
+    <div class="atlas-compass" aria-hidden="true">
+      <span>N</span>
+      <i></i>
+      <small>31°13′ N / 121°28′ E</small>
+    </div>
+
+    <button class="atlas-drawer-toggle" type="button" data-drawer-open aria-expanded="false" aria-controls="census-drawer">
+      <span>The census</span><b data-toggle-count>00</b>
+    </button>
+
+    <div class="atlas-readout" aria-hidden="true">
+      <span>MEGACITY 07 / NIGHT ATLAS / SHEET 01</span>
+      <span>SCALE 1 : 2000</span>
+    </div>
+  </section>
+</main>
+
+<aside class="atlas-drawer" id="census-drawer" data-drawer aria-hidden="true" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <p class="kicker" id="drawer-title">The night census</p>
+    <button type="button" data-drawer-close aria-label="Close the census">×</button>
+  </div>
+  <p class="drawer-lede">Every voice we heard. The city has no idea.</p>
+  <ol class="drawer-list" data-drawer-list>
+    <li class="drawer-empty">No voices yet.<br><span>The windows are still deciding.</span></li>
+  </ol>
+  <div class="drawer-doors">
+    <p class="kicker">Doors answered</p>
+    <div class="door-chips" data-doors></div>
+  </div>
+  <button class="drawer-reset" type="button" data-reset>Erase the night census</button>
+  <div class="drawer-foot">
+    <span>12 voices · 4 doors · one city</span>
+    <a href="index.html">Back to the lobby <span aria-hidden="true">↗</span></a>
+  </div>
+</aside>
+
+<dialog class="voice-dialog" data-dialog aria-labelledby="atlas-voice-title">
+  <div class="voice-inner">
+    <p class="kicker" data-voice-district>Violet Exchange / 03:12</p>
+    <h2 id="atlas-voice-title" class="voice-title" data-voice-title>The Unsent</h2>
+    <p class="voice-quote" data-voice-quote></p>
+    <p class="voice-mark">— a warm window in the night atlas</p>
+    <div class="voice-actions">
+      <button class="btn btn-ghost btn-small" type="button" data-close>Close the window</button>
+      <span class="voice-count" data-voice-count>01 / 12</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="final-dialog" data-final aria-labelledby="atlas-final-title">
+  <div class="final-inner">
+    <p class="kicker">Night census complete / 12 of 12</p>
+    <h2 id="atlas-final-title" class="final-title">Twelve windows.<br><em>One city awake.</em></h2>
+    <p class="final-copy">You found every warm window in the atlas. The other structures were not dark because nobody was home. They were dark because nobody had stayed.</p>
+    <p class="final-note">The map is not finished. It is only as far as you walked.</p>
+    <div class="final-actions">
+      <button class="btn btn-ghost" type="button" data-walk>Walk again</button>
+      <a class="btn btn-solid" href="film.html">Leave through the film <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</dialog>
+
+<footer class="site-foot compact">
+  <div class="shell foot-bottom">
+    <span>© MMXXVI / THE NULL</span>
+    <a href="windows.html">See the facade census <span aria-hidden="true">↗</span></a>
+    <a href="city.html">First city / 2026 <span aria-hidden="true">↗</span></a>
+    <button type="button" data-sound class="foot-sound">Sound off</button>
+  </div>
+</footer>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="voices.js?v=20261102b" defer></script>
+<script src="deco.js?v=20261102a" defer></script>
+<script src="atlas.js?v=20261102b" defer></script>
+</body>
+</html>

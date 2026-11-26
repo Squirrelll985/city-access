@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('经营总览', ~{::section})}">
+<head><title>经营总览</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>当前门店：<span th:text="${currentStore != null ? currentStore.storeName : '全部门店'}">门店</span>　｜　统计口径：日销量汇总表　｜　数据截止 <span th:text="${today}">2026-11-23</span></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-light btn-sm" th:href="@{/report}">查看经营报表</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/forecast}">生成销量预测</a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi">
+            <div class="kpi-label">今日销售额</div>
+            <div class="kpi-value">
+                <span th:text="${#numbers.formatDecimal(overview.todayAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                <small>元</small>
+            </div>
+            <div class="kpi-foot">今日销量 <span th:text="${#numbers.formatInteger(overview.todayQty,1,'COMMA')}">0</span> 件</div>
+        </div>
+        <div class="kpi accent">
+            <div class="kpi-label">本月销售额</div>
+            <div class="kpi-value">
+                <span th:text="${#numbers.formatDecimal(overview.monthAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                <small>元</small>
+            </div>
+            <div class="kpi-foot">
+                环比
+                <span th:classappend="${overview.monthGrowth >= 0} ? 'up' : 'down'"
+                      th:text="${(overview.monthGrowth >= 0 ? '+' : '') + overview.monthGrowth + '%'}">+0%</span>
+            </div>
+        </div>
+        <div class="kpi warn">
+            <div class="kpi-label">库存预警商品</div>
+            <div class="kpi-value">
+                <span th:text="${overview.lowStockCount}">0</span>
+                <small>个 SKU</small>
+            </div>
+            <div class="kpi-foot">待处理预警 <span th:text="${overview.unhandledAlert}">0</span> 条</div>
+        </div>
+        <div class="kpi danger">
+            <div class="kpi-label">待确认补货建议</div>
+            <div class="kpi-value">
+                <span th:text="${overview.pendingPlan}">0</span>
+                <small>单</small>
+            </div>
+            <div class="kpi-foot">预计进货金额
+                <span th:text="${overview.pendingAmount == null ? '0.00' : #numbers.formatDecimal(overview.pendingAmount,1,'COMMA',2,'POINT')}">0.00</span> 元
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>近三十日销售趋势<span class="sub">销售额与销量</span></h2>
+                <a class="link-btn" th:href="@{/report}">更多</a>
+            </div>
+            <div class="chart" id="trendChart"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>品类销售结构<span class="sub">按销售额</span></h2>
+            </div>
+            <div class="chart" id="categoryChart"></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>商品销量排行<span class="sub">近三十日 TOP8</span></h2>
+            </div>
+            <div class="chart" id="topChart"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>库存预警提醒</h2>
+                <a class="link-btn" th:href="@{/alert}">预警中心</a>
+            </div>
+            <ul class="stat-list">
+                <li th:each="item : ${lowStockList}">
+                    <span class="label">
+                        <span class="rank-index">!</span>
+                        <span th:text="${item.name}">商品</span>
+                    </span>
+                    <span class="value">
+                        <span class="tag tag-red" th:text="'库存 ' + ${item.stock}">库存</span>
+                    </span>
+                </li>
+                <li th:if="${#lists.isEmpty(lowStockList)}">
+                    <span class="label">当前没有低于补货点的商品</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>未来七日预测销量<span class="sub">全店合计</span></h2>
+            </div>
+            <div class="chart sm" id="forecastChart"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>门店销售排行<span class="sub">近三十日</span></h2>
+            </div>
+            <ul class="stat-list" id="storeRankList">
+                <li th:each="s, st : ${storeRank}">
+                    <span class="label">
+                        <span class="rank-index" th:classappend="${st.index < 3} ? 'top'" th:text="${st.count}">1</span>
+                        <span th:text="${s.name}">门店</span>
+                    </span>
+                    <span class="value" th:text="${#numbers.formatDecimal(s.amount, 1, 'COMMA', 0, 'POINT')} + ' 元'">0 元</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+
+<script th:inline="javascript">
+    (function () {
+        App.get('/api/dashboard/trend?days=30').then(function (list) {
+            if (!list) return;
+            var labels = list.map(function (i) { return i.date.substring(5); });
+            var amount = list.map(function (i) { return Number(i.amount).toFixed(2); });
+            var qty = list.map(function (i) { return i.qty; });
+            App.chart('trendChart', {
+                grid: {left: 56, right: 46, top: 44, bottom: 30},
+                tooltip: {trigger: 'axis'},
+                legend: {data: ['销售额（元）', '销量（件）'], left: 'center', top: 4, icon: 'roundRect', itemWidth: 10, itemHeight: 10, itemGap: 18},
+                xAxis: {type: 'category', data: labels, axisLine: {lineStyle: {color: '#e5e9f0'}}, axisLabel: {color: '#7b8794', fontSize: 11}, axisTick: {show: false}},
+                yAxis: [
+                    {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                    {type: 'value', splitLine: {show: false}, axisLabel: {color: '#7b8794', fontSize: 11}}
+                ],
+                series: [
+                    {name: '销售额（元）', type: 'line', smooth: true, symbol: 'none', data: amount,
+                        lineStyle: {width: 2.4, color: '#2563eb'},
+                        areaStyle: {color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            {offset: 0, color: 'rgba(37,99,235,0.22)'}, {offset: 1, color: 'rgba(37,99,235,0.01)'}])}},
+                    {name: '销量（件）', type: 'bar', yAxisIndex: 1, data: qty, barWidth: 8,
+                        itemStyle: {color: 'rgba(14,165,233,0.35)', borderRadius: [3, 3, 0, 0]}}
+                ]
+            });
+        });
+
+        App.get('/api/dashboard/category?days=30').then(function (list) {
+            if (!list) return;
+            var data = list.map(function (i) { return {name: i.name, value: Number(i.amount).toFixed(2)}; });
+            App.chart('categoryChart', {
+                color: ['#2563eb', '#38bdf8', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#14b8a6', '#f472b6'],
+                tooltip: {trigger: 'item', formatter: '{b}<br/>{c} 元（{d}%）'},
+                legend: {orient: 'vertical', right: 6, top: 'middle', itemWidth: 9, itemHeight: 9, textStyle: {fontSize: 11, color: '#475569'}},
+                series: [{
+                    type: 'pie', radius: ['46%', '70%'], center: ['38%', '52%'], avoidLabelOverlap: true,
+                    itemStyle: {borderColor: '#fff', borderWidth: 2},
+                    label: {show: false}, labelLine: {show: false},
+                    data: data
+                }]
+            });
+        });
+
+        App.get('/api/dashboard/top?days=30&limit=8').then(function (list) {
+            if (!list) return;
+            list = list.slice().reverse();
+            App.chart('topChart', {
+                grid: {left: 108, right: 40, top: 16, bottom: 24},
+                tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+                xAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                yAxis: {type: 'category', data: list.map(function (i) { return i.name; }),
+                    axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: '#475569', fontSize: 11.5}},
+                series: [{
+                    type: 'bar', data: list.map(function (i) { return i.qty; }), barWidth: 11,
+                    itemStyle: {borderRadius: [0, 4, 4, 0],
+                        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                            {offset: 0, color: '#60a5fa'}, {offset: 1, color: '#2563eb'}])},
+                    label: {show: true, position: 'right', color: '#64748b', fontSize: 11}
+                }]
+            });
+        });
+
+        App.get('/api/dashboard/forecastWeek').then(function (list) {
+            if (!list) return;
+            App.chart('forecastChart', {
+                grid: {left: 46, right: 20, top: 18, bottom: 28},
+                tooltip: {trigger: 'axis'},
+                xAxis: {type: 'category', data: list.map(function (i) { return i.date.substring(5); }),
+                    axisLine: {lineStyle: {color: '#e5e9f0'}}, axisTick: {show: false}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                yAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                series: [{
+                    type: 'bar', data: list.map(function (i) { return i.qty; }), barWidth: 20,
+                    itemStyle: {borderRadius: [5, 5, 0, 0],
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            {offset: 0, color: '#34d399'}, {offset: 1, color: '#0f9d76'}])}
+                }]
+            });
+        });
+    }());
+</script>
+</section>
+</body>
+</html>

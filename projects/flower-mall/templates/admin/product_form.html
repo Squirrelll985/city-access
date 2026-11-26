@@ -1,0 +1,111 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ '编辑商品' if mode == 'edit' else '添加商品' }}{% endblock %}
+{% block page_title %}{{ '编辑商品' if mode == 'edit' else '添加商品' }}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  <div class="form-split">
+    <div class="card">
+      <div class="card-head"><div><h2>基本信息</h2><p class="sub">带 * 的为必填项</p></div></div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>商品名称 *</label>
+          <input type="text" name="title" required value="{{ product.title if product else '' }}" placeholder="如：初见 · 红玫瑰十一枝">
+        </div>
+        <div class="field full">
+          <label>副标题</label>
+          <input type="text" name="subtitle" value="{{ product.subtitle if product else '' }}" placeholder="一句话描述这束花的气质">
+        </div>
+        <div class="field">
+          <label>所属分类 *</label>
+          <select name="category_id" required>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {{ 'selected' if product and product.category_id == c.id }}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>适用场合</label>
+          <input type="text" name="occasion" value="{{ product.occasion if product else '' }}" placeholder="如：爱情表白">
+        </div>
+        <div class="field">
+          <label>售价（元）*</label>
+          <input type="number" step="0.01" min="0" name="price" required value="{{ product.price if product else '' }}">
+        </div>
+        <div class="field">
+          <label>原价（元）</label>
+          <input type="number" step="0.01" min="0" name="origin_price" value="{{ product.origin_price if product else '' }}">
+        </div>
+        <div class="field">
+          <label>库存（束）</label>
+          <input type="number" min="0" name="stock" value="{{ product.stock if product else 50 }}">
+        </div>
+        <div class="field">
+          <label>上架状态</label>
+          <select name="status">
+            <option value="1" {{ 'selected' if not product or product.status == 1 }}>在售</option>
+            <option value="0" {{ 'selected' if product and product.status == 0 }}>下架</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>花材说明</label>
+          <input type="text" name="material" value="{{ product.material if product else '' }}" placeholder="如：红玫瑰11枝、尤加利叶3枝">
+        </div>
+        <div class="field">
+          <label>包装方式</label>
+          <input type="text" name="packing" value="{{ product.packing if product else '' }}">
+        </div>
+        <div class="field">
+          <label>尺寸规格</label>
+          <input type="text" name="size_desc" value="{{ product.size_desc if product else '' }}">
+        </div>
+        <div class="field full">
+          <label>花语寓意</label>
+          <textarea name="flower_language" style="min-height:70px">{{ product.flower_language if product else '' }}</textarea>
+        </div>
+        <div class="field full">
+          <label>商品详情</label>
+          <textarea name="detail" style="min-height:110px">{{ product.detail if product else '' }}</textarea>
+        </div>
+        <div class="full check-row">
+          <label><input type="checkbox" name="is_hot" {{ 'checked' if product and product.is_hot }}> 热销</label>
+          <label><input type="checkbox" name="is_new" {{ 'checked' if product and product.is_new }}> 新品</label>
+          <label><input type="checkbox" name="is_recommend" {{ 'checked' if product and product.is_recommend }}> 首页推荐</label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-head"><div><h2>商品图片</h2></div></div>
+        <div class="field" style="margin-bottom:16px">
+          <label>主图 {{ '（不选则保留原图）' if product else '*' }}</label>
+          <input type="file" name="main_image" accept="image/*" {{ '' if product else 'required' }}>
+        </div>
+        {% if product %}
+        <img class="img-preview" src="{{ product.main_image }}" alt="">
+        {% endif %}
+        <div class="field" style="margin-top:16px">
+          <label>附加图（可多选，重新上传会覆盖原有附加图）</label>
+          <input type="file" name="gallery_files" accept="image/*" multiple>
+        </div>
+        {% if product and product.gallery %}
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          {% for g in product.gallery.split(',') %}
+          <img src="{{ g }}" style="width:60px;height:74px;object-fit:cover;border:1px solid var(--line)" alt="">
+          {% endfor %}
+        </div>
+        {% endif %}
+        <p class="field hint" style="margin-top:14px">建议主图尺寸 1000×1250，单张不超过 8MB。</p>
+      </div>
+
+      <div class="card">
+        <div class="form-actions" style="margin-top:0">
+          <button class="btn btn-primary" type="submit">保存商品</button>
+          <a class="btn btn-line" href="{{ url_for('admin.products') }}">返回列表</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

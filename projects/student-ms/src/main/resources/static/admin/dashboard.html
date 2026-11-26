@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页概览 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    (async function () {
+        const me = await boot('admin', 'dashboard', '首页概览');
+        const data = await api('/api/admin/stat/overview');
+        render(data, me);
+    })();
+
+    function render(d, me) {
+        const page = document.getElementById('page');
+        const classDist = d.classDist || [];
+        const genderDist = d.genderDist || [];
+        const courseAvg = d.courseAvg || [];
+        const sd = d.scoreDist || {};
+
+        // ---------------- 统计卡片 ----------------
+        const cards = [
+            { label: '学生总数', num: d.studentCount, unit: '人', icon: 'users' },
+            { label: '班级数量', num: d.classCount, unit: '个', icon: 'school' },
+            { label: '课程数量', num: d.courseCount, unit: '门', icon: 'book' },
+            { label: '成绩记录', num: d.scoreCount, unit: '条', icon: 'chart' }
+        ].map(c => `
+            <div class="stat-card">
+                <div class="label">${c.label}</div>
+                <div class="num">${c.num}<span class="unit">${c.unit}</span></div>
+                <div class="ico">${ICONS[c.icon]}</div>
+            </div>`).join('');
+
+        // ---------------- 班级人数柱状图 ----------------
+        const maxClass = Math.max(1, ...classDist.map(i => Number(i.value)));
+        const bars = classDist.map(i => {
+            const h = Math.round(Number(i.value) / maxClass * 140);
+            return `<div class="bar-col">
+                        <div class="val">${i.value}</div>
+                        <div class="bar" style="height:${Math.max(h, 4)}px"></div>
+                    </div>`;
+        }).join('');
+        const barLabels = classDist.map(i =>
+            `<span>${esc(String(i.name).replace(/^20\d{2}级/, ''))}</span>`).join('');
+
+        // ---------------- 成绩分数段 ----------------
+        const total = Number(sd.total || 0) || 1;
+        const segs = [
+            { name: '不及格（<60）', value: Number(sd.failCount || 0) },
+            { name: '及格（60-69）', value: Number(sd.passCount || 0) },
+            { name: '中等（70-79）', value: Number(sd.mediumCount || 0) },
+            { name: '良好（80-89）', value: Number(sd.goodCount || 0) },
+            { name: '优秀（90-100）', value: Number(sd.excellentCount || 0) }
+        ];
+        const hbars = segs.map(s => {
+            const pct = Math.round(s.value / total * 100);
+            return `<div class="hbar">
+                        <div class="hbar-top"><span>${s.name}</span>
+                            <span class="mono">${s.value} 人 · ${pct}%</span></div>
+                        <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+                    </div>`;
+        }).join('');
+
+        // ---------------- 男女比例圆环 ----------------
+        const male = Number((genderDist.find(g => g.name === '男') || {}).value || 0);
+        const female = Number((genderDist.find(g => g.name === '女') || {}).value || 0);
+        const sum = male + female || 1;
+        const malePct = Math.round(male / sum * 100);
+        const donutStyle = `background: conic-gradient(#2563eb 0 ${malePct}%, #93c5fd ${malePct}% 100%)`;
+
+        // ---------------- 课程平均分 ----------------
+        const avgRows = courseAvg.map(c => `
+            <div class="hbar">
+                <div class="hbar-top"><span>${esc(c.name)}</span>
+                    <span class="mono">${c.value} 分 · ${c.total} 人次</span></div>
+                <div class="track"><div class="fill" style="width:${Math.min(100, Number(c.value))}%"></div></div>
+            </div>`).join('');
+
+        // ---------------- 最新公告 ----------------
+        const notices = (d.latestNotices || []).map(n => `
+            <li><i class="dot"></i><span class="t">${esc(n.title)}</span>
+                <span class="d">${fmtDate(n.publishTime)}</span></li>`).join('')
+            || '<li><span class="t" style="color:#9aa4b2">暂无公告</span></li>';
+
+        page.innerHTML = `
+            <div class="page-head">
+                <h2>欢迎回来，${esc(me.realName || me.username)}</h2>
+                <p>这里是学生信息管理系统数据概览，可快速了解学院学生、班级与成绩的整体情况。</p>
+            </div>
+
+            <div class="stat-grid">${cards}</div>
+
+            <div class="grid-3-1">
+                <div class="card">
+                    <div class="card-head"><h3>各班级学生人数</h3>
+                        <span style="font-size:12px;color:#9aa4b2">单位：人</span></div>
+                    <div class="card-body">
+                        <div class="bar-chart">${bars}</div>
+                        <div class="bar-labels">${barLabels}</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h3>学生性别构成</h3></div>
+                    <div class="card-body" style="display:flex;align-items:center;gap:18px;justify-content:center">
+                        <div class="donut" style="${donutStyle}">
+                            <div class="donut-center"><b>${sum}</b><small>学生总数</small></div>
+                        </div>
+                        <div class="legend" style="flex-direction:column;gap:10px">
+                            <span><i style="background:#2563eb"></i>男生 ${male} 人（${malePct}%）</span>
+                            <span><i style="background:#93c5fd"></i>女生 ${female} 人（${100 - malePct}%）</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head"><h3>成绩分数段分布</h3></div>
+                    <div class="card-body">${hbars || '<div class="empty">暂无成绩数据</div>'}</div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h3>各课程平均分</h3></div>
+                    <div class="card-body">${avgRows || '<div class="empty">暂无成绩数据</div>'}</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><h3>最新通知公告</h3>
+                    <a class="btn btn-ghost btn-sm" href="/admin/notice.html">查看全部</a></div>
+                <div class="card-body">
+                    <ul class="notice-list">${notices}</ul>
+                </div>
+            </div>`;
+    }
+</script>
+</body>
+</html>

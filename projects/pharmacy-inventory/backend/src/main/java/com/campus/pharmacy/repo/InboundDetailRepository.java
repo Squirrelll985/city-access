@@ -1,0 +1,1 @@
+package com.campus.pharmacy.repo; import com.campus.pharmacy.model.InboundDetail; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface InboundDetailRepository extends JpaRepository<InboundDetail,Long>{List<InboundDetail> findByOrderId(Long orderId); void deleteByOrderId(Long orderId);}

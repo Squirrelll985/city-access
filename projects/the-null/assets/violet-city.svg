@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" fill="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#090914"/><stop offset=".44" stop-color="#261447"/><stop offset=".7" stop-color="#54258b"/><stop offset="1" stop-color="#100d20"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2=".5"><stop stop-color="#05060e" stop-opacity=".8"/><stop offset=".54" stop-color="#241341" stop-opacity=".18"/><stop offset="1" stop-color="#07101f" stop-opacity=".7"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#a251d9" stop-opacity=".42"/><stop offset=".25" stop-color="#231344"/><stop offset="1" stop-color="#080a13"/></linearGradient>
+ <linearGradient id="tower" x2="1"><stop stop-color="#0a0a15"/><stop offset=".5" stop-color="#17162a"/><stop offset="1" stop-color="#070811"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff7df"/><stop offset=".65" stop-color="#e7cfff"/><stop offset="1" stop-color="#be8bff" stop-opacity=".05"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+ <pattern id="windows" width="30" height="35" patternUnits="userSpaceOnUse"><path d="M7 7h10v13H7z" fill="#b69bff" opacity=".48"/><path d="M21 7h3v13h-3z" fill="#f7b0e7" opacity=".26"/></pattern>
+ <pattern id="ripples" width="180" height="45" patternUnits="userSpaceOnUse"><path d="M3 13h55m18 0h29m19 0h48M32 31h30m36 0h79m-88-36h35" stroke="#bf86ff" stroke-opacity=".4" stroke-width="2"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v960H0z"/>
+<circle cx="1080" cy="220" r="132" fill="#b679ff" opacity=".16" filter="url(#blur)"/><circle cx="1080" cy="220" r="73" fill="url(#moon)"/>
+<path d="M0 440q155-95 320-36t300 4q174-83 322-5t269 18q127-49 229 5v190H0z" fill="#31194f" opacity=".35"/>
+<g opacity=".35" fill="#c1b9f1"><circle cx="144" cy="153" r="2"/><circle cx="281" cy="88" r="1.5"/><circle cx="431" cy="214" r="2"/><circle cx="713" cy="126" r="1.5"/><circle cx="855" cy="176" r="2"/><circle cx="1234" cy="96" r="1.5"/><circle cx="1317" cy="337" r="2"/><circle cx="577" cy="67" r="1.6"/></g>
+<!-- distant towers -->
+<g opacity=".72" fill="#101020" stroke="#8367ba" stroke-opacity=".28"><path d="M10 526V367h94v-62h25v62h35v159z"/><path d="M154 526V412h65v-88h12v88h82v114z"/><path d="M275 526V354h118v-61h13v61h20v172z"/><path d="M443 526V390h85v-113h13v113h53v136z"/><path d="M571 526V348h90v-43h17v43h31v178z"/><path d="M1014 526V370h75v-76h16v76h53v156z"/><path d="M1176 526V402h85v-121h16v121h78v124z"/><path d="M1330 526V358h84v168z"/></g>
+<!-- foreground tower blocks -->
+<g stroke="#b895ff" stroke-opacity=".42" stroke-width="2">
+ <path fill="url(#tower)" d="M35 620V423h105v-90h25v90h90v197z"/><path fill="url(#windows)" opacity=".72" d="M55 441h179v170H55z"/>
+ <path fill="#080a15" d="M235 620V492h84V365h18v-92h16v92h80v255z"/><path fill="url(#windows)" opacity=".55" d="M254 510h169v101H254z"/>
+ <path fill="url(#tower)" d="M414 620V447h114V310h17V214h14v96h23v137h100v173z"/><path fill="url(#windows)" opacity=".75" d="M435 467h226v144H435z"/>
+ <path fill="#080912" d="M659 620V394h76V279h22V217h13v62h22v115h72v226z"/><path fill="url(#windows)" opacity=".55" d="M676 415h171v196H676z"/>
+ <path fill="url(#tower)" d="M852 620V443h100V328h17V242h14v86h22v115h80v177z"/><path fill="url(#windows)" opacity=".88" d="M871 464h196v147H871z"/>
+ <path fill="#090a15" d="M1077 620V399h77V284h16V193h13v91h21v115h80v221z"/><path fill="url(#windows)" opacity=".6" d="M1096 421h169v190h-169z"/>
+ <path fill="url(#tower)" d="M1270 620V474h95V355h17v-54h16v54h16v320h-160z"/><path fill="url(#windows)" opacity=".57" d="M1288 491h104v120h-104z"/>
+</g>
+<!-- distant moving light trails -->
+<path d="M55 579q144-38 282-3t287-5q180-37 342 4t405-9" stroke="#ef68e5" stroke-opacity=".52" stroke-width="3"/><path d="M0 601q220-31 378 4t322-3q162-24 342 7t398-19" stroke="#8d64ff" stroke-opacity=".5" stroke-width="2"/>
+<path fill="url(#water)" d="M0 620q170-22 345 1t364-4q196-20 388 4t343-2v341H0z"/>
+<path fill="url(#ripples)" opacity=".56" d="M0 636h1440v324H0z"/>
+<g opacity=".7" filter="url(#blur)"><path stroke="#a15bff" stroke-width="19" d="M520 627v223"/><path stroke="#e247bc" stroke-width="12" d="M922 625v170"/><path stroke="#7061ff" stroke-width="15" d="M1160 629v194"/></g>
+<g stroke-width="5" opacity=".55"><path stroke="#be81ff" d="M520 631v136"/><path stroke="#ef64d0" d="M921 630v102"/><path stroke="#8d80ff" d="M1160 634v151"/></g>
+<!-- interior mullion and reflected glass -->
+<path fill="url(#glass)" d="M0 0h1440v960H0z"/><path d="M86 0v960M1320 0v960M0 746h1440" stroke="#05060d" stroke-width="24"/><path d="M91 0v746M1311 0v746M0 744h1440" stroke="#a987ff" stroke-opacity=".45" stroke-width="2"/>
+<path d="M225 0l-110 680M312 0l-60 411M1160 0l72 506" stroke="#f1dfff" stroke-opacity=".1" stroke-width="3"/>
+<path fill="#080811" opacity=".6" d="M0 820h1440v140H0z"/>
+</svg>

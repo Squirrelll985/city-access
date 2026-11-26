@@ -1,0 +1,2 @@
+package com.health.weight.web; import com.health.weight.repo.AccountRepository; import com.health.weight.service.WeightService; import org.springframework.web.bind.annotation.*; import java.security.Principal;
+@RestController @RequestMapping("/api/dashboard") public class DashboardController extends BaseController {private final AccountRepository users;private final WeightService service;public DashboardController(AccountRepository u,WeightService s){users=u;service=s;}@GetMapping public Object get(Principal p){return ok(service.dashboard(current(p,users)));}}

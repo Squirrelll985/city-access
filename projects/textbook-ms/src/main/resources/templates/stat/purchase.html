@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('到货进度')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('stat3')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('订购到货进度')}"></header>
+        <section class="content">
+            <div class="card">
+                <h2>订购单到货明细
+                    <span class="hint">数据来源：视图 v_purchase_progress</span>
+                </h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>订购单号</th>
+                        <th>订购日期</th>
+                        <th>出版社</th>
+                        <th>教材名称</th>
+                        <th class="num">订购数量</th>
+                        <th class="num">已到货</th>
+                        <th class="num">未到货</th>
+                        <th class="num">到货率</th>
+                        <th class="center">单据状态</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${list}">
+                        <td th:text="${r.pur_no}">PO</td>
+                        <td th:text="${#dates.format(r.pur_date, 'yyyy-MM-dd')}">日期</td>
+                        <td th:text="${r.pub_name}">出版社</td>
+                        <td th:text="${r.book_name}">教材</td>
+                        <td class="num" th:text="${r.pur_qty}">0</td>
+                        <td class="num" th:text="${r.arrive_qty}">0</td>
+                        <td class="num" th:text="${r.unarrive_qty}">0</td>
+                        <td class="num" th:text="${r.arrive_rate}">0%</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${r.status == '已到货' ? 'badge-green' : (r.status == '部分到货' ? 'badge-orange' : 'badge-blue')}"
+                                  th:text="${r.status}">状态</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

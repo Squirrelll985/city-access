@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('教材入库')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('inbound')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('教材入库管理')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/inbound/list}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="入库单号 / 订购单号 / 出版社"
+                               th:value="${kw}"/>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/inbound/list}">重置</a>
+                    </div>
+                    <a class="btn" th:href="@{/inbound/new}">+ 办理入库</a>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>入库单号</th>
+                        <th>入库日期</th>
+                        <th>来源订购单</th>
+                        <th>出版社</th>
+                        <th>入库类型</th>
+                        <th class="num">品种数</th>
+                        <th class="num">入库册数</th>
+                        <th class="num">金额（元）</th>
+                        <th>经办人</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="i : ${list}">
+                        <td th:text="${i.in_no}">RK</td>
+                        <td th:text="${#dates.format(i.in_date, 'yyyy-MM-dd')}">2025-01-01</td>
+                        <td th:text="${i.pur_no == null ? '—' : i.pur_no}">—</td>
+                        <td th:text="${i.pub_name}">出版社</td>
+                        <td th:text="${i.in_type}">订购入库</td>
+                        <td class="num" th:text="${i.item_count}">0</td>
+                        <td class="num" th:text="${i.total_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(i.total_amount, 1, 2)}">0.00</td>
+                        <td th:text="${i.operator_name}">经办人</td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/inbound/view/{id}(id=${i.in_id})}">明细</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="10" class="empty">没有符合条件的入库单</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

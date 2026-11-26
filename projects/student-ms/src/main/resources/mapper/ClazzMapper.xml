@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 班级信息 SQL 映射文件 -->
+<mapper namespace="com.example.sims.mapper.ClazzMapper">
+
+    <sql id="baseColumns">
+        c.id, c.class_no, c.class_name, c.grade, c.major, c.head_teacher, c.remark, c.create_time,
+        (SELECT COUNT(*) FROM student s WHERE s.class_id = c.id) AS student_count
+    </sql>
+
+    <select id="search" resultType="com.example.sims.entity.Clazz">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM class_info c
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.class_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.major LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY c.class_no ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM class_info c
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.class_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.major LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="findAll" resultType="com.example.sims.entity.Clazz">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM class_info c
+        ORDER BY c.class_no ASC
+    </select>
+
+    <select id="findById" resultType="com.example.sims.entity.Clazz">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM class_info c
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="findByClassNo" resultType="com.example.sims.entity.Clazz">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM class_info c
+        WHERE c.class_no = #{classNo}
+    </select>
+
+    <insert id="insert" parameterType="com.example.sims.entity.Clazz"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_info (class_no, class_name, grade, major, head_teacher, remark, create_time)
+        VALUES (#{classNo}, #{className}, #{grade}, #{major}, #{headTeacher}, #{remark}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.example.sims.entity.Clazz">
+        UPDATE class_info
+        SET class_no = #{classNo},
+            class_name = #{className},
+            grade = #{grade},
+            major = #{major},
+            head_teacher = #{headTeacher},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM class_info WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM class_info
+    </select>
+
+</mapper>

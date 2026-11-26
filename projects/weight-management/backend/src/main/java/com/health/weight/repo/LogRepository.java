@@ -1,0 +1,1 @@
+package com.health.weight.repo; import com.health.weight.model.OperationLog; import org.springframework.data.jpa.repository.JpaRepository; import java.util.List; public interface LogRepository extends JpaRepository<OperationLog,Long>{List<OperationLog> findAllByOrderByCreatedAtDesc(); List<OperationLog> findByUsernameOrderByCreatedAtDesc(String username);}

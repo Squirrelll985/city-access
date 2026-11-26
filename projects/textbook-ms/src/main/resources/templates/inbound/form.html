@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('办理入库')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('inbound')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('办理教材入库')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <h2>第一步：选择待入库的订购单</h2>
+                <form method="get" th:action="@{/inbound/new}">
+                    <div class="form-row">
+                        <div class="field">
+                            <label>订购单</label>
+                            <select name="purId" class="w-lg" onchange="this.form.submit()">
+                                <option value="">— 请选择订购单 —</option>
+                                <option th:each="o : ${orders}" th:value="${o.pur_id}"
+                                        th:text="${o.pur_no + '  ' + o.pub_name + '（未到货 ' + o.left_qty + ' 册）'}"
+                                        th:selected="${purId != null and purId == o.pur_id}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" th:if="${order != null}">
+                <h2 th:text="${'第二步：填写到货数量  ——  ' + order.pur_no}">第二步</h2>
+                <div class="desc" style="margin-bottom:14px">
+                    <div><label>出版社</label><span th:text="${order.pub_name}">出版社</span></div>
+                    <div><label>订购日期</label>
+                        <span th:text="${#dates.format(order.pur_date, 'yyyy-MM-dd')}">日期</span></div>
+                    <div><label>单据状态</label><span th:text="${order.status}">状态</span></div>
+                    <div><label>订购金额</label>
+                        <span th:text="${'￥' + #numbers.formatDecimal(order.total_amount, 1, 2)}">0</span></div>
+                </div>
+
+                <form th:action="@{/inbound/save}" method="post">
+                    <input type="hidden" name="purId" th:value="${order.pur_id}"/>
+                    <table class="grid">
+                        <thead>
+                        <tr>
+                            <th>书号</th>
+                            <th>教材名称</th>
+                            <th class="num">订购数量</th>
+                            <th class="num">已到货</th>
+                            <th class="num">未到货</th>
+                            <th class="num">单价</th>
+                            <th class="center" style="width:130px">本次到货</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${pending}">
+                            <td th:text="${d.isbn}">ISBN</td>
+                            <td th:text="${d.book_name}">教材</td>
+                            <td class="num" th:text="${d.pur_qty}">0</td>
+                            <td class="num" th:text="${d.arrive_qty}">0</td>
+                            <td class="num" th:text="${d.left_qty}">0</td>
+                            <td class="num" th:text="${#numbers.formatDecimal(d.price, 1, 2)}">0.00</td>
+                            <td class="center">
+                                <input type="hidden" name="bookId" th:value="${d.book_id}"/>
+                                <input type="hidden" name="price" th:value="${d.price}"/>
+                                <input type="number" name="qty" class="w-sm" min="0"
+                                       th:attr="max=${d.left_qty}" placeholder="0"/>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(pending)}">
+                            <td colspan="7" class="empty">该订购单已全部到货</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="form-row" style="margin-top:14px">
+                        <div class="field">
+                            <label>存放位置</label>
+                            <input type="text" name="location" class="w-md" placeholder="如 A区-01-03"/>
+                        </div>
+                        <div class="field">
+                            <label>备注</label>
+                            <input type="text" name="remark" class="w-lg" placeholder="如：第一批到货"/>
+                        </div>
+                    </div>
+                    <div class="toolbar" style="margin-top:8px">
+                        <div class="page-foot" style="text-align:left;margin:0">
+                            入库后由触发器自动增加教材库存、回填订购到货数量并写入库存流水。
+                        </div>
+                        <div>
+                            <button class="btn" type="submit" th:disabled="${#lists.isEmpty(pending)}">确认入库</button>
+                            <a class="btn btn-plain" th:href="@{/inbound/list}">返回</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

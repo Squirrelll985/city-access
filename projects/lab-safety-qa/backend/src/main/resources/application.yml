@@ -1,0 +1,105 @@
+server:
+  address: 127.0.0.1
+  port: ${SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: lab-safety-qa
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:lab_safety_qa_course}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 800ms
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    async:
+      request-timeout: 120000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    redis:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174}
+  jwt:
+    secret: ${JWT_SECRET}
+    admin-expire-hours: 12
+    user-expire-days: 7
+  security:
+    use-redis-blacklist: ${REDIS_BLACKLIST:false}
+    max-login-failures: 5
+    lock-minutes: 10
+  seed:
+    enabled: ${SEED_ENABLED:true}
+  vector:
+    dir: ${VECTOR_DIR:./data/vector-index}
+    top-k: 4
+    candidate-factor: 8
+    similarity-threshold: ${SIMILARITY_THRESHOLD:0.75}
+    rebuild-on-start: ${VECTOR_REBUILD_ON_START:false}
+  ai:
+    embedding:
+      provider: ${EMBEDDING_PROVIDER:local}
+      base-url: ${EMBEDDING_BASE_URL:https://api.openai.com/v1}
+      api-key: ${EMBEDDING_API_KEY:}
+      model: ${EMBEDDING_MODEL:text-embedding-3-small}
+      dimension: 1024
+      timeout-seconds: 15
+    llm:
+      provider: ${LLM_PROVIDER:local}
+      base-url: ${LLM_BASE_URL:https://api.deepseek.com/v1}
+      api-key: ${LLM_API_KEY:}
+      model: ${LLM_MODEL:deepseek-chat}
+      timeout-seconds: 60
+    web-search:
+      provider: ${WEB_SEARCH_PROVIDER:none}
+      api-key: ${WEB_SEARCH_API_KEY:}
+      endpoint: ${WEB_SEARCH_ENDPOINT:https://api.tavily.com/search}
+      max-results: 3
+      timeout-seconds: 5
+  upload:
+    dir: ${UPLOAD_DIR:./data/uploads}
+
+logging:
+  level:
+    root: INFO
+    com.labsafety.qa: INFO
+    org.apache.lucene: WARN

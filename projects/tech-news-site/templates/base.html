@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.SITE_NAME }} —— 沈阳理工大学国际工程学院计算机科学与技术专业新闻发布平台">
+    <title>{% block title %}{{ site.SITE_NAME }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+<div class="topbar">
+    <div class="wrap">
+        <span>{{ site.SITE_SUBTITLE }}</span>
+        <span>
+            <span>{{ today }}</span>
+            <span class="sep">|</span>
+            {% if current_user %}
+                {{ current_user.real_name or current_user.username }}，您好
+                {% if current_user.role in ('admin', 'editor') %}
+                    <span class="sep">|</span><a href="{{ url_for('admin.dashboard') }}">后台管理</a>
+                {% endif %}
+                <span class="sep">|</span><a href="{{ url_for('auth.profile') }}">个人中心</a>
+                <span class="sep">|</span><a href="{{ url_for('auth.logout') }}">退出</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">登录</a>
+                <span class="sep">|</span><a href="{{ url_for('auth.register') }}">注册</a>
+            {% endif %}
+        </span>
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="wrap">
+        <a class="brand" href="{{ url_for('front.index') }}">
+            <span class="brand-mark">CS</span>
+            <span class="brand-text">
+                <strong>计算机科学与技术专业</strong>
+                <span>新闻网站 · 沈阳理工大学国际工程学院</span>
+            </span>
+        </a>
+        <form class="search-form" action="{{ url_for('front.search') }}" method="get">
+            <input type="text" name="q" placeholder="搜索新闻、通知或关键词" value="{{ request.args.get('q', '') }}">
+            <button type="submit">搜索</button>
+        </form>
+    </div>
+</header>
+
+<nav class="main-nav">
+    <div class="wrap">
+        <ul>
+            <li><a href="{{ url_for('front.index') }}" class="{{ 'active' if request.endpoint == 'front.index' }}">首页</a></li>
+            {% for cat in nav_categories %}
+                <li><a href="{{ url_for('front.category', slug=cat.slug) }}"
+                       class="{{ 'active' if request.view_args and request.view_args.get('slug') == cat.slug }}">{{ cat.name }}</a></li>
+            {% endfor %}
+            <li><a href="{{ url_for('front.message') }}" class="{{ 'active' if request.endpoint == 'front.message' }}">留言板</a></li>
+            <li><a href="{{ url_for('front.about') }}" class="{{ 'active' if request.endpoint == 'front.about' }}">关于本站</a></li>
+        </ul>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="wrap" style="padding-top:16px;">
+            {% for category, msg in messages %}
+                <div class="flash {{ category }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<div class="links-strip">
+    <div class="wrap">
+        <span class="label">友情链接</span>
+        {% for link in friend_links %}
+            <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.name }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="wrap">
+        <div class="footer-grid">
+            <div>
+                <h4>计算机科学与技术专业新闻网站</h4>
+                <p>发布学院新闻、教学通知、学术活动与招生就业信息，服务专业师生与校友。</p>
+                <p>本站为2023级生产实习教学项目，采用 Python Flask 框架开发。</p>
+            </div>
+            <div>
+                <h4>快速导航</h4>
+                <p><a href="{{ url_for('front.index') }}">网站首页</a></p>
+                <p><a href="{{ url_for('front.category', slug='tzgg') }}">通知公告</a></p>
+                <p><a href="{{ url_for('front.message') }}">在线留言</a></p>
+                <p><a href="{{ url_for('admin.login') }}">管理入口</a></p>
+            </div>
+            <div>
+                <h4>联系我们</h4>
+                <p>地址：辽宁省沈阳市浑南区南屏中路6号</p>
+                <p>电话：024-2468xxxx</p>
+                <p>邮箱：cs-news@example.com</p>
+            </div>
+            <div>
+                <h4>友情提示</h4>
+                <p>转载本站内容请注明出处。</p>
+                <p>留言内容须经审核后发布。</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {{ site.COPYRIGHT_YEAR }} 沈阳理工大学国际工程学院 计算机科学与技术专业</span>
+            <span>建议使用 Chrome、Edge 等现代浏览器访问</span>
+        </div>
+    </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

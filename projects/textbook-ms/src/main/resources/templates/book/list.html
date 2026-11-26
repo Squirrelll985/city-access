@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('教材信息')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('book')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('教材信息管理')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/book/list}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="书名 / 书号 / 主编"
+                               th:value="${kw}"/>
+                        <select name="typeId" class="w-sm">
+                            <option value="">全部类型</option>
+                            <option th:each="t : ${types}" th:value="${t.type_id}"
+                                    th:text="${t.type_name}"
+                                    th:selected="${typeId != null and typeId == t.type_id}"></option>
+                        </select>
+                        <select name="pubId" class="w-md">
+                            <option value="">全部出版社</option>
+                            <option th:each="p : ${pubs}" th:value="${p.pub_id}"
+                                    th:text="${p.pub_name}"
+                                    th:selected="${pubId != null and pubId == p.pub_id}"></option>
+                        </select>
+                        <select name="orderBy" class="w-sm">
+                            <option value="" th:selected="${orderBy == ''}">默认排序</option>
+                            <option value="stockAsc" th:selected="${orderBy == 'stockAsc'}">库存升序</option>
+                            <option value="stockDesc" th:selected="${orderBy == 'stockDesc'}">库存降序</option>
+                            <option value="priceAsc" th:selected="${orderBy == 'priceAsc'}">单价升序</option>
+                            <option value="priceDesc" th:selected="${orderBy == 'priceDesc'}">单价降序</option>
+                            <option value="nameAsc" th:selected="${orderBy == 'nameAsc'}">按书名</option>
+                        </select>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/book/list}">重置</a>
+                    </div>
+                    <a class="btn" th:href="@{/book/form}" th:if="${me.roleCode == 'ADMIN' or me.roleCode == 'BUYER'}">+ 新增教材</a>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th>主编</th>
+                        <th>出版社</th>
+                        <th>类型</th>
+                        <th>版次</th>
+                        <th class="num">单价</th>
+                        <th class="num">库存</th>
+                        <th class="center">库存状态</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${b.isbn}">ISBN</td>
+                        <td th:text="${b.book_name}">教材</td>
+                        <td th:text="${b.author}">主编</td>
+                        <td th:text="${b.pub_name}">出版社</td>
+                        <td th:text="${b.type_name}">类型</td>
+                        <td th:text="${b.edition}">版次</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(b.price, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${b.stock_qty}">0</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${b.stock_state == '正常' ? 'badge-green' : (b.stock_state == '偏低' ? 'badge-orange' : 'badge-red')}"
+                                  th:text="${b.stock_state}">正常</span>
+                        </td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/book/form(id=${b.book_id})}"
+                               th:if="${me.roleCode == 'ADMIN' or me.roleCode == 'BUYER'}">编辑</a>
+                            <a class="btn btn-danger btn-sm" th:href="@{/book/delete/{id}(id=${b.book_id})}"
+                               onclick="return confirm('确定删除该教材吗？')"
+                               th:if="${me.roleCode == 'ADMIN'}">删除</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="11" class="empty">没有符合条件的教材记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="page-foot" th:text="${'共 ' + #lists.size(list) + ' 条记录'}">共 0 条记录</div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

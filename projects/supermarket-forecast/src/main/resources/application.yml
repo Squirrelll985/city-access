@@ -1,0 +1,60 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+  tomcat:
+    uri-encoding: UTF-8
+
+spring:
+  application:
+    name: supermarket-forecast-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:supermarket_forecast_course}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+    mode: HTML
+  web:
+    resources:
+      cache:
+        period: 3600
+  mvc:
+    format:
+      date: yyyy-MM-dd
+      date-time: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+
+app:
+  name: 连锁超市销量预测与库存管理系统
+  forecast:
+    history-days: 120
+    horizon-days: 7
+    lead-time-days: 2
+    review-days: 7
+    service-level: 1.65
+  alert:
+    cron: "0 0/10 * * * ?"
+
+logging:
+  level:
+    root: info
+    com.supermarket.forecast: info

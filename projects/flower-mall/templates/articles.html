@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}花语手记 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="{{ url_for('shop.index') }}">首页</a><span>/</span>花语手记</div>
+    <h1>花语手记</h1>
+    <p>关于花材、养护与送花的一些经验，不定期更新。</p>
+  </div>
+</section>
+
+<div class="container" style="padding:64px 32px 96px">
+  <div class="journal-grid" style="grid-template-columns:repeat(2,1fr);gap:46px 40px">
+    {% for a in articles %}
+    <a class="journal-card reveal" href="{{ url_for('shop.article', aid=a.id) }}">
+      <div class="journal-thumb" style="aspect-ratio:16/10"><img src="{{ a.cover }}" alt="{{ a.title }}" loading="lazy"></div>
+      <p class="journal-meta">{{ a.created_at|date }} · {{ a.views }} 次阅读 · {{ a.author }}</p>
+      <div class="journal-body">
+        <h3 style="font-size:21px">{{ a.title }}</h3>
+        <p style="-webkit-line-clamp:3">{{ a.summary }}</p>
+        <span class="journal-more">阅读全文 →</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

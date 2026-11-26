@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('院系与班级')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('class')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('院系与班级管理')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="col-2">
+                <div class="card">
+                    <h2>院系一览</h2>
+                    <table class="grid">
+                        <thead>
+                        <tr>
+                            <th class="center">编号</th>
+                            <th>院系名称</th>
+                            <th>经办人</th>
+                            <th>联系电话</th>
+                            <th class="num">班级数</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${depts}">
+                            <td class="center" th:text="${d.dept_id}">1</td>
+                            <td th:text="${d.dept_name}">院系</td>
+                            <td th:text="${d.linkman}">经办人</td>
+                            <td th:text="${d.phone}">电话</td>
+                            <td class="num" th:text="${d.class_count}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2>班级学生人数维护
+                        <span class="hint">人数变化会影响教材领用数量的核对</span>
+                    </h2>
+                    <form class="toolbar" th:action="@{/master/class}" method="get">
+                        <div class="filters">
+                            <input type="text" name="kw" class="w-md" placeholder="班级名称 / 院系" th:value="${kw}"/>
+                            <button class="btn" type="submit">查询</button>
+                        </div>
+                    </form>
+                    <form th:action="@{/master/class/save}" method="post">
+                        <div class="form-row">
+                            <div class="field">
+                                <label><i>*</i>选择班级</label>
+                                <select name="classId" class="w-md" required>
+                                    <option th:each="c : ${list}" th:value="${c.class_id}"
+                                            th:text="${c.class_name + '（' + c.stu_count + '人）'}"></option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label><i>*</i>学生人数</label>
+                                <input type="number" name="stuCount" class="w-sm" value="45" required/>
+                            </div>
+                            <div class="field">
+                                <label>班级负责人</label>
+                                <input type="text" name="linkman" class="w-sm"/>
+                            </div>
+                            <div class="field">
+                                <label>联系电话</label>
+                                <input type="text" name="phone" class="w-md"/>
+                            </div>
+                            <div class="field">
+                                <label>&nbsp;</label>
+                                <button class="btn" type="submit">保存</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>班级信息</h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">编号</th>
+                        <th>班级名称</th>
+                        <th>所属院系</th>
+                        <th>年级</th>
+                        <th class="num">学生人数</th>
+                        <th>负责人</th>
+                        <th>联系电话</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${list}">
+                        <td class="center" th:text="${c.class_id}">1</td>
+                        <td th:text="${c.class_name}">班级</td>
+                        <td th:text="${c.dept_name}">院系</td>
+                        <td th:text="${c.grade}">2023</td>
+                        <td class="num" th:text="${c.stu_count}">0</td>
+                        <td th:text="${c.linkman}">负责人</td>
+                        <td th:text="${c.phone}">电话</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<view class="login-page">
+  <view class="login-hero">
+    <view class="hero-mark">静</view>
+    <view class="hero-en">JINGYUAN STUDY SPACE</view>
+    <view class="hero-title">
+      <text>给专注，</text>
+      <text>留一个位置。</text>
+    </view>
+    <view class="hero-desc">预约一间安静的自习室，把时间留给眼前这一页。</view>
+    <view class="hero-seats">
+      <view class="hero-seat occupied"></view>
+      <view class="hero-seat"></view>
+      <view class="hero-seat"></view>
+      <view class="hero-seat reserved"></view>
+      <view class="hero-seat"></view>
+      <view class="hero-seat occupied"></view>
+      <view class="hero-seat"></view>
+      <view class="hero-seat leave"></view>
+      <view class="hero-seat"></view>
+      <view class="hero-seat"></view>
+      <view class="hero-seat reserved"></view>
+      <view class="hero-seat"></view>
+    </view>
+  </view>
+
+  <view class="login-sheet">
+    <view wx:if="{{step === 'login'}}">
+      <view class="sheet-eyebrow">STUDENT ACCESS</view>
+      <view class="sheet-title">学生登录</view>
+      <view class="sheet-sub">首次使用需绑定学号与姓名，仅用于课程演示身份校验。</view>
+      <button class="wx-btn" bindtap="handleWxLogin" loading="{{loading}}" disabled="{{loading}}">
+        <text class="wx-dot">微</text>
+        <text>{{loading ? '正在登录…' : '微信授权登录'}}</text>
+      </button>
+      <view class="apply-note">
+        <text>登录即表示同意仅将学号用于座位预约管理，不会接入学校教务系统。</text>
+      </view>
+      <view class="demo-entry" bindtap="handleDemoLogin">
+        <text>{{demoLoading ? '正在进入…' : '课程演示入口'}}</text>
+        <text class="demo-arrow">›</text>
+      </view>
+    </view>
+
+    <view wx:else>
+      <view class="back-link" bindtap="backToLogin">‹ 返回</view>
+      <view class="sheet-eyebrow">BIND ACCOUNT</view>
+      <view class="sheet-title">绑定学生信息</view>
+      <view class="sheet-sub">微信身份已确认。请填写本人学号与姓名，提交后即可使用预约功能。</view>
+      <view class="form-item">
+        <view class="form-label">学号</view>
+        <input class="form-input" value="{{studentNo}}" placeholder="例如 2023010101" maxlength="20" bindinput="handleStudentNo" />
+      </view>
+      <view class="form-item">
+        <view class="form-label">姓名</view>
+        <input class="form-input" value="{{name}}" placeholder="请输入真实姓名" maxlength="20" bindinput="handleName" />
+      </view>
+      <button class="wx-btn" bindtap="handleBind" loading="{{loading}}" disabled="{{loading}}">
+        {{loading ? '正在绑定…' : '完成绑定并进入'}}
+      </button>
+      <view class="apply-note">
+        <text>一个学号只能绑定一个微信身份；如提示已被绑定，请联系管理员处理。</text>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="login-error">{{error}}</view>
+  </view>
+
+  <view class="login-foot">静园自习室座位预约系统 · 课程设计</view>
+</view>

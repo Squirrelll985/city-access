@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}管理后台{% endblock %} · {{ shop_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+
+<aside class="side">
+  <div class="side-brand">
+    <div class="cn">{{ shop_name }}</div>
+    <div class="en">FLOWER SHOP ADMIN</div>
+  </div>
+  <nav class="side-nav">
+    <div class="side-group">概览</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'is-on' if request.endpoint == 'admin.dashboard' }}">数据看板</a>
+    <div class="side-group">商品</div>
+    <a href="{{ url_for('admin.products') }}" class="{{ 'is-on' if request.endpoint in ['admin.products', 'admin.product_add', 'admin.product_edit'] }}">商品管理</a>
+    <a href="{{ url_for('admin.categories') }}" class="{{ 'is-on' if request.endpoint == 'admin.categories' }}">分类管理</a>
+    <div class="side-group">交易</div>
+    <a href="{{ url_for('admin.orders') }}" class="{{ 'is-on' if request.endpoint in ['admin.orders', 'admin.order_detail'] }}">订单管理</a>
+    <a href="{{ url_for('admin.users') }}" class="{{ 'is-on' if request.endpoint == 'admin.users' }}">用户管理</a>
+    <a href="{{ url_for('admin.reviews') }}" class="{{ 'is-on' if request.endpoint == 'admin.reviews' }}">评价管理</a>
+    <div class="side-group">内容</div>
+    <a href="{{ url_for('admin.banners') }}" class="{{ 'is-on' if request.endpoint == 'admin.banners' }}">轮播图</a>
+    <a href="{{ url_for('admin.articles') }}" class="{{ 'is-on' if request.endpoint in ['admin.articles', 'admin.article_add', 'admin.article_edit'] }}">花语文章</a>
+  </nav>
+  <div class="side-foot">
+    <div>当前版本 v1.0</div>
+    <a href="{{ url_for('shop.index') }}" target="_blank">查看前台 →</a>
+    <a href="{{ url_for('admin.logout') }}">退出登录</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>{% block page_title %}数据看板{% endblock %}</h1>
+    <div class="topbar-right">
+      <a href="{{ url_for('shop.index') }}" target="_blank">前台首页</a>
+      <span class="topbar-user">
+        <span class="avatar-dot">{{ (current_admin.name or 'A')[0] }}</span>
+        {{ current_admin.name }} · {{ current_admin.role }}
+      </span>
+    </div>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flash-stack">
+      {% for cat, msg in msgs %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

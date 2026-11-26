@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1b2a41">
+<title>{% block title %}配送员 APP{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="m-body">
+<div class="m-app">
+  {% block header %}{% endblock %}
+  <div class="m-wrap">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}
+        <div class="m-card" style="border-left:4px solid {{ '#1f9d55' if cat=='ok' else '#d64545' }}">{{ m }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+  </div>
+  <nav class="m-tab">
+    <a href="{{ url_for('m_tasks') }}" class="{{ 'on' if request.endpoint in ['m_tasks','m_task'] }}"><span class="i">▤</span>我的任务</a>
+    <a href="{{ url_for('dashboard') }}"><span class="i">◔</span>调度看板</a>
+    <a href="{{ url_for('logout') }}"><span class="i">◌</span>退出</a>
+  </nav>
+</div>
+</body>
+</html>

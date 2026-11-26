@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('库存流水')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('ledger')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('库存流水')}"></header>
+        <section class="content">
+            <div class="card">
+                <form class="toolbar" th:action="@{/stock/ledger}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="教材名称 / 单据号" th:value="${kw}"/>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/stock/ledger}">重置</a>
+                    </div>
+                    <div class="page-foot" style="margin:0">最近 300 条记录，按时间倒序</div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>发生时间</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th class="center">业务类型</th>
+                        <th>关联单据</th>
+                        <th class="num">变动数量</th>
+                        <th class="num">变动前</th>
+                        <th class="num">变动后</th>
+                        <th>经办人</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="l : ${list}">
+                        <td th:text="${l.log_time_str}">2025-01-01 09:00</td>
+                        <td th:text="${l.isbn}">ISBN</td>
+                        <td th:text="${l.book_name}">教材</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${l.biz_type == '入库' ? 'badge-green' : 'badge-blue'}"
+                                  th:text="${l.biz_type}">入库</span>
+                        </td>
+                        <td th:text="${l.biz_no}">单号</td>
+                        <td class="num" th:text="${l.change_qty > 0 ? '+' + l.change_qty : l.change_qty}">0</td>
+                        <td class="num" th:text="${l.before_qty}">0</td>
+                        <td class="num" th:text="${l.after_qty}">0</td>
+                        <td th:text="${l.operator_name}">经办人</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

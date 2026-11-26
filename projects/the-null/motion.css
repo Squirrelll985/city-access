@@ -1,0 +1,307 @@
+/* THE NULL / global motion layer
+   A restrained layer of movement for the static atlas. It composes with each
+   page's own transforms through the individual translate/rotate properties. */
+:root {
+  --motion-cursor-x: 50vw;
+  --motion-cursor-y: 50vh;
+  --motion-violet: #b895ff;
+}
+
+html { scroll-behavior: smooth; }
+body { --motion-page-shift: 0px; }
+.motion-cursor {
+  position: fixed;
+  z-index: 70;
+  width: 22rem;
+  height: 22rem;
+  left: var(--motion-cursor-x);
+  top: var(--motion-cursor-y);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(164,119,255,.08), rgba(164,119,255,0) 68%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+html.motion-active .motion-cursor { opacity: .8; }
+
+/* The underline travels in from the side instead of appearing abruptly. */
+.main-nav a, .site-head .brand, .space-breadcrumb a, .interior-switcher a,
+.room-atlas-link a, .space-next a, .site-foot a {
+  position: relative;
+  transition: color .35s ease, opacity .35s ease;
+}
+.main-nav a::after, .space-breadcrumb a::after, .interior-switcher a::after,
+.room-atlas-link a::after, .space-next a::after, .site-foot a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -.42rem;
+  height: 1px;
+  background: currentColor;
+  opacity: .8;
+  transition: right .35s cubic-bezier(.22,.61,.36,1);
+}
+.main-nav a:hover::after, .main-nav a:focus-visible::after,
+.space-breadcrumb a:hover::after, .space-breadcrumb a:focus-visible::after,
+.interior-switcher a:hover::after, .interior-switcher a:focus-visible::after,
+.room-atlas-link a:hover::after, .room-atlas-link a:focus-visible::after,
+.space-next a:hover::after, .space-next a:focus-visible::after,
+.site-foot a:hover::after, .site-foot a:focus-visible::after { right: 0; }
+
+/* Any of these blocks can opt into the same living-card language. */
+.motion-card,
+.space-card, .adjacent-card, .page-card, .note-card, .district-card,
+.space-inventory > div, .night-index-teaser, .index-interlude,
+.gallery-controls button, .city-controls button, .ghost-btn,
+.interior-tools button, .space-controls button {
+  --motion-lift: 0px;
+  --motion-rotate: 0deg;
+  position: relative;
+  isolation: isolate;
+  transition: translate .55s cubic-bezier(.22,.61,.36,1), rotate .55s cubic-bezier(.22,.61,.36,1),
+    border-color .35s ease, box-shadow .55s ease, color .35s ease, background-color .35s ease,
+    filter .55s ease;
+  will-change: translate, rotate;
+}
+.space-inventory > div,
+.space-next a,
+.space-hotspot,
+.art-panel,
+.time-mark,
+.channel,
+.twin-object { cursor: pointer; }
+.space-inventory > div { overflow: hidden; }
+.motion-card::before,
+.adjacent-card::before, .page-card::before,
+.note-card::before, .district-card::before, .space-inventory > div::before,
+.night-index-teaser::before, .index-interlude::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(213,196,255,.13), transparent 42%);
+  transition: opacity .45s ease;
+}
+.motion-card:hover, .motion-card:focus-within,
+.space-card:hover, .space-card:focus-within, .adjacent-card:hover, .adjacent-card:focus-within,
+.page-card:hover, .page-card:focus-within, .note-card:hover, .note-card:focus-within,
+.district-card:hover, .district-card:focus-within, .space-inventory > div:hover,
+.night-index-teaser:hover, .index-interlude:hover {
+  --motion-lift: -7px;
+  translate: 0 var(--motion-lift);
+  box-shadow: 0 22px 70px rgba(6, 3, 18, .35), 0 0 0 1px rgba(185,150,255,.1);
+}
+.motion-card:hover::before, .motion-card:focus-within::before,
+.adjacent-card:hover::before, .adjacent-card:focus-within::before,
+.page-card:hover::before, .page-card:focus-within::before,
+.note-card:hover::before, .note-card:focus-within::before,
+.district-card:hover::before, .district-card:focus-within::before,
+.space-inventory > div:hover::before, .night-index-teaser:hover::before,
+.index-interlude:hover::before { opacity: 1; }
+
+/* Quieter text surfaces respond like parts of the installation too. */
+.space-essay aside {
+  position: relative;
+  isolation: isolate;
+  transition: translate .5s cubic-bezier(.22,.61,.36,1), color .35s ease,
+    border-color .35s ease, text-shadow .4s ease;
+}
+.space-essay aside::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12px -16px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(183,151,255,.16), transparent 68%);
+  transition: opacity .4s ease;
+}
+.space-essay aside:hover, .space-essay aside:focus-within {
+  translate: 0 -5px;
+  color: #c4bad2;
+  border-color: rgba(198,174,255,.56);
+  text-shadow: 0 0 20px rgba(185,150,255,.16);
+}
+.space-essay aside:hover::before, .space-essay aside:focus-within::before { opacity: 1; }
+.space-essay aside:hover b, .space-essay aside:focus-within b { color: #fff; }
+
+.space-stage .space-copy,
+.space-stage .space-stamp,
+.space-stage .space-index-mark,
+.space-stage .space-caption {
+  transition: translate .5s cubic-bezier(.22,.61,.36,1), filter .4s ease,
+    text-shadow .4s ease, border-color .35s ease;
+}
+.space-stage .space-copy:hover,
+.space-stage .space-copy:focus-within,
+.space-stage .space-stamp:hover,
+.space-stage .space-stamp:focus-visible,
+.space-stage .space-index-mark:hover,
+.space-stage .space-index-mark:focus-visible,
+.space-stage .space-caption:hover,
+.space-stage .space-caption:focus-visible {
+  translate: 0 -4px;
+  filter: brightness(1.18);
+  text-shadow: 0 0 24px rgba(210,190,255,.38);
+}
+.space-stage .space-stamp:hover,
+.space-stage .space-stamp:focus-visible { border-color: rgba(220,202,255,.75); }
+
+/* Inventory items have a little more depth even if the script is unavailable. */
+.space-inventory > div {
+  transition: translate .55s cubic-bezier(.22,.61,.36,1), background-color .45s ease,
+    box-shadow .55s ease, border-color .4s ease;
+}
+.space-inventory > div:hover, .space-inventory > div:focus-visible {
+  translate: 0 -6px;
+  background-color: #131020;
+  box-shadow: inset 0 1px rgba(219,201,255,.22), 0 15px 32px rgba(4,2,14,.35);
+}
+.space-inventory > div.is-selected {
+  border-color: color-mix(in srgb, var(--space-accent) 55%, transparent);
+  background-color: #171126;
+  box-shadow: inset 0 1px rgba(219,201,255,.3), 0 18px 38px rgba(4,2,14,.42);
+}
+.space-inventory > div b { transition: color .35s ease, translate .45s ease; }
+.space-inventory > div:hover b, .space-inventory > div:focus-visible b {
+  color: #fff;
+  translate: 3px 0;
+}
+
+/* Night Index uses a separate absolute-layout control system. */
+.ni-button {
+  position: relative;
+  transition: translate .35s cubic-bezier(.22,.61,.36,1), border-color .35s ease,
+    box-shadow .35s ease, color .3s ease, background-color .35s ease;
+}
+.ni-button:hover, .ni-button:focus-visible, .ni-button.active {
+  translate: 0 -3px;
+  box-shadow: 0 10px 28px rgba(11,5,30,.35), 0 0 0 1px rgba(185,150,255,.14);
+}
+.ni-node {
+  transition: translate .5s cubic-bezier(.22,.61,.36,1), filter .4s ease;
+}
+.ni-node:hover, .ni-node:focus-visible, .ni-node[aria-pressed="true"] {
+  translate: 0 -4px;
+  filter: drop-shadow(0 12px 20px rgba(8,4,26,.35));
+}
+
+/* Smaller interactive fragments use the same lift, while their existing
+   transforms stay intact through the individual translate property. */
+.space-next a,
+.space-hotspot,
+.time-mark,
+.channel,
+.twin-object {
+  transition: translate .5s cubic-bezier(.22,.61,.36,1), border-color .35s ease,
+    box-shadow .5s ease, color .35s ease, background-color .35s ease;
+}
+.space-next a:hover, .space-next a:focus-visible,
+.space-hotspot:hover, .space-hotspot:focus-visible,
+.time-mark:hover, .time-mark:focus-visible,
+.channel:hover, .channel:focus-visible,
+.twin-object:hover, .twin-object:focus-visible {
+  translate: 0 -6px;
+  box-shadow: 0 18px 45px rgba(5, 3, 16, .4), 0 0 0 1px rgba(185,150,255,.16);
+}
+.art-panel {
+  transition: translate .5s cubic-bezier(.22,.61,.36,1), filter .4s ease,
+    box-shadow .5s ease;
+}
+.art-panel:hover, .art-panel:focus-within {
+  translate: 0 -8px;
+  filter: brightness(1.18) saturate(1.08);
+  box-shadow: 0 30px 58px rgba(0,0,0,.58), 0 0 28px rgba(173,133,255,.18);
+}
+.space-inventory > div:focus-visible,
+.space-next a:focus-visible,
+.space-hotspot:focus-visible,
+.time-mark:focus-visible,
+.channel:focus-visible,
+.twin-object:focus-visible,
+.art-panel:focus-visible {
+  outline: 1px solid var(--motion-violet);
+  outline-offset: 5px;
+}
+
+/* Image surfaces breathe independently of the card beneath them. */
+.motion-media, .space-card img, .adjacent-card img, .art-panel img,
+.interior-image img, .space-visual img, .twin-scene-image,
+.atlas-threshold-city, .atlas-threshold-figure {
+  --media-x: 0px;
+  --media-y: 0px;
+  translate: var(--media-x) var(--media-y);
+  transition: translate .8s cubic-bezier(.22,.61,.36,1), filter .55s ease;
+  will-change: translate;
+}
+.space-card:hover img, .adjacent-card:hover img, .art-panel:hover img,
+.space-stage:hover .space-visual img,
+.interior-stage:hover .interior-image img, .twin-room:hover .twin-scene-image,
+.atlas-threshold:hover .atlas-threshold-city, .atlas-threshold:hover .atlas-threshold-figure {
+  filter: saturate(1.1) brightness(1.08);
+}
+
+/* Small controls feel tactile without becoming game-like. */
+button, .ghost-btn, a { -webkit-tap-highlight-color: transparent; }
+button:hover, button:focus-visible, .ghost-btn:hover, .ghost-btn:focus-visible {
+  translate: 0 -2px;
+}
+button:active, .ghost-btn:active { translate: 0 0; transition-duration: .12s; }
+
+/* A quiet reveal for blocks entering the viewport. */
+.motion-reveal { opacity: 0; translate: 0 18px; }
+.motion-reveal.is-visible { opacity: 1; translate: 0 0; transition: opacity .8s ease, translate .8s cubic-bezier(.22,.61,.36,1); }
+
+@media (max-width: 600px) {
+  .motion-cursor { display: none; }
+  .motion-card:hover, .motion-card:focus-within,
+  .space-card:hover, .space-card:focus-within, .adjacent-card:hover, .adjacent-card:focus-within,
+  .page-card:hover, .page-card:focus-within, .note-card:hover, .note-card:focus-within,
+  .district-card:hover, .district-card:focus-within { --motion-lift: -4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .motion-cursor { display: none; }
+  .motion-card, .space-card, .adjacent-card, .page-card, .note-card, .district-card,
+  .space-inventory > div, .night-index-teaser, .index-interlude,
+  .motion-media, .space-card img, .adjacent-card img, .art-panel img,
+  .interior-image img, .space-visual img, .twin-scene-image,
+  .atlas-threshold-city, .atlas-threshold-figure {
+    transition: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+  .space-next a, .space-hotspot, .time-mark, .channel, .twin-object, .art-panel,
+  .space-essay aside, .space-stage .space-copy, .space-stage .space-stamp,
+  .space-stage .space-index-mark, .space-stage .space-caption, .ni-button, .ni-node {
+    transition: none !important;
+    translate: none !important;
+    filter: none !important;
+  }
+  .space-inventory > div b,
+  .space-inventory > div:hover b,
+  .space-inventory > div:focus-visible b {
+    transition: none !important;
+    translate: none !important;
+  }
+  .space-essay aside::before,
+  .space-stage .space-copy::before,
+  .space-stage .space-stamp::before,
+  .space-stage .space-index-mark::before,
+  .space-stage .space-caption::before { display: none; }
+  button:hover, button:focus-visible, .ghost-btn:hover, .ghost-btn:focus-visible {
+    translate: none !important;
+  }
+  .space-essay aside, .space-essay aside:hover, .space-essay aside:focus-within {
+    background: none;
+  }
+  .space-essay aside::before { display: none; }
+  .motion-reveal, .motion-reveal.is-visible { opacity: 1; translate: none; transition: none; }
+}

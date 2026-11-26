@@ -1,0 +1,166 @@
+{% extends "admin/base.html" %}
+{% block title %}数据看板{% endblock %}
+{% block page_title %}数据看板{% endblock %}
+
+{% block content %}
+<div class="grid-kpi">
+  <div class="kpi">
+    <div class="label">累计销售额（元）</div>
+    <div class="value"><small>¥</small>{{ stat.sales|money }}</div>
+    <div class="delta">今日 <b>¥{{ stat.today_sales|money }}</b></div>
+  </div>
+  <div class="kpi">
+    <div class="label">订单总数</div>
+    <div class="value">{{ stat.orders }}</div>
+    <div class="delta">今日新增 <b>{{ stat.today_orders }}</b> 单 · 待发货 <b>{{ stat.pending }}</b> 单</div>
+  </div>
+  <div class="kpi">
+    <div class="label">注册用户</div>
+    <div class="value">{{ stat.users }}</div>
+    <div class="delta">近 30 天有下单的用户占多数</div>
+  </div>
+  <div class="kpi">
+    <div class="label">在售商品</div>
+    <div class="value">{{ stat.products }}</div>
+    <div class="delta">库存低于 20 束的有 <b>{{ stat.stock_warn }}</b> 款</div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>近 7 日销售趋势</h2>
+        <p class="sub">统计口径为已支付订单（含待发货、待收货、已完成）</p>
+      </div>
+    </div>
+    <div class="chart-wrap" id="salesChart"></div>
+    <div class="chart-legend">
+      <span><i></i>每日销售额（元）</span>
+      <span>最高 {{ sales_series|max|money }} 元</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>分类销售构成</h2>
+        <p class="sub">按订单明细金额汇总</p>
+      </div>
+    </div>
+    <div class="bar-list">
+      {% for row in cat_rows[:6] %}
+      <div class="bar-item">
+        <div class="bar-top">
+          <span>{{ row.name }}</span>
+          <em>¥{{ row.amount|money }} · {{ ((row.amount / cat_total) * 100)|round(1) }}%</em>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:{{ ((row.amount / cat_total) * 100)|round(1) }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid-2">
+  <div class="card">
+    <div class="card-head">
+      <div><h2>最新订单</h2><p class="sub">按下单时间倒序</p></div>
+      <a class="btn btn-line btn-sm" href="{{ url_for('admin.orders') }}">全部订单</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>订单号</th><th>客户</th><th>金额</th><th>状态</th><th>时间</th></tr>
+        </thead>
+        <tbody>
+          {% for o in recent %}
+          <tr>
+            <td><a href="{{ url_for('admin.order_detail', oid=o.id) }}">{{ o.order_no }}</a></td>
+            <td>{{ o.nickname or '游客' }}</td>
+            <td class="num">¥{{ o.total_amount|money }}</td>
+            <td>
+              <span class="badge {{ 'badge-green' if o.status == 3 else ('badge-amber' if o.status in (0, 1) else ('badge-rose' if o.status == 2 else 'badge-gray')) }}">
+                {{ o.status|status_text }}
+              </span>
+            </td>
+            <td class="t-sub">{{ o.created_at|date('%m-%d %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><h2>热销与库存</h2><p class="sub">按累计销量排序</p></div>
+      <a class="btn btn-line btn-sm" href="{{ url_for('admin.products') }}">商品管理</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>商品</th><th>销量</th><th>库存</th></tr></thead>
+        <tbody>
+          {% for p in top_products %}
+          <tr>
+            <td>
+              <div style="display:flex;gap:10px;align-items:center">
+                <img class="t-img" style="width:38px;height:46px" src="{{ p.main_image }}" alt="">
+                <div class="t-title">{{ p.title }}</div>
+              </div>
+            </td>
+            <td class="num">{{ p.sales }}</td>
+            <td>
+              {% if p.stock < 20 %}<span class="badge badge-rose">{{ p.stock }}</span>
+              {% else %}<span class="num">{{ p.stock }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="card-head">
+    <div><h2>库存预警</h2><p class="sub">库存低于 25 束，建议尽快补货或调整上架状态</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>商品</th><th>分类/场合</th><th>当前库存</th><th>已售</th><th class="right">操作</th></tr></thead>
+      <tbody>
+        {% for p in low_stock %}
+        <tr>
+          <td>
+            <div style="display:flex;gap:10px;align-items:center">
+              <img class="t-img" src="{{ p.main_image }}" alt="">
+              <div>
+                <div class="t-title">{{ p.title }}</div>
+                <div class="t-sub">¥{{ p.price|money }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="t-sub">{{ p.occasion }}</td>
+          <td><span class="badge badge-rose">{{ p.stock }} 束</span></td>
+          <td class="num">{{ p.sales }}</td>
+          <td class="right"><a class="btn btn-line btn-sm" href="{{ url_for('admin.product_edit', pid=p.id) }}">编辑</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var labels = {{ labels|tojson }};
+  var values = {{ sales_series|tojson }};
+  function render() { window.drawLineChart(document.getElementById("salesChart"), labels, values, "#2c4438"); }
+  render();
+  window.addEventListener("resize", function () { render(); });
+</script>
+{% endblock %}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('商品管理', ~{::section})}">
+<head><title>商品管理</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>维护商品主数据、分类归属与零售价格</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openCreate()">新增商品</button>
+    </div>
+
+    <div class="card-panel">
+        <form class="filter-bar" th:action="@{/product}" method="get">
+            <input type="text" class="form-control" name="kw" th:value="${kw}" placeholder="商品名称 / 编码 / 条码">
+            <select class="form-select" name="categoryId">
+                <option value="">全部分类</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.categoryName}"
+                        th:selected="${categoryId != null and categoryId == c.id}">分类</option>
+            </select>
+            <select class="form-select" name="status">
+                <option value="">全部状态</option>
+                <option value="1" th:selected="${status != null and status == 1}">在售</option>
+                <option value="0" th:selected="${status != null and status == 0}">停售</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">查询</button>
+            <a class="btn btn-light btn-sm" th:href="@{/product}">重置</a>
+        </form>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:90px">商品编码</th>
+                    <th>商品名称</th>
+                    <th style="width:100px">分类</th>
+                    <th style="width:150px">品牌 / 规格</th>
+                    <th style="width:60px">单位</th>
+                    <th style="width:90px">进价(元)</th>
+                    <th style="width:90px">售价(元)</th>
+                    <th style="width:80px">保质期</th>
+                    <th style="width:70px">状态</th>
+                    <th style="width:110px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${page.rows}">
+                    <td class="mono" th:text="${p.productCode}">P00001</td>
+                    <td class="name-cell" th:text="${p.productName}">商品</td>
+                    <td th:text="${p.categoryName}">分类</td>
+                    <td>
+                        <span th:text="${p.brand}">品牌</span>
+                        <span class="text-secondary" th:text="' / ' + ${p.spec}">规格</span>
+                    </td>
+                    <td th:text="${p.unit}">件</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.purchasePrice,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.salePrice,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td class="num" th:text="${p.shelfLifeDays == 0 ? '散装' : p.shelfLifeDays + ' 天'}">365 天</td>
+                    <td>
+                        <span class="tag tag-green" th:if="${p.status == 1}">在售</span>
+                        <span class="tag tag-gray" th:if="${p.status != 1}">停售</span>
+                    </td>
+                    <td>
+                        <button class="link-btn" data-act="edit"
+                                th:attr="data-json=${p.id + '|' + p.productCode + '|' + p.productName + '|' + p.categoryId + '|' + p.brand + '|' + p.spec + '|' + p.unit + '|' + p.purchasePrice + '|' + p.salePrice + '|' + p.shelfLifeDays}">编辑</button>
+                        <button class="link-btn danger ms-2" data-act="toggle" th:attr="data-id=${p.id}"
+                                th:text="${p.status == 1 ? '停售' : '恢复'}">停售</button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="10" class="empty">没有符合条件的商品</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}"
+                   th:href="@{/product(page=${page.pageNum - 1}, size=${page.pageSize}, kw=${kw}, categoryId=${categoryId}, status=${status})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}"
+                   th:href="@{/product(page=${page.pageNum + 1}, size=${page.pageSize}, kw=${kw}, categoryId=${categoryId}, status=${status})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">新增商品</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="productForm" onsubmit="return saveProduct(event)">
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="pid">
+                        <input type="hidden" name="create" id="pcreate" value="true">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">商品编码</label>
+                                <input class="form-control" name="productCode" id="pcode" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">商品名称</label>
+                                <input class="form-control" name="productName" id="pname" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">所属分类</label>
+                                <select class="form-select" name="categoryId" id="pcat">
+                                    <option th:each="c : ${categories}" th:value="${c.id}"
+                                            th:text="${c.categoryName}">分类</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">品牌</label>
+                                <input class="form-control" name="brand" id="pbrand">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">规格</label>
+                                <input class="form-control" name="spec" id="pspec">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">计量单位</label>
+                                <input class="form-control" name="unit" id="punit" value="件">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">进货价（元）</label>
+                                <input class="form-control" name="purchasePrice" id="ppurchase" type="number" step="0.01" value="0">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">零售价（元）</label>
+                                <input class="form-control" name="salePrice" id="psale" type="number" step="0.01" value="0">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">保质期（天）</label>
+                                <input class="form-control" name="shelfLifeDays" id="pshelf" type="number" value="365">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    var modal;
+
+    function openCreate() {
+        document.getElementById('modalTitle').textContent = '新增商品';
+        document.getElementById('productForm').reset();
+        document.getElementById('pid').value = '';
+        document.getElementById('pcreate').value = 'true';
+        document.getElementById('punit').value = '件';
+        document.getElementById('pshelf').value = 365;
+        App.get('/api/product/nextCode').then(function (code) {
+            if (code) document.getElementById('pcode').value = code;
+        });
+        showModal();
+    }
+
+    function openEdit(btn) {
+        var v = btn.getAttribute('data-json').split('|');
+        document.getElementById('modalTitle').textContent = '编辑商品';
+        document.getElementById('pid').value = v[0];
+        document.getElementById('pcreate').value = 'false';
+        document.getElementById('pcode').value = v[1];
+        document.getElementById('pname').value = v[2];
+        document.getElementById('pcat').value = v[3];
+        document.getElementById('pbrand').value = v[4];
+        document.getElementById('pspec').value = v[5];
+        document.getElementById('punit').value = v[6];
+        document.getElementById('ppurchase').value = v[7];
+        document.getElementById('psale').value = v[8];
+        document.getElementById('pshelf').value = v[9];
+        showModal();
+    }
+
+    function showModal() {
+        modal = modal || new bootstrap.Modal(document.getElementById('productModal'));
+        modal.show();
+    }
+
+    function saveProduct(e) {
+        e.preventDefault();
+        var form = document.getElementById('productForm');
+        var data = {};
+        new FormData(form).forEach(function (v, k) { data[k] = v; });
+        App.post('/api/product/save', data).then(function (r) {
+            if (r) {
+                App.toast('保存成功', 'ok');
+                setTimeout(function () { location.reload(); }, 500);
+            }
+        });
+        return false;
+    }
+
+    function toggleStatus(id) {
+        App.post('/api/product/status/' + id).then(function (r) {
+            if (r) {
+                App.toast('状态已更新', 'ok');
+                setTimeout(function () { location.reload(); }, 400);
+            }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) {
+            return;
+        }
+        if (btn.dataset.act === 'edit') {
+            openEdit(btn);
+        } else if (btn.dataset.act === 'toggle') {
+            toggleStatus(btn.dataset.id);
+        }
+    });
+</script>
+</section>
+</body>
+</html>

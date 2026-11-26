@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 课程信息 SQL 映射文件 -->
+<mapper namespace="com.example.sims.mapper.CourseMapper">
+
+    <sql id="baseColumns">
+        id, course_no, course_name, credit, hours, teacher, exam_type, create_time
+    </sql>
+
+    <select id="search" resultType="com.example.sims.entity.Course">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM course
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (course_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR course_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR teacher LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY course_no ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM course
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (course_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR course_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR teacher LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="findAll" resultType="com.example.sims.entity.Course">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM course
+        ORDER BY course_no ASC
+    </select>
+
+    <select id="findById" resultType="com.example.sims.entity.Course">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM course
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCourseNo" resultType="com.example.sims.entity.Course">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM course
+        WHERE course_no = #{courseNo}
+    </select>
+
+    <insert id="insert" parameterType="com.example.sims.entity.Course"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course (course_no, course_name, credit, hours, teacher, exam_type, create_time)
+        VALUES (#{courseNo}, #{courseName}, #{credit}, #{hours}, #{teacher}, #{examType}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.example.sims.entity.Course">
+        UPDATE course
+        SET course_no = #{courseNo},
+            course_name = #{courseName},
+            credit = #{credit},
+            hours = #{hours},
+            teacher = #{teacher},
+            exam_type = #{examType}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM course WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM course
+    </select>
+
+</mapper>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05060b">
+<title>Twelve Windows — THE NULL</title>
+<meta name="description" content="The city is bright and almost no one is home. Find the twelve windows that are still warm. A small census inside THE NULL.">
+<link rel="stylesheet" href="deco.css?v=20261102a">
+<script>document.documentElement.classList.remove('no-js');</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a15a'/%3E%3Cpath d='M9 23 23 9' stroke='%23c9a15a'/%3E%3C/svg%3E">
+</head>
+<body class="page-windows">
+<a class="skip" href="#facade">Skip to the windows</a>
+
+<header class="site-head is-stuck" data-head>
+  <div class="shell head-inner">
+    <a class="brand" href="index.html" aria-label="The Null, home">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <span class="brand-word">THE NULL</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="club.html"><i>01</i><span>Club</span></a>
+      <a href="ascent.html"><i>02</i><span>Ascent</span></a>
+      <a href="windows.html" class="is-current"><i>03</i><span>Windows</span></a>
+      <a href="film.html"><i>04</i><span>Film</span></a>
+      <a href="atlas.html"><i>05</i><span>Atlas</span></a>
+    </nav>
+    <div class="head-tools">
+      <button class="sound-btn" type="button" data-sound aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound off</span>
+      </button>
+      <button class="menu-btn" type="button" data-menu aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" data-menu-panel hidden>
+  <div class="menu-inner shell">
+    <p class="kicker">THE NULL / INDEX</p>
+    <nav aria-label="Menu">
+      <a href="index.html"><i>00</i>Lobby</a>
+      <a href="club.html"><i>01</i>Last Call</a>
+      <a href="ascent.html"><i>02</i>The Ascent</a>
+      <a href="windows.html" class="is-current"><i>03</i>Twelve Windows</a>
+      <a href="film.html"><i>04</i>No Arrival</a>
+      <a href="atlas.html"><i>05</i>The Night Atlas</a>
+    </nav>
+    <p class="menu-note">No map. No answer. Only distance.<br><span>越繁华的城市，越安静地空着。</span></p>
+  </div>
+</div>
+
+<main class="windows-page">
+  <section class="census-stage" aria-labelledby="census-title">
+    <div class="census-sky" aria-hidden="true"></div>
+    <div class="census-moon" aria-hidden="true"></div>
+    <div class="census-haze" aria-hidden="true"></div>
+
+    <div class="shell census-grid">
+      <div class="census-copy">
+        <p class="kicker">Chapter 03 / the facade / 03:12 a.m.</p>
+        <h1 id="census-title" class="census-title">Twelve <em>Windows</em></h1>
+        <p class="census-intro">The city is bright and almost no one is home. Forty-eight windows face the street. Twelve of them are still warm.</p>
+        <p class="census-rule">Click a window. The warm ones have someone behind them. The cold ones have a television on for no one.</p>
+
+        <div class="census-progress">
+          <div class="census-count"><b data-found>00</b><span>of 12 warm windows heard</span></div>
+          <div class="census-dots" data-dots aria-hidden="true"></div>
+          <div class="census-meter" aria-hidden="true"><i data-meter></i></div>
+        </div>
+
+        <p class="census-hint" data-hint aria-live="polite">Some windows are warmer than others. Look for the amber ones.</p>
+
+        <ol class="census-ledger" data-ledger aria-label="Voices heard">
+          <li class="ledger-empty">No voices yet.<br><span>The building is keeping them.</span></li>
+        </ol>
+
+        <div class="census-actions">
+          <button class="link-arrow" type="button" data-reset>Erase the census</button>
+          <a class="link-arrow" href="atlas.html">See the night atlas</a>
+          <a class="link-arrow" href="index.html">Back to the lobby</a>
+        </div>
+      </div>
+
+      <div class="facade-wrap" id="facade">
+        <div class="facade" data-facade>
+          <div class="facade-crown" aria-hidden="true"><i></i><b></b></div>
+          <div class="facade-roof" aria-hidden="true"></div>
+          <div class="facade-body">
+            <div class="facade-band" aria-hidden="true"></div>
+            <div class="window-grid" data-grid role="group" aria-label="Forty-eight windows"></div>
+            <div class="facade-band bottom" aria-hidden="true"></div>
+          </div>
+          <div class="facade-base" aria-hidden="true"><i></i></div>
+          <div class="facade-beacon" aria-hidden="true"></div>
+          <div class="facade-street" aria-hidden="true"></div>
+        </div>
+        <div class="facade-caption" aria-hidden="true">
+          <span>Megacity 07 / residences</span>
+          <span>48 windows / 12 awake</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="voice-dialog" data-dialog aria-labelledby="voice-title">
+  <div class="voice-inner">
+    <p class="kicker" data-voice-district>Violet Exchange / 03:12</p>
+    <h2 id="voice-title" class="voice-title" data-voice-title>The Unsent</h2>
+    <p class="voice-quote" data-voice-quote></p>
+    <p class="voice-mark">— a warm window, 03:12 a.m.</p>
+    <div class="voice-actions">
+      <button class="btn btn-ghost btn-small" type="button" data-close>Close the window</button>
+      <span class="voice-count" data-voice-count>01 / 12</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="final-dialog" data-final aria-labelledby="final-title">
+  <div class="final-inner">
+    <p class="kicker">Census complete / 12 of 12</p>
+    <h2 id="final-title" class="final-title">Twelve windows.<br><em>Thirty-six dark.</em></h2>
+    <p class="final-copy">You found every warm window in a building of forty-eight. The other thirty-six were not empty rooms. They were rooms someone had left.</p>
+    <p class="final-note">The city has thousands more. You do not have to count them.</p>
+    <div class="final-actions">
+      <button class="btn btn-ghost" type="button" data-walk>Walk again</button>
+      <a class="btn btn-solid" href="film.html">Leave through the film <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</dialog>
+
+<footer class="site-foot compact">
+  <div class="shell foot-bottom">
+    <span>© MMXXVI / THE NULL</span>
+    <a href="film.html">Next room — No Arrival <span aria-hidden="true">↗</span></a>
+    <button type="button" data-sound class="foot-sound">Sound off</button>
+  </div>
+</footer>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="voices.js?v=20261102b" defer></script>
+<script src="deco.js?v=20261102a" defer></script>
+</body>
+</html>

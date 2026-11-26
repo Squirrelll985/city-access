@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block heading %}用户价值分析{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="panel">
+    <h3>RFM 分层结构</h3>
+    <div class="hint">按 R、F、M 五分位打分后划分客户类型</div>
+    <img src="/static/fig_07_rfm_segments.png" alt="RFM 分层">
+  </div>
+  <div class="panel">
+    <h3>分层明细</h3>
+    <div class="hint">用户占比与金额贡献的对比，可用于制定资源投入优先级</div>
+    <table>
+      <tr><th>客户类型</th><th class="num">用户数</th><th class="num">用户占比</th>
+          <th class="num">金额占比</th><th class="num">平均R</th><th class="num">平均F</th><th class="num">平均M</th></tr>
+      {% for r in seg %}
+      <tr><td>{{ r['segment'] }}</td><td class="num">{{ '{:,}'.format(r['用户数']) }}</td>
+          <td class="num">{{ '{:.2%}'.format(r['用户占比']) }}</td>
+          <td class="num">{{ '{:.2%}'.format(r['金额占比']) }}</td>
+          <td class="num">{{ '%.0f'|format(r['平均R']) }}</td>
+          <td class="num">{{ '%.1f'|format(r['平均F']) }}</td>
+          <td class="num">{{ '{:,.0f}'.format(r['平均M']) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="panel">
+  <h3>消费金额前十二位客户</h3>
+  <div class="hint">按累计消费额排序，可在营销前优先维护</div>
+  <table>
+    <tr><th>客户编号</th><th class="num">R（天）</th><th class="num">F（次）</th>
+        <th class="num">M（英镑）</th><th class="num">R分</th><th class="num">F分</th><th class="num">M分</th><th>客户类型</th></tr>
+    {% for r in top %}
+    <tr><td>{{ r['CustomerID'] }}</td><td class="num">{{ r['recency'] }}</td>
+        <td class="num">{{ r['frequency'] }}</td>
+        <td class="num">{{ '{:,.2f}'.format(r['monetary']) }}</td>
+        <td class="num">{{ r['R_score'] }}</td><td class="num">{{ r['F_score'] }}</td>
+        <td class="num">{{ r['M_score'] }}</td><td><span class="tag">{{ r['segment'] }}</span></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的首页 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    (async function () {
+        const me = await boot('student', 'home', '我的首页');
+        const data = await api('/api/my/home');
+        render(me, data);
+    })();
+
+    function render(me, d) {
+        const s = d.student || {};
+        const sum = d.summary || {};
+        const notices = d.notices || [];
+
+        const cards = [
+            { label: '已修课程', num: sum.courseCount, unit: '门', icon: 'book' },
+            { label: '平均成绩', num: sum.avgScore, unit: '分', icon: 'chart' },
+            { label: '已获学分', num: sum.passedCredit, unit: '学分', icon: 'id' },
+            { label: '不及格门数', num: sum.failCount, unit: '门', icon: 'bell' }
+        ].map(c => `
+            <div class="stat-card">
+                <div class="label">${c.label}</div>
+                <div class="num">${c.num}<span class="unit">${c.unit}</span></div>
+                <div class="ico">${ICONS[c.icon]}</div>
+            </div>`).join('');
+
+        const noticeHtml = notices.map(n => `
+            <li><i class="dot"></i><span class="t">${esc(n.title)}</span>
+                <span class="d">${fmtDate(n.publishTime)}</span></li>`).join('')
+            || '<li><span class="t" style="color:#9aa4b2">暂无公告</span></li>';
+
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>你好，${esc(s.name || me.realName)}</h2>
+                <p>欢迎使用学生信息管理系统，这里可以查看你的个人档案、各科成绩以及学院通知。</p>
+            </div>
+
+            <div class="stat-grid">${cards}</div>
+
+            <div class="grid-3-1">
+                <div class="card">
+                    <div class="card-head"><h3>我的基本信息</h3>
+                        <a class="btn btn-ghost btn-sm" href="/student/info.html">修改联系方式</a></div>
+                    <div class="card-body">
+                        <dl class="desc-grid">
+                            <dt>学　号</dt><dd class="mono">${esc(s.studentNo)}</dd>
+                            <dt>姓　名</dt><dd>${esc(s.name)}</dd>
+                            <dt>性　别</dt><dd>${esc(s.gender)}</dd>
+                            <dt>出生日期</dt><dd class="mono">${fmtDate(s.birthday)}</dd>
+                            <dt>班　级</dt><dd>${esc(s.className || '—')}</dd>
+                            <dt>入学日期</dt><dd class="mono">${fmtDate(s.enrollDate)}</dd>
+                            <dt>学籍状态</dt><dd>${statusBadge(s.status)}</dd>
+                            <dt>联系电话</dt><dd class="mono">${esc(s.phone || '—')}</dd>
+                            <dt>电子邮箱</dt><dd>${esc(s.email || '—')}</dd>
+                            <dt>家庭住址</dt><dd>${esc(s.address || '—')}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>最新通知</h3>
+                        <a class="btn btn-ghost btn-sm" href="/student/notice.html">更多</a></div>
+                    <div class="card-body">
+                        <ul class="notice-list">${noticeHtml}</ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><h3>学习提示</h3></div>
+                <div class="card-body">
+                    <p style="font-size:13px;color:#4b5563;line-height:2">
+                        1. 平均成绩按已录入的全部课程计算，已获学分只统计及格（60 分及以上）课程的学分；<br>
+                        2. 如发现个人基本信息有误，请联系辅导员或教务处进行修改；<br>
+                        3. 联系电话、邮箱与家庭住址可自行在「个人信息」页面修改，修改后即时生效。
+                    </p>
+                </div>
+            </div>`;
+    }
+</script>
+</body>
+</html>

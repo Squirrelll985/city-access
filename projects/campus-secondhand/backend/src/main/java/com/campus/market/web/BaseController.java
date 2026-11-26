@@ -1,0 +1,3 @@
+package com.campus.market.web;
+import com.campus.market.model.UserAccount; import javax.servlet.http.HttpServletRequest; import org.springframework.http.ResponseEntity; import org.springframework.http.HttpStatus; import java.util.*;
+public abstract class BaseController { protected UserAccount me(HttpServletRequest r){Object u=r.getAttribute("currentUser");if(!(u instanceof UserAccount))throw new ApiException(401,"请先登录");return (UserAccount)u;} protected void admin(UserAccount u){if(!"ADMIN".equals(u.getRole()))throw new ApiException(403,"需要管理员权限");} protected ResponseEntity<Map<String,Object>> ok(Object data){Map<String,Object> m=new LinkedHashMap<>();m.put("code",0);m.put("message","ok");m.put("data",data);return ResponseEntity.ok(m);} }

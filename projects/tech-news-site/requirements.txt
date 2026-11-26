@@ -1,0 +1,4 @@
+Flask>=3.0,<4.0
+Pillow>=10.0
+# 可选：切换到 MySQL 时安装
+# PyMySQL>=1.1

@@ -1,0 +1,95 @@
+.feedback-page { padding-top: 30rpx; }
+.head-note { padding: 0 4rpx 24rpx; }
+.head-title {
+  font-family: "Songti SC", serif;
+  font-size: 42rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.head-sub { margin-top: 7rpx; color: var(--muted); font-size: 22rpx; line-height: 1.7; }
+
+.form-card { padding: 30rpx 28rpx 28rpx; }
+.form-label { color: #5b675e; font-size: 23rpx; margin-bottom: 14rpx; }
+.room-label, .content-label { margin-top: 30rpx; }
+.category-row { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.category {
+  padding: 12rpx 22rpx;
+  border-radius: 10rpx;
+  border: 1rpx solid #e0dacd;
+  background: #fbf8f1;
+  color: #727a71;
+  font-size: 22rpx;
+}
+.category.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #f8f2e5;
+}
+.room-picker {
+  height: 82rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #ded8ca;
+  border-radius: 13rpx;
+  background: #fbf8f1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #3e4c43;
+  font-size: 25rpx;
+}
+.picker-arrow { color: #9ba096; font-size: 23rpx; }
+.textarea-wrap {
+  position: relative;
+  border: 1rpx solid #ded8ca;
+  border-radius: 13rpx;
+  background: #fbf8f1;
+  padding: 20rpx 22rpx 48rpx;
+}
+.content-input {
+  width: 100%;
+  height: 190rpx;
+  font-size: 25rpx;
+  line-height: 1.7;
+}
+.word-count {
+  position: absolute;
+  right: 18rpx;
+  bottom: 14rpx;
+  color: #abada4;
+  font-size: 18rpx;
+}
+.contact-input {
+  height: 82rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid #ded8ca;
+  border-radius: 13rpx;
+  background: #fbf8f1;
+  font-size: 25rpx;
+}
+.form-error {
+  margin-top: 20rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 11rpx;
+  background: #f8e9e5;
+  color: #93483d;
+  font-size: 21rpx;
+}
+.submit-btn { margin-top: 30rpx; }
+
+.count-text { color: #a0a39a; font-size: 19rpx; }
+.feedback-list { display: flex; flex-direction: column; gap: 16rpx; }
+.feedback-card { padding: 24rpx 26rpx; }
+.feedback-top { display: flex; justify-content: space-between; align-items: center; }
+.feedback-category { color: #5c6c60; font-size: 22rpx; font-weight: 500; }
+.feedback-room { margin-top: 5rpx; color: #9a9e95; font-size: 19rpx; }
+.feedback-content { margin-top: 14rpx; color: #39483d; font-size: 24rpx; line-height: 1.75; }
+.reply-box {
+  margin-top: 16rpx;
+  padding: 16rpx 18rpx;
+  background: #f5f2e9;
+  border-left: 3rpx solid #b7c8b8;
+  border-radius: 0 8rpx 8rpx 0;
+}
+.reply-title { color: #6c7c6e; font-size: 19rpx; }
+.reply-text { margin-top: 5rpx; color: #5f6b61; font-size: 21rpx; line-height: 1.7; }
+.feedback-foot { margin-top: 14rpx; color: #adafa6; font-size: 18rpx; }

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}确认订单 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="{{ url_for('shop.cart') }}">购物车</a><span>/</span>确认订单</div>
+    <h1>确认订单</h1>
+    <p>核对收货信息与花礼清单，下一步完成支付。</p>
+  </div>
+</section>
+
+<div class="container">
+  <form method="post" class="checkout-layout">
+    <section>
+      <div class="panel">
+        <div class="panel-title">
+          <span>收货信息</span>
+          <a class="link-more" href="{{ url_for('shop.address') }}">管理地址 →</a>
+        </div>
+        {% if addresses %}
+        <div class="addr-grid">
+          {% for a in addresses %}
+          <label class="addr-option {{ 'is-pick' if default_addr and a.id == default_addr.id }}">
+            <input type="radio" name="address_id" value="{{ a.id }}"
+                   {{ 'checked' if default_addr and a.id == default_addr.id }}>
+            <div class="addr-main">
+              <strong>{{ a.receiver }}</strong>{{ a.phone }}
+              {% if a.is_default %}<span class="addr-default">默认</span>{% endif %}
+              <br>
+              <span>{{ a.province }} {{ a.city }} {{ a.district }} {{ a.detail }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="font-size:13.5px;color:var(--muted)">
+          还没有收货地址，<a href="{{ url_for('shop.address') }}" style="color:var(--rose)">先去添加一个</a>。
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>花礼清单</span><span style="font-size:12px;color:var(--muted)">共 {{ items|length }} 种</span></div>
+        <div class="mini-list">
+          {% for item in items %}
+          <div class="mini-item">
+            <img src="{{ item.product.main_image }}" alt="{{ item.product.title }}">
+            <div>
+              <h4>{{ item.product.title }}</h4>
+              <p>{{ item.product.packing }} · 数量 {{ item.qty }}</p>
+            </div>
+            <span class="price">¥{{ item.subtotal|money }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>备注与支付</span></div>
+        <div class="field" style="margin-bottom:22px">
+          <label>订单备注</label>
+          <textarea name="remark" placeholder="需要手写卡片吗？把想说的话写在这里，也可指定送达时间。"></textarea>
+        </div>
+        <div class="pay-methods">
+          <label class="pay-method is-pick"><input type="radio" name="pay_method" value="在线支付" checked>在线支付</label>
+          <label class="pay-method"><input type="radio" name="pay_method" value="货到付款">货到付款</label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="cart-summary">
+      <h3>应付金额</h3>
+      <div class="sum-row"><span>商品金额</span><strong>¥{{ total|money }}</strong></div>
+      <div class="sum-row"><span>配送费</span><strong>{{ '免运费' if shipping == 0 else '¥' ~ shipping|money }}</strong></div>
+      <div class="sum-row total"><span>合计</span><strong>¥{{ payable|money }}</strong></div>
+      <p class="sum-tip">提交订单后请在 30 分钟内完成支付，超时订单将自动关闭。</p>
+      <button class="btn btn-primary btn-block" type="submit" {{ 'disabled' if not addresses }}>提交订单</button>
+      <div style="margin-top:16px;font-size:11.5px;color:var(--muted);line-height:1.9">
+        下单即表示同意《鲜花配送与售后说明》。<br>花材属于生鲜商品，签收后 24 小时内可申请售后。
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

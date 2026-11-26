@@ -1,0 +1,18 @@
+{
+  "name": "pesticide-knowledge-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "题目七：农药知识数据库管理系统（Node.js + Express + MySQL MVC）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check src/routes/index.js && node --check src/controllers/apiController.js && node --check src/services/pesticideService.js && node --check src/models/database.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,83 @@
+{% extends 'admin/base.html' %}
+{% block title %}留言管理{% endblock %}
+{% block crumb %}后台管理 / 内容管理 / <b>留言管理</b>{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-head">
+        <h2>留言审核与回复</h2>
+        <div class="filter-bar">
+            <a class="btn btn-sm {{ 'btn-ghost' if status is not none and status != '' }}" href="{{ url_for('admin.messages') }}">全部 {{ counts.all }}</a>
+            <a class="btn btn-sm {{ 'btn-ghost' if status != '0' }}" href="{{ url_for('admin.messages', status=0) }}">待审核 {{ counts.pending }}</a>
+            <a class="btn btn-sm {{ 'btn-ghost' if status != '1' }}" href="{{ url_for('admin.messages', status=1) }}">已通过 {{ counts.passed }}</a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% for m in messages %}
+            <div style="border:1px solid #e4e9f0;border-radius:6px;padding:16px 18px;margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="badge {{ 'badge-green' if m.status == 1 else ('badge-gray' if m.status == 0 else 'badge-red') }}">
+                            {{ '已通过' if m.status == 1 else ('待审核' if m.status == 0 else '已隐藏') }}
+                        </span>
+                        <b style="color:#10263f;">{{ m.nickname }}</b>
+                        <span class="muted">{{ m.email or '未留邮箱' }}</span>
+                        <span class="muted">{{ m.created_at|dt }}</span>
+                        <span class="muted">IP：{{ m.ip }}</span>
+                    </div>
+                    <div class="ops" style="display:flex;gap:10px;align-items:center;">
+                        {% if m.status != 1 %}
+                            <form method="post" action="{{ url_for('admin.message_review', mid=m.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="action" value="pass">
+                                <button type="submit">通过</button>
+                            </form>
+                        {% endif %}
+                        {% if m.status != 2 %}
+                            <form method="post" action="{{ url_for('admin.message_review', mid=m.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="action" value="hide">
+                                <button type="submit">隐藏</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('admin.message_delete', mid=m.id) }}"
+                              style="display:inline;" data-confirm="确定删除该留言？">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="danger">删除</button>
+                        </form>
+                    </div>
+                </div>
+                <p style="margin:10px 0 0;color:#4a5766;font-size:14px;">{{ m.content }}</p>
+                {% if m.reply %}
+                    <div style="margin-top:10px;background:#f6f9fc;border-radius:4px;padding:10px 14px;font-size:13px;color:#4a5766;">
+                        <b style="color:#17548f;">管理员回复（{{ m.reply_at|dt }}）：</b>{{ m.reply }}
+                    </div>
+                {% endif %}
+                <details style="margin-top:10px;">
+                    <summary style="cursor:pointer;font-size:13px;color:#17548f;">{{ '修改回复' if m.reply else '回复留言' }}</summary>
+                    <form method="post" action="{{ url_for('admin.message_reply', mid=m.id) }}" style="margin-top:10px;display:flex;gap:10px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="text" name="reply" value="{{ m.reply }}" maxlength="200"
+                               style="flex:1;padding:8px 12px;border:1px solid #dbe3ec;border-radius:5px;font-family:inherit;font-size:13.5px;"
+                               placeholder="请输入回复内容">
+                        <button class="btn btn-sm" type="submit">保存回复</button>
+                    </form>
+                </details>
+            </div>
+        {% endfor %}
+        {% if not messages %}
+            <div class="empty">当前没有符合条件的留言</div>
+        {% endif %}
+    </div>
+    {% if pager.pages > 1 %}
+        <div class="pager">
+            {% if pager.has_prev %}<a href="{{ page_url(pager.page - 1) }}">上一页</a>{% endif %}
+            {% for p in range(1, pager.pages + 1) %}
+                {% if p == pager.page %}<span class="cur">{{ p }}</span>
+                {% else %}<a href="{{ page_url(p) }}">{{ p }}</a>{% endif %}
+            {% endfor %}
+            {% if pager.has_next %}<a href="{{ page_url(pager.page + 1) }}">下一页</a>{% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

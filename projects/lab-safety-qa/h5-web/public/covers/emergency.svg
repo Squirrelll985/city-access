@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a251b"/>
+      <stop offset=".55" stop-color="#9c4d32"/>
+      <stop offset="1" stop-color="#e0a15d"/>
+    </linearGradient>
+    <linearGradient id="tri" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffead0"/>
+      <stop offset="1" stop-color="#ffc47d"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffe4c8" stroke-opacity=".1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <rect width="640" height="400" fill="url(#grid)"/>
+  <circle cx="552" cy="80" r="150" fill="#fff0d8" opacity=".09"/>
+  <g transform="translate(410 78)">
+    <path d="M83 8 162 153c7 13-3 29-18 29H21c-15 0-25-16-18-29z" fill="url(#tri)"/>
+    <path d="M83 44v58" stroke="#72341f" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="83" cy="132" r="8" fill="#72341f"/>
+  </g>
+  <g stroke="#ffe4c6" stroke-width="2" opacity=".4">
+    <path d="M52 300c30-12 58 11 89-1s57 10 88-2"/>
+    <path d="M52 318c30-12 58 11 89-1s57 10 88-2"/>
+  </g>
+</svg>

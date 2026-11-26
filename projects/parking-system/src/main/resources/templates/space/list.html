@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('车位管理')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('space')}"></aside>
+
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('车位管理', '按停车场维护车位编号、类型与占用状态')}"></header>
+
+    <div class="content">
+        <div class="card">
+            <div class="toolbar">
+                <div class="toolbar-title">车位列表 <small th:text="|共 ${pageInfo.total} 个|">共 12 个</small></div>
+
+                <div class="search-form">
+                    <form th:action="@{/space/list}" method="get" class="search-form">
+                        <select name="lotId">
+                            <option value="">全部停车场</option>
+                            <option th:each="l : ${lots}" th:value="${l.lotId}" th:text="${l.lotName}"
+                                    th:selected="${lotId != null and lotId == l.lotId}">停车场</option>
+                        </select>
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="车位编号 / 停车场">
+                        <button class="btn btn-ghost" type="submit">查询</button>
+                    </form>
+                    <a class="btn btn-ghost" th:href="@{/space/batchAdd}">批量添加</a>
+                    <a class="btn btn-primary" th:href="@{/space/add}">+ 新增车位</a>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th style="width:36px;"><input type="checkbox" onclick="toggleAll(this, 'spaceIds')"></th>
+                        <th>ID</th>
+                        <th>停车场</th>
+                        <th>车位编号</th>
+                        <th>楼层</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${pageInfo.list}">
+                        <td><input type="checkbox" name="spaceIds" th:value="${s.spaceId}"></td>
+                        <td th:text="${s.spaceId}">1</td>
+                        <td th:text="${s.lotName}">星光广场</td>
+                        <td><strong th:text="${s.spaceNo}">A-001</strong></td>
+                        <td th:text="${s.floorNo}">B1</td>
+                        <td>
+                            <span class="badge badge-blue" th:if="${s.spaceType == 'NORMAL'}">普通</span>
+                            <span class="badge badge-teal" th:if="${s.spaceType == 'CHARGING'}">充电</span>
+                            <span class="badge badge-gray" th:if="${s.spaceType == 'DISABLED'}">无障碍</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-green" th:if="${s.status == 'FREE'}">空闲</span>
+                            <span class="badge badge-orange" th:if="${s.status == 'OCCUPIED'}">占用</span>
+                            <span class="badge badge-gray" th:if="${s.status == 'DISABLED'}">停用</span>
+                        </td>
+                        <td th:text="${#temporals.format(s.createTime, 'yyyy-MM-dd HH:mm')}">2026-10-20</td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-ghost btn-sm" th:href="@{/space/edit/{id}(id=${s.spaceId})}">编辑</a>
+                                <button class="btn btn-danger btn-sm" th:onclick="|deleteSpace(${s.spaceId})|">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(pageInfo.list)}">暂无车位数据</div>
+
+            <div class="toolbar" style="border-top:1px solid #e2e8f0;border-bottom:none;">
+                <button class="btn btn-danger" onclick="batchDeleteSpaces()">批量删除选中车位</button>
+                <span class="muted" style="font-size:12px;">勾选多条记录后可批量删除，删除操作在同一个事务中完成</span>
+            </div>
+
+            <div class="pager" th:if="${pageInfo.pages > 1}">
+                <a th:if="${pageInfo.hasPreviousPage}"
+                   th:href="@{/space/list(pageNum=${pageInfo.prePage}, lotId=${lotId}, keyword=${keyword})}">上一页</a>
+                <a th:each="p : ${#numbers.sequence(1, pageInfo.pages)}"
+                   th:href="@{/space/list(pageNum=${p}, lotId=${lotId}, keyword=${keyword})}"
+                   th:text="${p}"
+                   th:classappend="${p == pageInfo.pageNum} ? ' current' : ''">1</a>
+                <a th:if="${pageInfo.hasNextPage}"
+                   th:href="@{/space/list(pageNum=${pageInfo.nextPage}, lotId=${lotId}, keyword=${keyword})}">下一页</a>
+                <span th:text="|共 ${pageInfo.total} 个|">共 12 个</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    function deleteSpace(id) {
+        confirmAction('确定删除该车位吗？', function () {
+            postForm('/space/delete/' + id, {}, function () {
+                setTimeout(function () {
+                    window.location.reload();
+                }, 400);
+            });
+        });
+    }
+
+    function batchDeleteSpaces() {
+        var ids = checkedIds('spaceIds');
+        if (ids.length === 0) {
+            toast('请先勾选要删除的车位', 'error');
+            return;
+        }
+        confirmAction('确定批量删除选中的 ' + ids.length + ' 个车位吗？', function () {
+            postForm('/space/batchDelete', {ids: ids.join(',')}, function () {
+                setTimeout(function () {
+                    window.location.reload();
+                }, 400);
+            });
+        });
+    }
+</script>
+</body>
+</html>

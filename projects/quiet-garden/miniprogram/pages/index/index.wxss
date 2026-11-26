@@ -1,0 +1,241 @@
+.home-page { padding-top: 24rpx; }
+
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6rpx 2rpx 0;
+}
+.hello {
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.date-line {
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+.avatar {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: var(--forest);
+  color: #f1e3c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Songti SC", serif;
+  font-size: 30rpx;
+  border: 5rpx solid #ebe5d8;
+}
+
+.quote-line {
+  margin: 30rpx 2rpx 28rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #8d938a;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+.quote-mark {
+  width: 36rpx;
+  height: 36rpx;
+  border: 1rpx solid #d8cfbc;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b2a17f;
+  font-family: "Songti SC", serif;
+  font-size: 18rpx;
+}
+
+.blacklist-banner {
+  margin-bottom: 24rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 18rpx;
+  background: #f7e8e4;
+  border: 1rpx solid #ebd1ca;
+}
+.banner-title { color: #8d4034; font-size: 26rpx; font-weight: 600; }
+.banner-desc { margin-top: 8rpx; color: #916056; font-size: 21rpx; line-height: 1.7; }
+
+.current-card {
+  position: relative;
+  padding: 30rpx 30rpx 26rpx;
+  border-radius: 24rpx;
+  color: #f8f3e6;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(205, 173, 115, 0.28), transparent 42%),
+    linear-gradient(145deg, #1b3d2e, #284d3b);
+  box-shadow: 0 18rpx 40rpx rgba(29, 55, 42, 0.18);
+  overflow: hidden;
+}
+.current-card::after {
+  content: "";
+  position: absolute;
+  right: -80rpx;
+  bottom: -110rpx;
+  width: 250rpx;
+  height: 250rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(245, 235, 212, 0.12);
+}
+.current-head { display: flex; justify-content: space-between; align-items: center; }
+.current-tag {
+  padding: 5rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 19rpx;
+}
+.current-tag.tag-green { background: rgba(218, 236, 218, 0.17); color: #d6e7d7; }
+.current-tag.tag-gold { background: rgba(235, 207, 161, 0.15); color: #ead4ae; }
+.current-order { font-family: Consolas, monospace; font-size: 18rpx; color: #91a79a; }
+.current-room {
+  margin-top: 28rpx;
+  font-family: "Songti SC", serif;
+  font-size: 38rpx;
+  letter-spacing: 1rpx;
+}
+.current-meta { margin-top: 7rpx; color: #b7c7bc; font-size: 22rpx; }
+.current-time {
+  margin-top: 30rpx;
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+.time-main {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 48rpx;
+  letter-spacing: 2rpx;
+}
+.time-date { color: #b8c7bc; font-size: 21rpx; }
+.current-foot {
+  margin-top: 25rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(247, 241, 227, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.leave-hint { color: #c7b99f; font-size: 20rpx; }
+.current-link { color: #efe4cf; font-size: 22rpx; }
+
+.idle-card {
+  padding: 32rpx 30rpx;
+  border-radius: 24rpx;
+  background: var(--card);
+  border: 1rpx solid var(--line);
+}
+.idle-title { font-family: "Songti SC", serif; font-size: 32rpx; font-weight: 600; }
+.idle-sub { margin-top: 6rpx; color: var(--muted); font-size: 22rpx; }
+.idle-btn { width: 190rpx; height: 66rpx; margin-top: 24rpx; font-size: 24rpx; border-radius: 12rpx; }
+
+.stats-strip {
+  margin-top: 22rpx;
+  padding: 26rpx 10rpx 22rpx;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+}
+.stat-cell { flex: 1; text-align: center; min-width: 0; }
+.stat-num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 40rpx;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
+}
+.stat-num.small {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 22rpx;
+  letter-spacing: 0;
+}
+.stat-unit { font-size: 20rpx; color: var(--muted); margin-left: 3rpx; font-family: "PingFang SC", sans-serif; }
+.stat-name { margin-top: 3rpx; color: var(--muted); font-size: 19rpx; }
+.stat-divider { width: 1rpx; height: 55rpx; background: var(--line); }
+
+.fav-scroll { width: 100%; white-space: nowrap; }
+.fav-row { display: flex; gap: 18rpx; padding-right: 20rpx; }
+.fav-card {
+  width: 270rpx;
+  flex: 0 0 270rpx;
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+.fav-cover {
+  height: 116rpx;
+  position: relative;
+  padding: 20rpx;
+  background: linear-gradient(135deg, #e6ede6, #f1e9d9);
+}
+.cover-library { background: linear-gradient(135deg, #dfe9df, #eef1e4); }
+.cover-seminar { background: linear-gradient(135deg, #f0e5d0, #f6efdf); }
+.cover-teaching { background: linear-gradient(135deg, #e2e9ec, #eff0e9); }
+.fav-building { color: #5d735f; font-size: 20rpx; letter-spacing: 1rpx; }
+.fav-star {
+  position: absolute;
+  right: 15rpx;
+  top: 12rpx;
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.75);
+  color: #b28a58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+}
+.fav-name {
+  padding: 16rpx 18rpx 0;
+  font-size: 25rpx;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fav-meta {
+  padding: 4rpx 18rpx 18rpx;
+  color: var(--muted);
+  font-size: 19rpx;
+}
+
+.room-list { display: flex; flex-direction: column; gap: 18rpx; }
+.room-card { display: flex; }
+.room-accent { width: 10rpx; flex: 0 0 10rpx; }
+.room-body { flex: 1; padding: 25rpx 26rpx 23rpx; min-width: 0; }
+.room-top { display: flex; align-items: center; justify-content: space-between; }
+.room-name {
+  font-family: "Songti SC", serif;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room-arrow { color: #a4a89f; font-size: 34rpx; padding-left: 10rpx; }
+.room-meta { margin-top: 5rpx; color: var(--muted); font-size: 20rpx; }
+.room-bottom {
+  margin-top: 18rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.vacancy { color: #657067; font-size: 20rpx; }
+.vacancy-num { font-family: Georgia, serif; font-size: 28rpx; color: var(--forest); }
+.room-tag {
+  padding: 4rpx 12rpx;
+  border-radius: 7rpx;
+  background: #edf2ec;
+  color: #54705c;
+  font-size: 18rpx;
+}
+.room-progress { height: 4rpx; margin-top: 14rpx; background: #efebe0; border-radius: 4rpx; overflow: hidden; }
+.room-progress-inner { height: 100%; background: #c5ae87; border-radius: 4rpx; }

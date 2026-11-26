@@ -1,0 +1,30 @@
+{% extends "m_base.html" %}
+{% block title %}我的任务 · 配送员 APP{% endblock %}
+{% block header %}
+<div class="m-top">
+  <div class="hi">你好，{{ user.name }}</div>
+  <h1>今日派件任务</h1>
+  <div style="margin-top:10px;font-size:13px;color:#9fb2c9">
+    任务 {{ rows|length }} 个　·　{{ today }}
+  </div>
+</div>
+{% endblock %}
+{% block body %}
+{% for t in rows %}
+<a class="m-card" href="{{ url_for('m_task', no=t.task_no) }}" style="display:block">
+  <div class="row1">
+    <b>{{ t.area_code }}</b>
+    <span class="tag {{ 's3' if t.done==t.items else 's2' }}">{{ '已完成' if t.done==t.items and t.items>0 else '执行中' }}</span>
+  </div>
+  <div class="meta">
+    <span>{{ t.task_date }}</span>
+    <span>{{ t.items }} 票</span>
+    <span>{{ '%.1f'|format(t.total_weight) }} kg</span>
+    <span>已完成 {{ t.done }}</span>
+  </div>
+  <div class="addr muted" style="margin-top:8px">任务号 {{ t.task_no }}</div>
+</a>
+{% else %}
+<div class="m-card m-empty">今天还没有派给你任务，请联系网点调度。</div>
+{% endfor %}
+{% endblock %}

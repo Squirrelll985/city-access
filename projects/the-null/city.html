@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080811">
+  <title>THE NULL — The Skyline / Window Census</title>
+  <link rel="stylesheet" href="styles.css?v=20261025"><link rel="stylesheet" href="art-direction.css?v=20261025">
+  <link rel="stylesheet" href="motion.css?v=20261018"><link rel="stylesheet" href="census.css?v=20261025d">
+</head>
+<body>
+  <header class="wrap site-head"><a class="brand" href="index.html" data-transition aria-label="The Null home"><span class="brand-mark">∅</span><span>THE NULL</span></a><nav class="main-nav" aria-label="Main navigation"><a href="index.html" data-transition>threshold</a><a class="current" href="city.html" data-transition>city</a><a href="interiors-atlas.html" data-transition>interiors</a><a href="gallery.html" data-transition>gallery</a><a href="notes.html" data-transition>notes</a><a class="nav-play" href="city.html#census" data-transition aria-label="Play the Window Census">play</a></nav><div class="head-index">field note / 01</div></header>
+  <main>
+    <section class="wrap page-hero city-title">
+      <div>
+        <div class="eyebrow">outside / 01 / atlas of the violet hour</div>
+        <h1>The <span>City</span></h1>
+        <p class="city-lede">Twelve lit windows. Twelve lives still trying to reach one another.</p>
+        <div class="city-hero-actions">
+          <button class="city-start-btn" type="button" data-census-action="open-brief" aria-haspopup="dialog"><span class="city-start-play" aria-hidden="true">▶</span><span data-census-label>play the window census</span><b aria-hidden="true">↗</b></button>
+          <span class="city-game-meta"><b>12</b> voices <i>·</i> <b>4</b> rooms <i>·</i> about 3 min</span>
+        </div>
+      </div>
+      <div class="page-number">FIG. 01 / 360° URBAN FIELD</div>
+    </section>
+
+    <div id="census" class="census-anchor" aria-hidden="true"></div>
+    <section class="wrap city-viewport" id="city-orbit" aria-label="A large interactive 3D city map. Drag to look around, use the wheel to zoom. A game, the Window Census, is hidden in the grid.">
+      <div class="city-sky-glow"></div>
+      <div class="city-hud city-hud-top"><div><b>THE NULL / MEGACITY 07</b><span>night atlas · 12.6 km² imagined district</span></div><div class="city-coordinates">31°13' / 121°28'<br><i>no fixed address</i></div></div>
+      <div class="city-camera" id="city-camera"><div class="city-world" id="city-world"><div class="city-ground" aria-hidden="true"></div><div class="city-waterway" aria-hidden="true"></div><div class="city-roads" id="city-roads" aria-hidden="true"></div><div class="city-buildings" id="city-buildings" aria-hidden="true"></div><div class="city-landmarks" aria-hidden="true"><div class="landmark needle"><span class="landmark-light"></span><b>THE NEEDLE</b></div><div class="landmark dome"><span></span><b>ORBITAL MUSEUM</b></div><div class="landmark tower-arc"><span></span><b>ARC / 12</b></div><div class="landmark plaza"><span></span><b>NULL PLAZA</b></div><div class="landmark beacon"><span class="landmark-light"></span><b>ECHO SPIRE</b></div><div class="landmark ring"><b>SOUTH RING</b></div><div class="landmark terminal"><b>MORROW TERMINAL</b></div></div><div class="city-fog" aria-hidden="true"></div></div></div>
+      <div class="city-vignette" aria-hidden="true"></div>
+      <div class="census-shade" id="census-shade" aria-hidden="true"></div>
+      <div class="city-hud city-hud-left"><div class="atlas-stamp">ATLAS<br><strong>∞</strong><br>01—07</div><div class="city-stats"><span><b id="building-count">000</b> structures</span><span><b>24</b> districts</span><span><b>01</b> absent resident</span></div></div>
+
+      <button class="census-flag" type="button" data-census-action="open-brief" aria-haspopup="dialog">
+        <span class="census-flag-kicker">field exercise / 01</span>
+        <span class="census-flag-title">Window Census</span>
+        <span class="census-flag-copy" id="census-flag-copy">Twelve windows are still warm. Find them, listen, and open four rooms.</span>
+        <span class="census-flag-cta" id="census-flag-cta">play <b aria-hidden="true">↗</b></span>
+      </button>
+
+      <div class="census-hud" id="census-hud" hidden>
+        <span class="census-hud-label">window census</span>
+        <div class="census-hud-progress" aria-live="polite"><div class="census-dots" id="census-dots" aria-hidden="true"></div><b id="census-count">00</b><span>/ 12 voices</span></div>
+        <span class="census-hud-hint" id="census-hud-hint">click a warm window</span>
+        <div class="census-hud-actions"><button type="button" data-census-action="focus">show me one</button><button type="button" data-census-action="open-drawer">field notes</button><button type="button" data-census-action="exit">exit</button></div>
+      </div>
+
+      <aside class="census-drawer" id="census-drawer" aria-label="Window census field notes" aria-hidden="true">
+        <div class="census-drawer-head"><div><span class="census-label">field notes / window census</span><h2>Voices heard</h2></div><button class="census-icon-btn" type="button" data-census-action="close-drawer" aria-label="Close field notes">×</button></div>
+        <div class="census-drawer-progress"><b id="census-drawer-count">00</b><span>of 12 voices</span><div class="census-meter"><span id="census-drawer-meter"></span></div></div>
+        <p class="census-drawer-intro">Twelve anonymous people, one sentence each. The rooms at the bottom open as the census fills.</p>
+        <ol class="census-journal-list" id="census-journal-list"></ol>
+        <div class="census-unlocks" id="census-unlocks"></div>
+        <div class="census-drawer-foot"><button class="census-text-btn" type="button" data-census-action="focus">find the next warm window</button><button class="census-text-btn danger" type="button" data-census-action="reset" id="census-reset">erase field notes</button></div>
+      </aside>
+
+      <div class="census-pins" id="census-pins" role="group" aria-label="Warm windows in the city" hidden></div>
+
+      <div class="city-tooltip" id="city-tooltip" role="status"><span class="eyebrow">district fragment</span><strong id="city-tooltip-title">—</strong><p id="city-tooltip-copy">The building is keeping its light.</p></div>
+      <div class="city-hud city-hud-bottom"><div class="city-instruction"><span class="drag-icon">✣</span><b>DRAG TO ORBIT</b><span>scroll to change distance · click a building</span></div><div class="city-controls"><button class="ghost-btn" type="button" data-city-action="reset">reset view</button><button class="ghost-btn" type="button" data-city-action="spin">auto orbit</button><button class="ghost-btn" type="button" data-city-action="night">wake the windows</button><button class="ghost-btn census-launch" type="button" data-census-action="open-brief">▶ window census</button></div></div>
+    </section>
+
+    <section class="wrap city-atlas-copy"><div><div class="eyebrow">a view without a destination</div><h2>Walk the whole<br><i>impossible city.</i></h2><p>This is a map without a centre. Blocks gather into districts, towers lean toward the same violet weather, and every window suggests a life that never arrives. Pull the city around until the horizon loses its meaning. Then look for the windows that are still warm.</p></div><aside><b>Field exercise / 01</b><span>The <strong>Window Census</strong> is a short game inside this map. Find the twelve amber windows, click each one to hear the person behind it, and open four rooms at 3, 6, 9 and 12 voices. Use “show me one” if a window is hiding.</span><small>grid 30 × 24 · 603 structures · 12 lit windows · 4 rooms</small></aside></section>
+
+    <section class="wrap city-district-index" aria-labelledby="district-index-title"><div class="district-index-head"><div><div class="eyebrow">field register / 24 districts</div><h2 id="district-index-title">A city made of<br><i>afterimages.</i></h2></div><p>Every district is a different temperature of absence. Hover a fragment, then return to the atlas and look for its colour. The census windows are warmer than everything around them.</p></div><div class="district-grid"><article class="district-card"><span>01—04</span><h3>Violet Exchange</h3><p>Financial towers hold the last weather report.</p><b>signal / magenta</b></article><article class="district-card"><span>05—08</span><h3>Bluewater Annex</h3><p>Offices hover above a canal that remembers tides.</p><b>signal / cyan</b></article><article class="district-card"><span>09—12</span><h3>Red Room District</h3><p>Music leaks through sealed facades at 03:17.</p><b>signal / red</b></article><article class="district-card"><span>13—16</span><h3>Cloudline Housing</h3><p>Residential balconies face an empty horizon.</p><b>signal / pearl</b></article><article class="district-card"><span>17—18</span><h3>Morrow Terminal</h3><p>All departures are addressed to a different memory.</p><b>signal / gold</b></article><article class="district-card"><span>19—20</span><h3>Glass Orchard</h3><p>Transparent terraces bloom after rain.</p><b>signal / green</b></article><article class="district-card"><span>21—22</span><h3>Nocturne Arcade</h3><p>The games continue after the shutters close.</p><b>signal / ultraviolet</b></article><article class="district-card"><span>23—24</span><h3>East Floodworks</h3><p>Pumps keep the low city just above the waterline.</p><b>signal / silver</b></article></div></section>
+  </main>
+  <footer class="wrap site-foot"><span>THE NULL / THE CITY ATLAS</span><span>FIG. 01 / WINDOW CENSUS</span></footer>
+
+  <dialog class="census-dialog census-brief" id="census-brief" aria-labelledby="census-brief-title">
+    <div class="census-dialog-inner">
+      <button class="census-dialog-close" type="button" data-census-action="close-brief" aria-label="Close">×</button>
+      <span class="census-label">field exercise / 01 · a small game in the city</span>
+      <h2 id="census-brief-title">Some windows<br>are still <i>warm.</i></h2>
+      <p class="census-lede">The atlas has 603 structures. Twelve windows still have someone awake behind them. Find each one, click it, and keep the sentence they never said out loud.</p>
+      <ol class="census-steps">
+        <li><b>01</b><div><h3>Find a warm window</h3><p>Look for amber light and a thin beam rising from a roof. The cool violet windows are empty.</p></div></li>
+        <li><b>02</b><div><h3>Click to listen</h3><p>Every window gives you one anonymous voice and one fragment of a life. Nothing is scored.</p></div></li>
+        <li><b>03</b><div><h3>Open four rooms</h3><p>At 3, 6, 9 and 12 voices, a room unlocks. These are not prizes; they are where the people live.</p></div></li>
+      </ol>
+      <div class="census-brief-meta"><span><b>12</b> voices</span><span><b>4</b> rooms</span><span><b>~3</b> minutes</span><span>progress saves in this browser</span></div>
+      <div class="census-brief-actions"><button class="census-primary" type="button" data-census-action="begin" id="census-begin">begin the census <span aria-hidden="true">↗</span></button><button class="census-secondary" type="button" data-census-action="close-brief">not now</button></div>
+      <p class="census-brief-note" id="census-brief-note" hidden></p>
+    </div>
+  </dialog>
+
+  <dialog class="census-dialog census-voice" id="census-voice" aria-labelledby="voice-title">
+    <div class="census-dialog-inner">
+      <button class="census-dialog-close" type="button" data-census-action="close-voice" aria-label="Close voice">×</button>
+      <div class="census-voice-window" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="census-label" id="voice-kicker">voice 01 / 12</span>
+      <h2 id="voice-title">The Unsent</h2>
+      <p class="census-voice-quote" id="voice-quote">“I still write your name in the search bar.”</p>
+      <span class="census-voice-district" id="voice-district">Violet Exchange / 03:12</span>
+      <div class="census-voice-unlock" id="voice-unlock" hidden></div>
+      <div class="census-voice-actions"><button class="census-primary" type="button" id="voice-primary" data-census-action="close-voice">keep listening <span aria-hidden="true">↗</span></button><button class="census-secondary" type="button" data-census-action="open-drawer">field notes</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="census-dialog census-final" id="census-final" aria-labelledby="census-final-title">
+    <div class="census-dialog-inner">
+      <button class="census-dialog-close" type="button" data-census-action="close-final" aria-label="Close">×</button>
+      <span class="census-label">census complete / 12 of 12 voices</span>
+      <h2 id="census-final-title">The city was<br><i>never empty.</i></h2>
+      <p class="census-lede">You found twelve people who had almost learned to disappear. Their rooms are open now. None of them has a map back to the street.</p>
+      <div class="census-final-rooms" id="census-final-rooms"></div>
+      <div class="census-final-actions"><button class="census-primary" type="button" data-census-action="walk-again">walk the census again</button><button class="census-secondary" type="button" data-census-action="close-final">return to the city</button></div>
+      <p class="census-brief-note">No score, no timer. The windows stay warm.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div><script src="script.js?v=20261025c"></script>
+  <script src="motion.js?v=20261018"></script>
+</body>
+</html>

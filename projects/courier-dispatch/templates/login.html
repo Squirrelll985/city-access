@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>登录 · 圆通快递配送信息系统</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-left">
+    <span class="badge">太原科技大学 · 物流信息系统课程设计</span>
+    <h1>圆通快递公司<br>配送信息系统</h1>
+    <p>运单全生命周期跟踪　·　按片区自动生成派件任务<br>
+       收件扫描与状态流转　·　时效与成本统计分析</p>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <h2>管理端登录</h2>
+      <p class="sub">请使用工号登录，不同角色权限不同</p>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      <form method="post">
+        <div class="field">
+          <label>工号</label>
+          <input name="emp_id" value="admin" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input name="password" type="password" value="123456" required>
+        </div>
+        <button class="btn block" type="submit">登 录</button>
+      </form>
+      <div class="tip">
+        演示账号：admin / 123456（运营管理）<br>
+        配送员 APP 账号：E0000001 / 123456（王强）
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

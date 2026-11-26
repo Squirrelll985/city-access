@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}运单管理 · 圆通配送信息系统{% endblock %}
+{% block h1 %}运单管理{% endblock %}
+{% block body %}
+<form class="toolbar" method="get">
+  <input name="q" value="{{ q }}" placeholder="运单号 / 收件人 / 电话" style="width:260px">
+  <select name="status">
+    <option value="">全部状态</option>
+    {% for k, v in STATUS.items() %}
+      <option value="{{ k }}" {{ 'selected' if st==k }}>{{ k }} {{ v }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">查询</button>
+  <span class="muted">共 {{ total }} 条记录</span>
+  <a class="btn ghost" href="{{ url_for('waybill_new') }}" style="margin-left:auto">＋ 新建运单</a>
+</form>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>运单号</th><th>寄件人</th><th>收件人</th><th>目的网点</th><th>重量</th>
+          <th>运费</th><th>状态</th><th>下单时间</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for w in rows %}
+      <tr>
+        <td class="mono"><a href="{{ url_for('waybill_detail', no=w.waybill_no) }}">{{ w.waybill_no }}</a></td>
+        <td>{{ w.sender_name }}</td>
+        <td>{{ w.receiver_name }}</td>
+        <td class="muted">{{ w.dest_branch }}</td>
+        <td>{{ '%.2f'|format(w.weight) }} kg</td>
+        <td>{{ '%.2f'|format(w.fee) }}</td>
+        <td><span class="tag {{ 's3' if w.status_code=='50' else 's4' if w.status_code in ['60','70'] else 's2' if w.status_code in ['20','30','40'] else 's1' if w.status_code=='10' else 's0' }}">{{ STATUS[w.status_code] }}</span></td>
+        <td class="muted">{{ w.create_time[:16] }}</td>
+        <td class="right"><a class="muted" href="{{ url_for('waybill_detail', no=w.waybill_no) }}">详情</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="muted">没有符合条件的运单</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}<a href="?q={{ q }}&status={{ st }}&page={{ page-1 }}">上一页</a>{% endif %}
+  <span class="cur">{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="?q={{ q }}&status={{ st }}&page={{ page+1 }}">下一页</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

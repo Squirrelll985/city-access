@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('车位信息')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('space')}"></aside>
+
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('车位信息', '新增或修改车位，所属停车场通过 Ajax 动态加载')}"></header>
+
+    <div class="content">
+        <div class="card form-card">
+            <form id="spaceForm">
+                <input type="hidden" name="spaceId" th:if="${space.spaceId != null}" th:value="${space.spaceId}">
+
+                <div class="form-grid">
+                    <div class="form-item full">
+                        <label for="lotId">所属停车场 <span class="required">*</span></label>
+                        <select id="lotId" name="lotId" required>
+                            <option value="">正在加载停车场...</option>
+                        </select>
+                        <div class="form-tip">停车场属于主表，此下拉框通过 Ajax 请求 /api/lots 动态获取。</div>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="spaceNo">车位编号 <span class="required">*</span></label>
+                        <input type="text" id="spaceNo" name="spaceNo" th:value="${space.spaceNo}"
+                               placeholder="例如：A-001" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="floorNo">楼层</label>
+                        <input type="text" id="floorNo" name="floorNo" th:value="${space.floorNo}"
+                               placeholder="例如：B1">
+                    </div>
+
+                    <div class="form-item">
+                        <label for="spaceType">车位类型</label>
+                        <select id="spaceType" name="spaceType">
+                            <option value="NORMAL" th:selected="${space.spaceType == 'NORMAL' or space.spaceType == null}">普通车位</option>
+                            <option value="CHARGING" th:selected="${space.spaceType == 'CHARGING'}">充电车位</option>
+                            <option value="DISABLED" th:selected="${space.spaceType == 'DISABLED'}">无障碍车位</option>
+                        </select>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="status">车位状态</label>
+                        <select id="status" name="status">
+                            <option value="FREE" th:selected="${space.status == 'FREE' or space.status == null}">空闲</option>
+                            <option value="OCCUPIED" th:selected="${space.status == 'OCCUPIED'}">占用</option>
+                            <option value="DISABLED" th:selected="${space.status == 'DISABLED'}">停用</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a class="btn btn-ghost" th:href="@{/space/list}">返回列表</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script th:inline="javascript">
+    var selectedLotId = /*[[${space.lotId}]]*/ null;
+
+    function loadLots() {
+        getJson('/api/lots', function (list) {
+            var select = document.getElementById('lotId');
+            select.innerHTML = '<option value="">请选择停车场</option>';
+            list.forEach(function (lot) {
+                var option = document.createElement('option');
+                option.value = lot.lotId;
+                option.textContent = lot.lotName;
+                if (selectedLotId && String(selectedLotId) === String(lot.lotId)) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        });
+    }
+
+    document.getElementById('spaceForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        postForm('/space/save', formToObject(this), function () {
+            setTimeout(function () {
+                window.location.href = '/space/list';
+            }, 500);
+        });
+    });
+
+    loadLots();
+</script>
+</body>
+</html>

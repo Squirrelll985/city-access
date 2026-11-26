@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('订购单明细')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('purchase')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('订购单明细')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <h2 th:text="${'订购单 ' + order.pur_no}">订购单</h2>
+                <div class="desc">
+                    <div><label>出版社</label><span th:text="${order.pub_name}">出版社</span></div>
+                    <div><label>订购人</label><span th:text="${order.buyer_name}">订购人</span></div>
+                    <div><label>订购日期</label>
+                        <span th:text="${#dates.format(order.pur_date, 'yyyy-MM-dd')}">日期</span></div>
+                    <div><label>状态</label><span th:text="${order.status}">状态</span></div>
+                    <div><label>预计到货</label>
+                        <span th:text="${order.expect_date == null ? '—' : #dates.format(order.expect_date, 'yyyy-MM-dd')}">—</span></div>
+                    <div><label>订购金额</label>
+                        <span th:text="${'￥' + #numbers.formatDecimal(order.total_amount, 1, 2)}">0</span></div>
+                    <div style="grid-column: span 2"><label>备注</label>
+                        <span th:text="${order.remark}">备注</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>明细清单</h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th class="num">订购数量</th>
+                        <th class="num">已到货</th>
+                        <th class="num">未到货</th>
+                        <th class="num">单价</th>
+                        <th class="num">金额</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d, s : ${details}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${d.isbn}">ISBN</td>
+                        <td th:text="${d.book_name}">教材</td>
+                        <td class="num" th:text="${d.pur_qty}">0</td>
+                        <td class="num" th:text="${d.arrive_qty}">0</td>
+                        <td class="num" th:text="${d.left_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(d.price, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(d.amount, 1, 2)}">0.00</td>
+                        <td class="center">
+                            <a class="btn btn-danger btn-sm"
+                               th:href="@{/purchase/detail/remove(pdId=${d.pd_id},purId=${order.pur_id})}"
+                               th:if="${d.arrive_qty == 0}"
+                               onclick="return confirm('确定删除这条明细吗？')">删除</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-2">
+                <div class="card">
+                    <h2>追加明细</h2>
+                    <form th:action="@{/purchase/detail/add}" method="post">
+                        <input type="hidden" name="purId" th:value="${order.pur_id}"/>
+                        <div class="form-row">
+                            <div class="field">
+                                <label><i>*</i>教材</label>
+                                <select name="bookId" class="w-lg" required>
+                                    <option th:each="b : ${books}" th:value="${b.book_id}"
+                                            th:text="${b.book_name}"></option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label><i>*</i>数量</label>
+                                <input type="number" name="purQty" class="w-sm" min="1" required/>
+                            </div>
+                            <div class="field">
+                                <label><i>*</i>单价</label>
+                                <input type="number" step="0.01" name="price" class="w-sm" required/>
+                            </div>
+                            <div class="field">
+                                <label>&nbsp;</label>
+                                <button class="btn" type="submit">追加</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>单据处理</h2>
+                    <p style="font-size:13px;color:#5b6976;line-height:1.9;margin-top:0">
+                        订购单保存后为“待审核”，确认无误后下达给出版社；<br/>
+                        如遇出版社缺货可取消单据。到货后请到入库页面办理入库。
+                    </p>
+                    <a class="btn" th:if="${order.status == '待审核'}"
+                       th:href="@{/purchase/status(purId=${order.pur_id},status='已下达')}">下达订购单</a>
+                    <a class="btn btn-danger" th:if="${order.status == '待审核' or order.status == '已下达'}"
+                       th:href="@{/purchase/status(purId=${order.pur_id},status='已取消')}"
+                       onclick="return confirm('确定取消该订购单吗？')">取消订购单</a>
+                    <a class="btn btn-plain" th:if="${order.status == '已下达' or order.status == '部分到货'}"
+                       th:href="@{/inbound/new(purId=${order.pur_id})}">办理入库</a>
+                    <a class="btn btn-plain" th:href="@{/purchase/list}">返回列表</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

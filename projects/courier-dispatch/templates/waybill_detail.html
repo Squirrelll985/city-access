@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ w.waybill_no }} · 运单详情{% endblock %}
+{% block h1 %}运单详情{% endblock %}
+{% block body %}
+<div class="detail-grid">
+  <div>
+    <div class="card">
+      <div class="card-h">
+        <h3 class="mono">{{ w.waybill_no }}</h3>
+        <span class="tag {{ 's3' if w.status_code=='50' else 's4' if w.status_code in ['60','70'] else 's2' if w.status_code in ['20','30','40'] else 's1' if w.status_code=='10' else 's0' }}">{{ STATUS[w.status_code] }}</span>
+      </div>
+      <div class="card-b">
+        <div class="kv">
+          <span class="k">寄件人</span><span>{{ w.sender_name }}　{{ w.sender_phone }}</span>
+          <span class="k">寄件地址</span><span>{{ w.sender_addr }}</span>
+          <span class="k">收件人</span><span>{{ w.receiver_name }}　{{ w.receiver_phone }}</span>
+          <span class="k">收件地址</span><span>{{ w.receiver_addr }}</span>
+          <span class="k">服务产品</span><span>{{ {'01':'标准快递','02':'特快专递','03':'经济件'}[w.product_code] }}</span>
+          <span class="k">重量 / 体积</span><span>{{ '%.2f'|format(w.weight) }} kg　/　{{ '%.3f'|format(w.volume or 0) }} m³</span>
+          <span class="k">运费</span><span>{{ '%.2f'|format(w.fee) }} 元　<span class="muted">保价 {{ '%.0f'|format(w.insured_amount) }} 元，代收货款 {{ '%.2f'|format(w.cod_amount) }} 元</span></span>
+          <span class="k">始发 / 目的</span><span>{{ w.origin_branch }} → {{ w.dest_branch }}</span>
+          <span class="k">下单时间</span><span>{{ w.create_time }}</span>
+          <span class="k">签收时间</span><span>{{ w.sign_time or '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>扫描轨迹</h3><span class="muted">共 {{ scans|length }} 条作业记录</span></div>
+      <div class="card-b">
+        {% if scans %}
+        <div class="timeline">
+          {% for s in scans %}
+          <div class="tl-item">
+            <div class="h">{{ SCAN_TYPE[s.scan_type] }}　{{ s.branch_name or s.node_code }}</div>
+            <div class="m">{{ s.scan_time }}　操作人 {{ s.emp_id }}　设备 {{ s.device_no or '—' }}
+              {% if s.remark %}　{{ s.remark }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="muted">暂无扫描记录，可先执行“揽收扫描”。</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if exc %}
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>异常处理记录</h3></div>
+      <table>
+        <thead><tr><th>异常类型</th><th>发生时间</th><th>处理方式</th><th>说明</th></tr></thead>
+        <tbody>
+        {% for e in exc %}
+          <tr><td>{{ EXC_TYPE[e.exc_type] }}</td><td class="muted">{{ e.occur_time }}</td>
+              <td>{{ EXC_RESULT.get(e.handle_result, '—') }}</td><td class="muted">{{ e.handle_note }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-h"><h3>作业操作</h3></div>
+      <div class="card-b">
+        <p class="muted" style="margin-bottom:12px">扫描动作即状态流转：揽收→运输→到达→派送→签收</p>
+        <div class="ops" style="flex-direction:column;align-items:stretch">
+          {% for k, label in [('01','登记揽收扫描'),('02','登记发车扫描'),('03','登记到件扫描'),('04','登记派件扫描'),('05','登记签收')] %}
+          <form method="post" action="{{ url_for('waybill_scan', no=w.waybill_no) }}">
+            <input type="hidden" name="scan_type" value="{{ k }}">
+            <button class="btn ghost sm" style="width:100%" type="submit">{{ label }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>登记异常</h3></div>
+      <div class="card-b">
+        <form method="post" action="{{ url_for('waybill_exception', no=w.waybill_no) }}">
+          <div class="field">
+            <label>异常类型</label>
+            <select name="exc_type">
+              {% for k, v in EXC_TYPE.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>处理方式</label>
+            <select name="handle_result">
+              {% for k, v in EXC_RESULT.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>处理说明</label>
+            <input name="note" placeholder="如：客户不在，约定次日上午再投">
+          </div>
+          <button class="btn sm" type="submit" style="width:100%">提交异常记录</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>快件明细</h3></div>
+      <table>
+        <thead><tr><th>快件号</th><th>重量</th><th>状态</th></tr></thead>
+        <tbody>
+        {% for p in pkgs %}
+          <tr><td class="mono">{{ p.package_no }}</td><td>{{ '%.2f'|format(p.weight) }}</td>
+              <td class="muted">{{ STATUS[p.status_code] }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

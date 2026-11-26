@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080811">
+  <title>THE NULL — Twin Rooms</title>
+  <link rel="stylesheet" href="styles.css?v=20261025">
+  <link rel="stylesheet" href="art-direction.css?v=20261025">
+  <link rel="stylesheet" href="twin-rooms.css?v=20261017">
+<link rel="stylesheet" href="motion.css?v=20261018"></head>
+<body class="twin-page">
+  <header class="wrap site-head">
+    <a class="brand" href="index.html" data-transition aria-label="The Null home"><span class="brand-mark">∅</span><span>THE NULL</span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="index.html" data-transition>threshold</a><a href="city.html" data-transition>city</a><a href="interiors-atlas.html" data-transition>interiors</a><a href="gallery.html" data-transition>gallery</a><a href="notes.html" data-transition>notes</a><a class="nav-play" href="city.html#census" data-transition aria-label="Play the Window Census">play</a></nav>
+    <div class="head-index">paired study / 08</div>
+  </header>
+  <main>
+    <section class="wrap twin-intro">
+      <div class="eyebrow">a small game about misremembering</div>
+      <h1>Twin<br><i>Rooms</i></h1>
+      <p>Two interiors remember the same night differently. Find what has crossed from one to the other.</p>
+      <span class="twin-index">FIG. 08<br>RED / BLUE / GOLD</span>
+      <span class="twin-instruction">choose an object, then find its displaced twin</span>
+    </section>
+
+    <section class="twin-stage" aria-label="Two rooms with objects to pair">
+      <div class="twin-seam" aria-hidden="true"></div>
+      <article class="twin-room twin-room-left" data-room="left" aria-label="After Hours room">
+        <img src="assets/after-hours.svg" alt="A red and blue nightclub after closing" class="twin-scene-image">
+        <div class="room-shade" aria-hidden="true"></div>
+        <div class="room-stamp"><span>01 / THE CLUB</span><b>After Hours</b></div>
+        <button class="twin-object object-glass" data-object="glass" aria-label="Select the glass in After Hours"><span></span></button>
+        <button class="twin-object object-chair" data-object="chair" aria-label="Select the chair in After Hours"><span></span></button>
+        <button class="twin-object object-lamp" data-object="lamp" aria-label="Select the light in After Hours"><span></span></button>
+        <button class="twin-object object-door" data-object="door" aria-label="Select the doorway in After Hours"><span></span></button>
+        <button class="twin-object object-note" data-object="note" aria-label="Select the note in After Hours"><span></span></button>
+        <span class="room-coordinates">31° AFTER / 02:17</span>
+      </article>
+      <article class="twin-room twin-room-right" data-room="right" aria-label="Deco Residence room">
+        <img src="assets/deco-residence.svg" alt="A black and gold art deco room beneath a large moon" class="twin-scene-image">
+        <div class="room-shade" aria-hidden="true"></div>
+        <div class="room-stamp"><span>02 / THE HOUSE</span><b>Deco Residence</b></div>
+        <button class="twin-object object-glass" data-object="glass" aria-label="Select the glass in Deco Residence"><span></span></button>
+        <button class="twin-object object-chair" data-object="chair" aria-label="Select the chair in Deco Residence"><span></span></button>
+        <button class="twin-object object-lamp" data-object="lamp" aria-label="Select the light in Deco Residence"><span></span></button>
+        <button class="twin-object object-door" data-object="door" aria-label="Select the doorway in Deco Residence"><span></span></button>
+        <button class="twin-object object-note" data-object="note" aria-label="Select the note in Deco Residence"><span></span></button>
+        <span class="room-coordinates">18° EAST / NO ADDRESS</span>
+      </article>
+      <div class="twin-center-note" aria-hidden="true">one object<br>cannot be in two places</div>
+      <div class="twin-dialog" id="twin-dialog" role="status" aria-live="polite">Choose one object in either room.</div>
+      <button class="twin-reset" id="twin-reset" type="button">begin again ↺</button>
+    </section>
+
+    <section class="wrap twin-memory" aria-label="Collected room memories">
+      <div class="memory-heading"><span class="eyebrow">what the rooms left behind</span><h2 id="memory-title">A shared room has not happened yet.</h2></div>
+      <div class="memory-fragments" id="memory-fragments" aria-live="polite">
+        <span class="memory-empty">The objects are still where they were left.</span>
+      </div>
+    </section>
+
+    <section class="wrap twin-exit">
+      <span class="eyebrow">leave through any door</span>
+      <a href="after-hours.html" data-transition>return to the club <i>↗</i></a>
+      <a href="residence.html" data-transition>return to the house <i>↗</i></a>
+      <a href="gallery.html" data-transition>carry the fragments upstairs <i>↗</i></a>
+    </section>
+  </main>
+  <footer class="wrap site-foot"><span>THE NULL / TWIN ROOMS</span><span>A MEMORY GAME WITHOUT A SCORE</span></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js?v=20261025c"></script>
+  <script src="twin-rooms.js?v=20261017"></script>
+<script src="motion.js?v=20261018"></script></body>
+</html>

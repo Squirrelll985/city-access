@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级信息管理 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let state = { page: 1, size: 10, keyword: '' };
+    let editingId = null;
+
+    (async function () {
+        await boot('admin', 'clazz', '班级信息管理');
+        initLayout();
+        loadData();
+    })();
+
+    function initLayout() {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>班级信息管理</h2>
+                <p>维护学院各班级的基本信息，班级下存在学生时不允许删除。</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input wide" id="kw" placeholder="输入班级编号 / 名称 / 专业查询">
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn btn-ghost" onclick="doReset()">重置</button>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="openForm()">+ 新增班级</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>班级编号</th>
+                            <th>班级名称</th>
+                            <th>年级</th>
+                            <th>所属专业</th>
+                            <th>班主任</th>
+                            <th>学生人数</th>
+                            <th style="width:130px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    async function loadData() {
+        const params = new URLSearchParams({ page: state.page, size: state.size, keyword: state.keyword });
+        const result = await api('/api/admin/classes?' + params.toString());
+        const tbody = document.getElementById('tbody');
+        if (!result.list || result.list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8"><div class="empty">没有查询到班级信息</div></td></tr>`;
+        } else {
+            tbody.innerHTML = result.list.map((c, i) => `
+                <tr>
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td class="mono">${esc(c.classNo)}</td>
+                    <td>${esc(c.className)}</td>
+                    <td class="mono">${esc(c.grade)}</td>
+                    <td>${esc(c.major)}</td>
+                    <td>${esc(c.headTeacher || '—')}</td>
+                    <td><span class="badge badge-blue">${c.studentCount} 人</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="openForm(${c.id})">编辑</button>
+                            <button class="btn btn-danger btn-sm" onclick="removeItem(${c.id}, '${esc(c.className)}')">删除</button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML = pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.page = 1;
+        loadData();
+    }
+
+    function doReset() {
+        document.getElementById('kw').value = '';
+        state = { page: 1, size: 10, keyword: '' };
+        loadData();
+    }
+
+    async function openForm(id) {
+        editingId = id || null;
+        let c = {};
+        if (id) c = await api('/api/admin/classes/' + id);
+
+        const body = `
+            <form id="clazzForm" autocomplete="off">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>班级编号<span class="req">*</span></label>
+                        <input class="input" name="classNo" value="${esc(c.classNo)}" placeholder="如 20230101">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>年级<span class="req">*</span></label>
+                        <input class="input" name="grade" value="${esc(c.grade)}" placeholder="如 2023">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field full">
+                        <label>班级名称<span class="req">*</span></label>
+                        <input class="input" name="className" value="${esc(c.className)}"
+                               placeholder="如 2023级计算机网络技术1班">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>所属专业<span class="req">*</span></label>
+                        <input class="input" name="major" value="${esc(c.major)}" placeholder="如 计算机网络技术">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>班主任</label>
+                        <input class="input" name="headTeacher" value="${esc(c.headTeacher)}">
+                    </div>
+                    <div class="field full">
+                        <label>备注</label>
+                        <textarea class="textarea" name="remark" style="min-height:64px">${esc(c.remark)}</textarea>
+                    </div>
+                </div>
+            </form>`;
+
+        const mask = openModal(id ? '编辑班级信息' : '新增班级信息', body,
+            `<button class="btn btn-ghost" onclick="closeModal()">取消</button>
+             <button class="btn btn-primary" id="saveBtn">保存</button>`);
+        mask.querySelector('#saveBtn').onclick = saveForm;
+    }
+
+    async function saveForm() {
+        const form = document.getElementById('clazzForm');
+        clearFieldErrors(form);
+        const data = formData(form);
+        let valid = true;
+        if (!data.classNo) {
+            showFieldError(form.querySelector('[name=classNo]'), '请输入班级编号');
+            valid = false;
+        }
+        if (!data.className) {
+            showFieldError(form.querySelector('[name=className]'), '请输入班级名称');
+            valid = false;
+        }
+        if (!data.grade) {
+            showFieldError(form.querySelector('[name=grade]'), '请输入年级');
+            valid = false;
+        }
+        if (!data.major) {
+            showFieldError(form.querySelector('[name=major]'), '请输入所属专业');
+            valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true;
+        try {
+            if (editingId) {
+                await api('/api/admin/classes/' + editingId, { method: 'PUT', body: data });
+                toast('班级信息修改成功', 'success');
+            } else {
+                await api('/api/admin/classes', { method: 'POST', body: data });
+                toast('班级添加成功', 'success');
+            }
+            closeModal();
+            loadData();
+        } catch (e) {
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function removeItem(id, name) {
+        const ok = await confirmDialog(`确定删除班级「${name}」吗？如果班级下还有学生将无法删除。`);
+        if (!ok) return;
+        await api('/api/admin/classes/' + id, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadData();
+    }
+</script>
+</body>
+</html>

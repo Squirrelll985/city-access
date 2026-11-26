@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <title th:text="${title} + ' - 高校教材管理系统'">高校教材管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<!-- 左侧导航 -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="brand">
+        <span class="logo">教</span>
+        <div>
+            <b>高校教材管理系统</b>
+            <small>TEXTBOOK MANAGEMENT</small>
+        </div>
+    </div>
+    <nav>
+        <div class="group">概览</div>
+        <a th:href="@{/index}" th:classappend="${active == 'home'} ? 'active'">工作台</a>
+
+        <div class="group">教材档案</div>
+        <a th:href="@{/book/list}" th:classappend="${active == 'book'} ? 'active'">教材信息</a>
+        <a th:href="@{/master/booktype}" th:classappend="${active == 'booktype'} ? 'active'">教材类型</a>
+        <a th:href="@{/master/publisher}" th:classappend="${active == 'publisher'} ? 'active'">出版社</a>
+        <a th:href="@{/master/class}" th:classappend="${active == 'class'} ? 'active'">院系与班级</a>
+
+        <div class="group">业务办理</div>
+        <a th:href="@{/purchase/list}" th:classappend="${active == 'purchase'} ? 'active'"
+           th:if="${me.roleCode == 'ADMIN' or me.roleCode == 'BUYER'}">教材订购</a>
+        <a th:href="@{/inbound/list}" th:classappend="${active == 'inbound'} ? 'active'"
+           th:if="${me.roleCode == 'ADMIN' or me.roleCode == 'STORE'}">教材入库</a>
+        <a th:href="@{/requisition/list}" th:classappend="${active == 'requisition'} ? 'active'"
+           th:if="${me.roleCode == 'ADMIN' or me.roleCode == 'STORE' or me.roleCode == 'DEPT'}">教材领用</a>
+        <a th:href="@{/outbound/list}" th:classappend="${active == 'outbound'} ? 'active'"
+           th:if="${me.roleCode == 'ADMIN' or me.roleCode == 'STORE'}">发放出库</a>
+
+        <div class="group">库存与报表</div>
+        <a th:href="@{/stock/list}" th:classappend="${active == 'stock'} ? 'active'">库存查询</a>
+        <a th:href="@{/stock/warning}" th:classappend="${active == 'warning'} ? 'active'">库存预警</a>
+        <a th:href="@{/stock/ledger}" th:classappend="${active == 'ledger'} ? 'active'">库存流水</a>
+        <a th:href="@{/stat/book-qty}" th:classappend="${active == 'stat1'} ? 'active'">订购发放统计</a>
+        <a th:href="@{/stat/dept}" th:classappend="${active == 'stat2'} ? 'active'">院系领用统计</a>
+        <a th:href="@{/stat/purchase}" th:classappend="${active == 'stat3'} ? 'active'">到货进度</a>
+        <a th:href="@{/stat/class}" th:classappend="${active == 'stat4'} ? 'active'">班级领用台账</a>
+
+        <div class="group" th:if="${me.roleCode == 'ADMIN'}">系统维护</div>
+        <a th:href="@{/user/list}" th:classappend="${active == 'user'} ? 'active'"
+           th:if="${me.roleCode == 'ADMIN'}">用户管理</a>
+        <a th:href="@{/user/log}" th:classappend="${active == 'log'} ? 'active'"
+           th:if="${me.roleCode == 'ADMIN'}">操作日志</a>
+    </nav>
+</aside>
+
+<!-- 顶部栏 -->
+<header class="topbar" th:fragment="topbar(title)">
+    <h1 th:text="${title}">页面标题</h1>
+    <div class="user">
+        <b th:text="${me.realName}">姓名</b>
+        <span class="role" th:text="${me.roleName}">角色</span>
+        <a th:href="@{/profile}">修改密码</a>
+        <a th:href="@{/logout}">退出</a>
+    </div>
+</header>
+
+<!-- 提示信息 -->
+<div th:fragment="notice">
+    <div class="alert alert-ok" th:if="${msg != null and fail == null}" th:text="${msg}"></div>
+    <div class="alert alert-error" th:if="${msg != null and fail != null}" th:text="${msg}"></div>
+</div>
+
+</body>
+</html>

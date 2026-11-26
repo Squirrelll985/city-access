@@ -1,0 +1,24 @@
+{% extends "m_base.html" %}
+{% block title %}登录 · 配送员 APP{% endblock %}
+{% block header %}
+<div class="m-top" style="padding-top:80px;padding-bottom:34px">
+  <div class="hi">YTO DELIVERY</div>
+  <h1>配送员工作台</h1>
+</div>
+{% endblock %}
+{% block body %}
+<div class="m-card">
+  <form method="post">
+    <div class="field">
+      <label>工号</label>
+      <input name="emp_id" value="E0000001" required>
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input name="password" type="password" value="123456" required>
+    </div>
+    <button class="btn block" type="submit">登 录</button>
+  </form>
+  <p class="muted" style="margin-top:14px;text-align:center">演示账号 E0000001 / 123456</p>
+</div>
+{% endblock %}

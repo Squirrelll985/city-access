@@ -1,0 +1,177 @@
+.rooms-page { padding-top: 26rpx; }
+.rooms-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+.rooms-title {
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 42rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  line-height: 1.4;
+}
+.rooms-sub {
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: 22rpx;
+}
+.open-switch {
+  margin-top: 6rpx;
+  flex: 0 0 auto;
+  height: 56rpx;
+  padding: 0 18rpx;
+  border-radius: 30rpx;
+  border: 1rpx solid #d8d1c2;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #7c837b;
+  font-size: 20rpx;
+  background: #fbf9f3;
+}
+.open-switch.active {
+  border-color: #9cb29f;
+  background: #e9f0e9;
+  color: #3f644a;
+}
+.switch-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #b8b9ae;
+}
+.open-switch.active .switch-dot { background: #4f795b; }
+
+.chips-scroll { margin: 30rpx -30rpx 0; width: calc(100% + 60rpx); }
+.chips {
+  display: flex;
+  gap: 14rpx;
+  padding: 0 30rpx 8rpx;
+  white-space: nowrap;
+}
+.chip {
+  flex: 0 0 auto;
+  padding: 13rpx 24rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid #e0dacd;
+  background: #fcfaf4;
+  color: #6d776e;
+  font-size: 23rpx;
+}
+.chip.active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #f7f1e4;
+}
+.favorite-chip { background: #efe4d0; border-color: #e4d3b6; color: #836333; }
+
+.list-head {
+  margin: 30rpx 2rpx 18rpx;
+  display: flex;
+  justify-content: space-between;
+  color: #4f5d53;
+  font-size: 23rpx;
+}
+.list-tip { color: #9b9f96; font-size: 20rpx; }
+
+.rooms-list { display: flex; flex-direction: column; gap: 22rpx; }
+.room-loading { display: flex; flex-direction: column; gap: 20rpx; }
+
+.room-item { overflow: hidden; }
+.room-cover {
+  position: relative;
+  height: 150rpx;
+  padding: 22rpx 24rpx;
+  overflow: hidden;
+}
+.cover-library { background: linear-gradient(130deg, #dfe9df, #eff1e3); }
+.cover-seminar { background: linear-gradient(130deg, #efe3cf, #f7efdf); }
+.cover-teaching { background: linear-gradient(130deg, #e2e9eb, #f0f0e8); }
+.cover-grid {
+  position: absolute;
+  right: 26rpx;
+  bottom: 20rpx;
+  display: grid;
+  grid-template-columns: repeat(3, 28rpx);
+  gap: 7rpx;
+  transform: rotate(-4deg);
+  opacity: .75;
+}
+.mini-seat {
+  height: 19rpx;
+  border-radius: 5rpx 5rpx 2rpx 2rpx;
+  border: 1rpx solid rgba(62, 89, 69, 0.25);
+}
+.mini-seat.filled { background: rgba(84, 110, 88, 0.25); }
+.floor-label {
+  position: relative;
+  z-index: 1;
+  color: #546d5a;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+}
+.fav-btn {
+  position: absolute;
+  z-index: 2;
+  right: 22rpx;
+  top: 20rpx;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.8);
+  color: #8f948a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+}
+.fav-btn.on { color: #b28a58; }
+.room-info { padding: 24rpx 26rpx 22rpx; }
+.room-title-row { display: flex; align-items: center; gap: 10rpx; }
+.room-title {
+  font-family: "Songti SC", serif;
+  font-size: 31rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.status-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #c1beb2; }
+.status-dot.open { background: #6e9877; box-shadow: 0 0 0 6rpx rgba(110, 152, 119, 0.1); }
+.room-desc {
+  margin-top: 7rpx;
+  color: var(--muted);
+  font-size: 21rpx;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.room-facts {
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #eee9dd;
+  display: flex;
+  align-items: flex-end;
+  gap: 28rpx;
+}
+.fact { display: flex; flex-direction: column; }
+.fact-num {
+  font-family: Georgia, serif;
+  font-size: 30rpx;
+  line-height: 1.2;
+  color: #2b3d31;
+}
+.fact-num.small {
+  font-size: 21rpx;
+  font-family: "PingFang SC", sans-serif;
+  color: #505d53;
+}
+.fact-label { margin-top: 3rpx; color: #9b9e95; font-size: 18rpx; }
+.time-fact { margin-left: auto; text-align: right; }
+.enter {
+  color: #486a51;
+  font-size: 22rpx;
+  padding-bottom: 2rpx;
+}

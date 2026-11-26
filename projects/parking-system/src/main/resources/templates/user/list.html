@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('用户管理')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('user')}"></aside>
+
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('用户管理', '管理员与操作员账号状态维护')}"></header>
+
+    <div class="content">
+        <div class="card">
+            <div class="toolbar">
+                <div class="toolbar-title">系统用户 <small th:text="|共 ${pageInfo.total} 人|">共 2 人</small></div>
+                <span class="muted" style="font-size:12px;">新用户请通过注册页注册，默认角色为操作员</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户名</th>
+                        <th>姓名</th>
+                        <th>角色</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${pageInfo.list}">
+                        <td th:text="${u.userId}">1</td>
+                        <td><strong th:text="${u.username}">admin</strong></td>
+                        <td th:text="${u.realName}">系统管理员</td>
+                        <td>
+                            <span class="badge badge-blue" th:if="${u.role == 'ADMIN'}">管理员</span>
+                            <span class="badge badge-teal" th:if="${u.role == 'OPERATOR'}">操作员</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-green" th:if="${u.status == 1}">正常</span>
+                            <span class="badge badge-red" th:if="${u.status == 0}">已禁用</span>
+                        </td>
+                        <td th:text="${#temporals.format(u.createTime, 'yyyy-MM-dd HH:mm')}">2026-10-20</td>
+                        <td>
+                            <button class="btn btn-ghost btn-sm"
+                                    th:onclick="|toggleUser(${u.userId}, ${u.status})|"
+                                    th:text="${u.status == 1 ? '禁用' : '启用'}">禁用</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pager" th:if="${pageInfo.pages > 1}">
+                <a th:if="${pageInfo.hasPreviousPage}"
+                   th:href="@{/user/list(pageNum=${pageInfo.prePage})}">上一页</a>
+                <a th:each="p : ${#numbers.sequence(1, pageInfo.pages)}"
+                   th:href="@{/user/list(pageNum=${p})}"
+                   th:text="${p}"
+                   th:classappend="${p == pageInfo.pageNum} ? ' current' : ''">1</a>
+                <a th:if="${pageInfo.hasNextPage}"
+                   th:href="@{/user/list(pageNum=${pageInfo.nextPage})}">下一页</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    function toggleUser(userId, currentStatus) {
+        var nextStatus = currentStatus === 1 ? 0 : 1;
+        var action = nextStatus === 1 ? '启用' : '禁用';
+        confirmAction('确定' + action + '该用户吗？', function () {
+            postForm('/user/status', {userId: userId, status: nextStatus}, function () {
+                setTimeout(function () {
+                    window.location.reload();
+                }, 400);
+            });
+        });
+    }
+</script>
+</body>
+</html>

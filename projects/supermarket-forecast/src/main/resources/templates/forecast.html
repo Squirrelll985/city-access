@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('销量预测', ~{::section})}">
+<head><title>销量预测</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>Holt 趋势与星期季节指数组合模型，滚动预测未来七日</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <select class="form-select form-select-sm" id="productSelect" style="min-width:200px" onchange="loadChart()">
+                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.productName}"
+                        th:selected="${productId != null and productId == p.id}">商品</option>
+            </select>
+            <button class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="generate()">重新生成预测</button>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi">
+            <div class="kpi-label">已预测商品数</div>
+            <div class="kpi-value"><span th:text="${summary.skuCount}">0</span><small>个 SKU</small></div>
+            <div class="kpi-foot">预测区间为未来 7 天</div>
+        </div>
+        <div class="kpi accent">
+            <div class="kpi-label">平均 MAPE</div>
+            <div class="kpi-value"><span th:text="${#numbers.formatDecimal(summary.avgMape, 1, 'COMMA', 2, 'POINT')}">0.00</span><small>%</small></div>
+            <div class="kpi-foot">低于 15% 视为可接受区间</div>
+        </div>
+        <div class="kpi warn">
+            <div class="kpi-label">预测准确商品</div>
+            <div class="kpi-value"><span th:text="${summary.accurateCount}">0</span><small>个</small></div>
+            <div class="kpi-foot">MAPE 不超过 15% 的商品数量</div>
+        </div>
+        <div class="kpi danger">
+            <div class="kpi-label">待确认补货建议</div>
+            <div class="kpi-value"><span th:text="${pendingPlanCount}">0</span><small>单</small></div>
+            <div class="kpi-foot">另有 <span th:text="${alertCount}">0</span> 条库存预警待处理</div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>历史销量与七日预测<span class="sub" id="modelName">模型</span></h2>
+                <span class="tag tag-blue" id="mapeTag">MAPE -</span>
+            </div>
+            <div class="chart" id="forecastChart" style="height:330px"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>星期季节指数<span class="sub">近 60 天</span></h2>
+            </div>
+            <div class="chart" id="weekChart" style="height:330px"></div>
+        </div>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="panel-head" style="padding:16px 20px 0">
+            <h2>预测明细<span class="sub">未来七日逐商品结果</span></h2>
+            <a class="link-btn" th:href="@{/replenish}">去生成补货建议</a>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>商品名称</th>
+                    <th style="width:110px">预测日期</th>
+                    <th style="width:70px">星期</th>
+                    <th style="width:90px">预测销量</th>
+                    <th style="width:110px">置信区间</th>
+                    <th style="width:90px">MAPE</th>
+                    <th style="width:90px">RMSE</th>
+                    <th style="width:180px">模型</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${page.rows}">
+                    <td class="name-cell" th:text="${f.productName}">商品</td>
+                    <td th:text="${f.forecastDate}">2026-11-24</td>
+                    <td th:text="${f.weekday}">周一</td>
+                    <td class="num"><strong th:text="${f.forecastQty}">0</strong></td>
+                    <td class="num"
+                        th:text="${#numbers.formatDecimal(f.lowerBound,1,'COMMA',0,'POINT') + ' ~ ' + #numbers.formatDecimal(f.upperBound,1,'COMMA',0,'POINT')}">0</td>
+                    <td class="num">
+                        <span class="tag tag-green" th:if="${f.mape <= 15}" th:text="${f.mape} + '%'">0%</span>
+                        <span class="tag tag-amber" th:if="${f.mape > 15 and f.mape <= 30}" th:text="${f.mape} + '%'">0%</span>
+                        <span class="tag tag-red" th:if="${f.mape > 30}" th:text="${f.mape} + '%'">0%</span>
+                    </td>
+                    <td class="num" th:text="${f.rmse}">0.00</td>
+                    <td class="text-secondary" th:text="${f.modelName}">模型</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="8" class="empty">尚未生成预测结果，请点击“重新生成预测”</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}"
+                   th:href="@{/forecast(page=${page.pageNum - 1}, size=${page.pageSize}, productId=${productId})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}"
+                   th:href="@{/forecast(page=${page.pageNum + 1}, size=${page.pageSize}, productId=${productId})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+
+
+<script th:inline="javascript">
+    var chartInstance = null;
+
+    function loadChart() {
+        var select = document.getElementById('productSelect');
+        var id = select.value || /*[[${products.size() > 0 ? products[0].id : 0}]]*/ 0;
+        App.get('/api/forecast/chart?productId=' + id).then(function (data) {
+            if (!data) return;
+            document.getElementById('modelName').textContent = data.model || '暂无模型';
+            document.getElementById('mapeTag').textContent = 'MAPE ' + data.mape + '%';
+
+            var labels = data.labels.concat(data.forecastLabels);
+            var history = data.history.concat(new Array(data.forecast.length).fill(null));
+            var bridge = new Array(data.history.length - 1).fill(null)
+                .concat([data.history[data.history.length - 1]])
+                .concat(data.forecast);
+            var upper = new Array(data.history.length).fill(null).concat(data.upper);
+            var lower = new Array(data.history.length).fill(null).concat(data.lower);
+            var bandBase = new Array(data.history.length).fill(null).concat(data.lower);
+            var bandDelta = new Array(data.history.length).fill(null).concat(
+                data.upper.map(function (v, i) { return Math.max(0, v - data.lower[i]); }));
+
+            var option = {
+                grid: {left: 46, right: 20, top: 30, bottom: 30},
+                tooltip: {trigger: 'axis'},
+                legend: {data: ['历史销量', '预测销量'], top: 0, right: 10, icon: 'roundRect', itemWidth: 10, itemHeight: 10},
+                xAxis: {
+                    type: 'category', data: labels, boundaryGap: false,
+                    axisLine: {lineStyle: {color: '#e5e9f0'}}, axisTick: {show: false},
+                    axisLabel: {color: '#7b8794', fontSize: 10.5, interval: 6}
+                },
+                yAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                series: [
+                    {name: '历史销量', type: 'line', data: history, symbol: 'none', smooth: true,
+                        lineStyle: {width: 2, color: '#2563eb'},
+                        areaStyle: {color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            {offset: 0, color: 'rgba(37,99,235,0.18)'}, {offset: 1, color: 'rgba(37,99,235,0.01)'}])}},
+                    {name: '预测销量', type: 'line', data: bridge, symbol: 'circle', symbolSize: 5, smooth: true,
+                        lineStyle: {width: 2.2, color: '#f59e0b', type: 'dashed'}, itemStyle: {color: '#f59e0b'}},
+                    {name: '区间下限', type: 'line', data: bandBase, symbol: 'none', stack: 'band', silent: true,
+                        lineStyle: {opacity: 0}, areaStyle: {opacity: 0}},
+                    {name: '预测区间', type: 'line', data: bandDelta, symbol: 'none', stack: 'band', silent: true,
+                        lineStyle: {opacity: 0}, areaStyle: {color: 'rgba(245,158,11,0.16)'}}
+                ]
+            };
+            if (chartInstance) {
+                chartInstance.setOption(option, true);
+            } else {
+                chartInstance = App.chart('forecastChart', option);
+            }
+
+            var wd = (data.weekdayIndex || []);
+            App.chart('weekChart', {
+                grid: {left: 42, right: 16, top: 24, bottom: 26},
+                tooltip: {trigger: 'axis', formatter: '{b}<br/>季节指数 {c}'},
+                xAxis: {type: 'category', data: wd.map(function (i) { return i.name; }),
+                    axisLine: {lineStyle: {color: '#e5e9f0'}}, axisTick: {show: false}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                yAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 11}},
+                series: [{
+                    type: 'bar', data: wd.map(function (i) { return i.value; }), barWidth: 22,
+                    itemStyle: {borderRadius: [4, 4, 0, 0],
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            {offset: 0, color: '#818cf8'}, {offset: 1, color: '#4f46e5'}])},
+                    label: {show: true, position: 'top', color: '#64748b', fontSize: 11}
+                }]
+            });
+        });
+    }
+
+    function generate() {
+        var id = document.getElementById('productSelect').value;
+        var btn = event.target;
+        btn.disabled = true;
+        btn.textContent = '计算中…';
+        App.post('/api/forecast/generate', {productId: id}).then(function (r) {
+            btn.disabled = false;
+            btn.textContent = '重新生成预测';
+            if (r) {
+                App.toast('预测完成：' + r.data.productCount + ' 个商品，平均 MAPE ' + r.data.avgMape + '%', 'ok');
+                setTimeout(function () { location.reload(); }, 800);
+            }
+        });
+    }
+
+    loadChart();
+</script>
+</section>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block heading %}行为数据分析{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="panel">
+    <h3>月度销售趋势</h3>
+    <div class="hint">峰值月份：{{ monthly.get('峰值月份', '—') }}，销售额 {{ '{:,.0f}'.format(monthly.get('峰值销售额', 0)) }} 英镑</div>
+    <img src="/static/fig_01_monthly_trend.png" alt="月度趋势">
+  </div>
+  <div class="panel">
+    <h3>下单时段分布</h3>
+    <div class="hint">销售高峰时段：{{ weekday.get('销售高峰时段', '—') }}，最活跃星期：{{ weekday.get('最活跃星期', '—') }}</div>
+    <img src="/static/fig_02_weekday_hour_heatmap.png" alt="时段分布">
+  </div>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>商品销售排行</h3>
+    <div class="hint">销量冠军：{{ product.get('销量冠军', '—') }}，销售额前十集中度 {{ '{:.2%}'.format(product.get('销量集中度CR10', 0)) }}</div>
+    <img src="/static/fig_03_top_products.png" alt="商品排行">
+  </div>
+  <div class="panel">
+    <h3>区域销售构成</h3>
+    <div class="hint">英国本土占比 {{ '{:.1%}'.format(country.get('英国销售占比', 0)) }}，海外客户 {{ country.get('海外客户数', 0) }} 人</div>
+    <img src="/static/fig_04_country.png" alt="区域销售">
+  </div>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>金额分布</h3>
+    <div class="hint">订单金额中位数 {{ amount.get('订单金额中位数', 0) }} 英镑，头部10%用户贡献 {{ '{:.1%}'.format(amount.get('头部10%用户消费占比', 0)) }} 销售额</div>
+    <img src="/static/fig_05_amount_distribution.png" alt="金额分布">
+  </div>
+  <div class="panel">
+    <h3>用户购买转化漏斗</h3>
+    <div class="hint">复购转化率 {{ '{:.1%}'.format(convert.get('复购转化率', 0)) }}，购买三次及以上 {{ '{:.1%}'.format(convert['漏斗各层'][3]['整体转化率']) if convert.get('漏斗各层') else '—' }}</div>
+    <img src="/static/fig_06_conversion_funnel.png" alt="转化漏斗">
+  </div>
+</div>
+<div class="panel">
+  <h3>行为漏斗明细</h3>
+  <div class="hint">基于埋点行为日志的去重用户口径</div>
+  <table>
+    <tr><th>环节</th><th>行为类型</th><th class="num">用户数</th><th class="num">行为次数</th>
+        <th class="num">环节转化率</th><th class="num">整体转化率</th></tr>
+    {% for r in funnel %}
+    <tr><td>{{ r['环节'] }}</td><td>{{ r['行为类型'] }}</td>
+        <td class="num">{{ '{:,}'.format(r['用户数']) }}</td>
+        <td class="num">{{ '{:,}'.format(r['行为次数']) }}</td>
+        <td class="num">{{ '{:.2%}'.format(r['环节转化率']) }}</td>
+        <td class="num">{{ '{:.2%}'.format(r['整体转化率']) }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

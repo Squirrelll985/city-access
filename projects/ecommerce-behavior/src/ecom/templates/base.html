@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}电商用户行为分析与智能营销系统{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+           background: #f4f6f9; color: #1f2933; font-size: 14px; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 218px; background: #16283f; color: #cfd8e3; padding: 22px 0; flex-shrink: 0; }
+    .sidebar h1 { font-size: 15px; color: #ffffff; margin: 0 20px 6px; letter-spacing: 1px; }
+    .sidebar p { font-size: 11px; color: #7d90a8; margin: 0 20px 22px; }
+    .sidebar a { display: block; padding: 11px 22px; color: #c3cfdd; text-decoration: none;
+                 font-size: 13.5px; border-left: 3px solid transparent; }
+    .sidebar a:hover { background: #1d3450; color: #fff; }
+    .sidebar a.active { background: #24405f; color: #fff; border-left-color: #4a90d9; }
+    .main { flex: 1; padding: 24px 30px 40px; min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: baseline;
+              border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 22px; }
+    .topbar h2 { margin: 0; font-size: 20px; font-weight: 600; }
+    .topbar span { color: #7b8794; font-size: 12.5px; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .card { background: #fff; border: 1px solid #e4e9f0; border-radius: 6px; padding: 16px 18px; }
+    .card .label { color: #7b8794; font-size: 12.5px; }
+    .card .value { font-size: 24px; font-weight: 600; color: #1f4e79; margin-top: 6px; }
+    .card .value small { font-size: 12px; font-weight: 400; color: #7b8794; margin-left: 4px; }
+    .panel { background: #fff; border: 1px solid #e4e9f0; border-radius: 6px; padding: 18px 20px;
+             margin-bottom: 18px; }
+    .panel h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+    .panel .hint { color: #7b8794; font-size: 12.5px; margin-bottom: 12px; }
+    .panel img { width: 100%; display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eef1f5; }
+    th { background: #f7f9fc; color: #52606d; font-weight: 600; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: #fafbfd; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11.5px;
+           background: #eef4fb; color: #1f4e79; }
+    .tag.warn { background: #fdf1ec; color: #b5431b; }
+    .tag.ok { background: #edf6ee; color: #2c6e3b; }
+    .kpi-note { color: #7b8794; font-size: 12.5px; line-height: 1.9; }
+    form { display: flex; gap: 10px; align-items: center; margin: 6px 0 14px; }
+    input[type=text] { padding: 9px 12px; width: 220px; border: 1px solid #cfd8e3;
+                       border-radius: 4px; font-size: 13.5px; }
+    button { padding: 9px 20px; background: #1f4e79; color: #fff; border: 0;
+             border-radius: 4px; font-size: 13.5px; cursor: pointer; }
+    button:hover { background: #2c6396; }
+    .result { background: #f7f9fc; border: 1px solid #dfe6ee; border-radius: 6px;
+              padding: 16px 18px; margin-top: 10px; }
+    .result .big { font-size: 28px; font-weight: 600; color: #1f4e79; }
+    .error { color: #b5431b; font-size: 13px; }
+    .bullet { color: #52606d; font-size: 13px; line-height: 2.05; }
+    footer { color: #9aa5b1; font-size: 11.5px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>电商用户行为分析系统</h1>
+    <p>User Behavior Analytics &amp; Marketing</p>
+    <a href="/" class="{{ 'active' if page=='index' }}">系统概览</a>
+    <a href="/analysis" class="{{ 'active' if page=='analysis' }}">行为数据分析</a>
+    <a href="/value" class="{{ 'active' if page=='value' }}">用户价值分析</a>
+    <a href="/cluster" class="{{ 'active' if page=='cluster' }}">用户群体划分</a>
+    <a href="/predict" class="{{ 'active' if page=='predict' }}">购买行为预测</a>
+    <a href="/churn" class="{{ 'active' if page=='churn' }}">用户流失预警</a>
+    <a href="/model" class="{{ 'active' if page=='model' }}">模型评估</a>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <h2>{% block heading %}{% endblock %}</h2>
+      <span>数据来源：UCI Online Retail 数据集 · 观测期 {{ '2010.12—2011.12' }}</span>
+    </div>
+    {% block content %}{% endblock %}
+    <footer>基于 Python / scikit-learn / XGBoost 构建 · 结果由 run_all.py 离线计算后加载</footer>
+  </main>
+</div>
+</body>
+</html>

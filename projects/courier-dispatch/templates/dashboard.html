@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}运营看板 · 圆通配送信息系统{% endblock %}
+{% block h1 %}运营看板{% endblock %}
+{% block body %}
+<div class="grid4">
+  <div class="kpi">
+    <div class="t">今日新增运单</div>
+    <div class="v">{{ kpi.today }}<small>票</small></div>
+    <div class="d">含线上小程序、电话与到店寄件</div>
+  </div>
+  <div class="kpi">
+    <div class="t">在途 / 待派件</div>
+    <div class="v">{{ kpi.dist }}<small>票</small></div>
+    <div class="d">已派送或投递失败，等待签收闭环</div>
+  </div>
+  <div class="kpi">
+    <div class="t">妥投率</div>
+    <div class="v">{{ kpi.rate }}<small>%</small></div>
+    <div class="d">已签收 {{ signed_cnt }} / 总单量 {{ kpi.total_all }}</div>
+  </div>
+  <div class="kpi">
+    <div class="t">今日派件批次</div>
+    <div class="v">{{ kpi.task }}<small>个</small></div>
+    <div class="d">按片区与配送员负载自动生成</div>
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:16px">
+  <div class="card">
+    <div class="card-h"><h3>最近运单</h3><a class="more" href="{{ url_for('waybills') }}">查看全部 →</a></div>
+    <table>
+      <thead><tr><th>运单号</th><th>收件人</th><th>目的网点</th><th>状态</th><th>下单时间</th></tr></thead>
+      <tbody>
+      {% for w in latest %}
+        <tr>
+          <td class="mono"><a href="{{ url_for('waybill_detail', no=w.waybill_no) }}">{{ w.waybill_no }}</a></td>
+          <td>{{ w.receiver_name }}</td>
+          <td class="muted">{{ w.branch_name or w.dest_branch }}</td>
+          <td>
+            {% set c = w.status_code %}
+            <span class="tag {{ 's3' if c=='50' else 's4' if c in ['60','70'] else 's2' if c in ['20','30','40'] else 's1' if c=='10' else 's0' }}">
+              {{ STATUS[c] }}</span>
+          </td>
+          <td class="muted">{{ w.create_time[:16] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>运单状态分布</h3><span class="more">共 {{ total }} 票</span></div>
+    <div class="card-b">
+      {% for d in dist %}
+      <div class="bar-row">
+        <span class="n">{{ STATUS[d.status_code] }}</span>
+        <span class="bar"><i style="width: {{ (d.c * 100 / total)|round(0,'floor') }}%"></i></span>
+        <span class="c">{{ d.c }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="card-h"><h3>今日派件任务</h3><a class="more" href="{{ url_for('tasks') }}">调度中心 →</a></div>
+  <table>
+    <thead><tr><th>任务号</th><th>网点</th><th>片区</th><th>配送员</th><th>件数</th><th>总重(kg)</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for t in tasks %}
+      <tr>
+        <td class="mono"><a href="{{ url_for('task_detail', no=t.task_no) }}">{{ t.task_no }}</a></td>
+        <td class="muted">{{ t.branch_code }}</td>
+        <td>{{ t.area_code }}</td>
+        <td>{{ t.emp_name or t.courier_id }}</td>
+        <td>{{ t.package_count }}</td>
+        <td>{{ '%.2f'|format(t.total_weight) }}</td>
+        <td>{{ {'0':'待执行','1':'执行中','2':'已完成'}[t.status] }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">今日还没有派件任务，可到“配送调度”页一键生成。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

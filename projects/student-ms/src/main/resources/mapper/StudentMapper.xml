@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 学生信息 SQL 映射文件 -->
+<mapper namespace="com.example.sims.mapper.StudentMapper">
+
+    <!-- 公共查询字段：学生表字段 + 班级名称（联表） -->
+    <sql id="baseColumns">
+        s.id, s.student_no, s.name, s.gender, s.birthday, s.phone, s.email,
+        s.class_id, s.address, s.enroll_date, s.status, s.remark, s.create_time, s.update_time,
+        c.class_name
+    </sql>
+
+    <!-- 公共查询条件，供列表与统计复用 -->
+    <sql id="queryFilter">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.phone LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="classId != null">
+                AND s.class_id = #{classId}
+            </if>
+            <if test="gender != null and gender != ''">
+                AND s.gender = #{gender}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 条件分页查询 -->
+    <select id="search" resultType="com.example.sims.entity.Student">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        <include refid="queryFilter"/>
+        ORDER BY s.student_no ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 条件统计总数 -->
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM student s
+        <include refid="queryFilter"/>
+    </select>
+
+    <select id="findById" resultType="com.example.sims.entity.Student">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        WHERE s.id = #{id}
+    </select>
+
+    <select id="findByStudentNo" resultType="com.example.sims.entity.Student">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        WHERE s.student_no = #{studentNo}
+    </select>
+
+    <select id="findByClassId" resultType="com.example.sims.entity.Student">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        WHERE s.class_id = #{classId}
+        ORDER BY s.student_no ASC
+    </select>
+
+    <!-- 新增学生：create_time 由业务层设置 -->
+    <insert id="insert" parameterType="com.example.sims.entity.Student"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student
+            (student_no, name, gender, birthday, phone, email, class_id,
+             address, enroll_date, status, remark, create_time, update_time)
+        VALUES
+            (#{studentNo}, #{name}, #{gender}, #{birthday}, #{phone}, #{email}, #{classId},
+             #{address}, #{enrollDate}, #{status}, #{remark}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 修改学生信息 -->
+    <update id="update" parameterType="com.example.sims.entity.Student">
+        UPDATE student
+        <set>
+            student_no = #{studentNo},
+            name = #{name},
+            gender = #{gender},
+            birthday = #{birthday},
+            phone = #{phone},
+            email = #{email},
+            class_id = #{classId},
+            address = #{address},
+            enroll_date = #{enrollDate},
+            status = #{status},
+            remark = #{remark},
+            update_time = #{updateTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM student WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM student
+    </select>
+
+    <!-- 各班级人数统计 -->
+    <select id="countByClass" resultType="java.util.Map">
+        SELECT c.class_name AS name, COUNT(s.id) AS value
+        FROM class_info c
+        LEFT JOIN student s ON s.class_id = c.id
+        GROUP BY c.id, c.class_name, c.class_no
+        ORDER BY c.class_no ASC
+    </select>
+
+    <!-- 男女生人数统计 -->
+    <select id="countByGender" resultType="java.util.Map">
+        SELECT gender AS name, COUNT(*) AS value
+        FROM student
+        GROUP BY gender
+    </select>
+
+</mapper>

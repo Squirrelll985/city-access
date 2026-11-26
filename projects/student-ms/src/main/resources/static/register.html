@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生注册 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .login-card {
+            max-width: 520px;
+            display: block;
+            min-height: auto;
+            padding: 40px 44px 32px;
+        }
+    </style>
+</head>
+<body>
+<div class="login-page">
+    <div class="login-card">
+        <h3 style="font-size:20px;font-weight:600">学生账号注册</h3>
+        <p class="tip" style="font-size:13px;color:#6b7280;margin:6px 0 22px">
+            注册前请确认管理员已录入你的学生信息，注册时填写的学号与姓名必须与档案一致。
+        </p>
+
+        <div class="alert alert-error" id="regError"></div>
+
+        <form id="regForm" autocomplete="off">
+            <div class="field">
+                <label for="studentNo">学号<span class="req">*</span></label>
+                <input class="input" type="text" id="studentNo" name="studentNo" placeholder="请输入8-12位学号"
+                       maxlength="12">
+                <div class="err"></div>
+            </div>
+            <div class="field">
+                <label for="name">姓名<span class="req">*</span></label>
+                <input class="input" type="text" id="name" name="name" placeholder="请输入本人姓名" maxlength="20">
+                <div class="err"></div>
+            </div>
+            <div class="field">
+                <label for="password">设置密码<span class="req">*</span></label>
+                <input class="input" type="password" id="password" name="password" placeholder="6-20位密码"
+                       maxlength="20">
+                <div class="err"></div>
+            </div>
+            <div class="field">
+                <label for="confirmPassword">确认密码<span class="req">*</span></label>
+                <input class="input" type="password" id="confirmPassword" name="confirmPassword"
+                       placeholder="请再次输入密码" maxlength="20">
+                <div class="err"></div>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit" id="regBtn">注 册</button>
+        </form>
+
+        <div class="login-links" style="justify-content:center">
+            <span>已有账号？<a href="/login.html">返回登录</a></span>
+        </div>
+    </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+    const form = document.getElementById('regForm');
+    const errBox = document.getElementById('regError');
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errBox.classList.remove('show');
+        clearFieldErrors(form);
+
+        const data = {
+            studentNo: document.getElementById('studentNo').value.trim(),
+            name: document.getElementById('name').value.trim(),
+            password: document.getElementById('password').value,
+            confirmPassword: document.getElementById('confirmPassword').value
+        };
+
+        // 前端基础校验，减少无效请求
+        let valid = true;
+        if (!/^[0-9]{8,12}$/.test(data.studentNo)) {
+            showFieldError(document.getElementById('studentNo'), '学号应为8-12位数字');
+            valid = false;
+        }
+        if (!data.name) {
+            showFieldError(document.getElementById('name'), '请输入姓名');
+            valid = false;
+        }
+        if (data.password.length < 6) {
+            showFieldError(document.getElementById('password'), '密码长度不能少于6位');
+            valid = false;
+        }
+        if (data.password !== data.confirmPassword) {
+            showFieldError(document.getElementById('confirmPassword'), '两次输入的密码不一致');
+            valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById('regBtn');
+        btn.disabled = true;
+        btn.textContent = '注册中...';
+        try {
+            await api('/api/auth/register', { method: 'POST', body: data });
+            toast('注册成功，即将跳转到登录页', 'success');
+            setTimeout(() => window.location.href = '/login.html', 1200);
+        } catch (err) {
+            errBox.textContent = err.message;
+            errBox.classList.add('show');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '注 册';
+        }
+    });
+</script>
+</body>
+</html>

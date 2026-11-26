@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('教材编辑')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('book')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('教材信息录入')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <h2 th:text="${book == null ? '新增教材' : '修改教材'}">新增教材</h2>
+                <form th:action="@{/book/save}" method="post">
+                    <input type="hidden" name="bookId" th:value="${book == null ? '' : book.book_id}"/>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label><i>*</i>书号</label>
+                            <input type="text" name="isbn" class="w-md" placeholder="ISBN7302120363"
+                                   th:value="${book == null ? '' : book.isbn}" required/>
+                        </div>
+                        <div class="field">
+                            <label><i>*</i>教材名称</label>
+                            <input type="text" name="bookName" class="w-lg"
+                                   th:value="${book == null ? '' : book.book_name}" required/>
+                        </div>
+                        <div class="field">
+                            <label>主编</label>
+                            <input type="text" name="author" class="w-md"
+                                   th:value="${book == null ? '' : book.author}"/>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label><i>*</i>出版社</label>
+                            <select name="pubId" class="w-lg" required>
+                                <option th:each="p : ${pubs}" th:value="${p.pub_id}" th:text="${p.pub_name}"
+                                        th:selected="${book != null and book.pub_id == p.pub_id}"></option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label><i>*</i>教材类型</label>
+                            <select name="typeId" class="w-md" required>
+                                <option th:each="t : ${types}" th:value="${t.type_id}" th:text="${t.type_name}"
+                                        th:selected="${book != null and book.type_id == t.type_id}"></option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>版次</label>
+                            <input type="text" name="edition" class="w-sm" placeholder="第5版"
+                                   th:value="${book == null ? '' : book.edition}"/>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label><i>*</i>单价（元）</label>
+                            <input type="number" step="0.01" name="price" class="w-sm"
+                                   th:value="${book == null ? '' : book.price}" required/>
+                        </div>
+                        <div class="field">
+                            <label><i>*</i>库存下限</label>
+                            <input type="number" name="minQty" class="w-sm"
+                                   th:value="${book == null ? 50 : book.min_qty}" required/>
+                        </div>
+                        <div class="field">
+                            <label>出版日期</label>
+                            <input type="date" name="pubDate" class="w-md"
+                                   th:value="${book == null or book.pub_date == null ? '' : #dates.format(book.pub_date, 'yyyy-MM-dd')}"/>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label>备注</label>
+                            <textarea name="remark" rows="2" style="width:560px"
+                                      th:text="${book == null ? '' : book.remark}"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top:8px">
+                        <button class="btn" type="submit">保存</button>
+                        <a class="btn btn-plain" th:href="@{/book/list}">返回列表</a>
+                    </div>
+                    <div class="page-foot" style="text-align:left">
+                        书号规则：以 ISBN 开头后跟 10 位数字，例如 ISBN7302120363；数据库 CHECK 约束与触发器会再次校验。
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

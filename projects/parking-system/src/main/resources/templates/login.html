@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('登录')}"></head>
+<body>
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-left">
+            <div class="logo">
+                <div class="logo-mark">P</div>
+                <span>智慧停车管理平台</span>
+            </div>
+
+            <div>
+                <h1>让每一个车位<br><span>都被看见</span></h1>
+                <p>停车场、车位、停车记录一体化管理，<br>让停车运营更简单、更高效。</p>
+
+                <div class="login-features">
+                    <div><i></i> 停车场与车位分级管理</div>
+                    <div><i></i> 入场登记、结算、批量操作</div>
+                    <div><i></i> Shiro 角色权限与操作留痕</div>
+                </div>
+            </div>
+
+            <div class="copyright">Parking Management System · 2026</div>
+        </div>
+
+        <div class="login-right">
+            <h2>欢迎回来</h2>
+            <p class="sub">请使用管理员或操作员账号登录</p>
+
+            <form id="loginForm" autocomplete="off">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入密码" required>
+                </div>
+
+                <div class="field">
+                    <label for="captcha">验证码</label>
+                    <div class="captcha-row">
+                        <input type="text" id="captcha" name="captcha" placeholder="请输入右侧验证码" maxlength="4" required>
+                        <img id="captchaImg" src="/captcha" alt="验证码" onclick="refreshCaptcha()" title="点击刷新">
+                    </div>
+                </div>
+
+                <div id="loginMsg" class="login-msg" th:if="${param.logout == null}"></div>
+                <div id="loginMsg" class="login-msg ok" th:if="${param.logout != null}">已安全退出登录</div>
+
+                <button type="submit" class="btn btn-primary btn-block">登 录</button>
+            </form>
+
+            <div class="login-links">
+                <a th:href="@{/register}">注册操作员账号</a>
+                <span>SSM + Shiro</span>
+            </div>
+
+            <div class="demo-box">
+                演示账号：<br>
+                管理员：<strong>admin / admin123</strong><br>
+                操作员：<strong>operator / operator123</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    document.getElementById('loginForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var msg = document.getElementById('loginMsg');
+        msg.textContent = '';
+        msg.className = 'login-msg';
+
+        postForm('/doLogin', formToObject(this), function (result) {
+            msg.textContent = '登录成功，正在进入系统...';
+            msg.className = 'login-msg ok';
+            if (result.redirect) {
+                setTimeout(function () {
+                    window.location.href = result.redirect;
+                }, 300);
+            }
+        }, function (result) {
+            msg.textContent = result.msg || '登录失败';
+            refreshCaptcha();
+        });
+    });
+</script>
+</body>
+</html>

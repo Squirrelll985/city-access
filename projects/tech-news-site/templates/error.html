@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="wrap error-page">
+    <div class="code">{{ code }}</div>
+    <p>{{ message }}</p>
+    <a class="btn" href="{{ url_for('front.index') }}">返回网站首页</a>
+</div>
+{% endblock %}

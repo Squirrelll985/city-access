@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}关于我们 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <img src="/static/img/banners/about-1.jpg" alt="花间集门店">
+  <div class="container">
+    <p class="eyebrow" style="color:rgba(255,255,255,.6)">ABOUT US</p>
+    <h1>一间开在海河边的花店，<br>做了九年鲜花。</h1>
+  </div>
+</section>
+
+<div class="container">
+  <div class="about-cols">
+    <div class="about-col">
+      <h3>我们怎么选花</h3>
+      <p>每天凌晨四点到花市，先看当天的到货单，再一箱一箱地翻。花头要紧实，花茎要直，叶片不能有黄边。等级不够的整批不要，宁可当天少卖几款。</p>
+      <p>玫瑰、百合、郁金香从昆明直发，绣球和兰花走广州，干花是自己晾的。冷柜温度常年控制在 4 度左右。</p>
+    </div>
+    <div class="about-col">
+      <h3>我们怎么扎花</h3>
+      <p>店里有六位花艺师，最久的做了十一年。每一束都手工扎制，螺旋手法固定，不用花泥硬撑。包装纸和缎带可以按客人要求换，不额外收费。</p>
+      <p>卡片是手写的。字不算好看，但比打印的多一点温度。</p>
+    </div>
+    <div class="about-col">
+      <h3>我们怎么送花</h3>
+      <p>市区三小时送达，用的是带保水管的专用箱。夏天加冰袋，冬天加保温棉。送到之前会先给收花人打个电话，避免人不在家。</p>
+      <p>花是活的，路上难免有磕碰。签收后 24 小时内发现明显问题，拍照发给我们，可以退也可以补。</p>
+    </div>
+  </div>
+
+  <div class="about-figure">
+    <img src="/static/img/banners/story-1.jpg" alt="花市里的花束">
+    <img src="/static/img/banners/about-2.jpg" alt="收花的瞬间">
+  </div>
+</div>
+
+<section class="occasion-band">
+  <div class="container">
+    <p class="eyebrow">CONTACT</p>
+    <h2>想订花，或者只是想聊聊</h2>
+    <div class="occasion-chips" style="margin-top:8px">
+      <a href="tel:02287654321">电话 {{ shop_phone }}</a>
+      <a href="{{ url_for('shop.product_list') }}">在线选购</a>
+      <a href="{{ url_for('shop.articles') }}">养护问答</a>
+    </div>
+    <p style="margin-top:26px;font-size:13px;color:rgba(255,255,255,.6)">门店地址：{{ shop_address }}　营业时间：09:00 - 21:00</p>
+  </div>
+</section>
+{% endblock %}

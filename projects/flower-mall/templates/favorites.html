@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}我的收藏 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="account-layout">
+    {% with active = 'favorites' %}{% include "_account_nav.html" %}{% endwith %}
+
+    <section>
+      <div class="section-head" style="margin-bottom:26px">
+        <div><h2 style="font-size:25px">我的收藏</h2><p class="section-desc">一共 {{ products|length }} 件花礼。</p></div>
+      </div>
+      {% if products %}
+      <div class="product-grid" style="grid-template-columns:repeat(3,1fr)">
+        {% for product in products %}{% include "_card.html" %}{% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <h3>收藏夹是空的</h3>
+        <p>看到喜欢的先收藏，节日再买也不迟。</p>
+        <a class="btn btn-primary" href="{{ url_for('shop.product_list') }}">去逛逛</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

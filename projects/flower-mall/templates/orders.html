@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}我的订单 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="account-layout">
+    <aside class="account-nav">
+      <div class="account-user">
+        <div class="account-avatar is-text">{{ (current_user.nickname or current_user.username)[0] }}</div>
+        <h3>{{ current_user.nickname or current_user.username }}</h3>
+        <p>{{ current_user.phone }}</p>
+      </div>
+      <a href="{{ url_for('shop.profile') }}">个人资料</a>
+      <a href="{{ url_for('shop.orders') }}" class="is-on">我的订单</a>
+      <a href="{{ url_for('shop.favorites') }}">我的收藏</a>
+      <a href="{{ url_for('shop.address') }}">收货地址</a>
+      <a href="{{ url_for('auth.logout') }}">退出登录</a>
+    </aside>
+
+    <section>
+      <div class="section-head" style="margin-bottom:22px">
+        <div><h2 style="font-size:25px">我的订单</h2></div>
+      </div>
+
+      <div class="order-tabs">
+        <a class="{{ 'is-on' if status == '' }}" href="{{ url_for('shop.orders') }}">全部<em>{{ counts.all }}</em></a>
+        {% for code, label in [(0, '待付款'), (1, '待发货'), (2, '待收货'), (3, '已完成'), (4, '已取消')] %}
+        <a class="{{ 'is-on' if status == code|string }}" href="{{ url_for('shop.orders', status=code) }}">{{ label }}<em>{{ counts[code] }}</em></a>
+        {% endfor %}
+      </div>
+
+      {% for row in order_list %}
+      {% set o = row.order %}
+      <article class="order-card">
+        <div class="order-card-head">
+          <span>{{ o.created_at|date('%Y-%m-%d %H:%M') }} · 订单号 {{ o.order_no }}</span>
+          <span class="st">{{ o.status|status_text }}</span>
+        </div>
+        <div class="order-card-body">
+          <div class="order-items">
+            {% for it in row['items'] %}
+            <div class="order-item">
+              <a href="{{ url_for('shop.product_detail', pid=it.product_id) }}"><img src="{{ it.image }}" alt="{{ it.title }}"></a>
+              <div>
+                <h4><a href="{{ url_for('shop.product_detail', pid=it.product_id) }}">{{ it.title }}</a></h4>
+                <p>× {{ it.quantity }}</p>
+              </div>
+              <span class="price">¥{{ it.subtotal|money }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="order-side">
+            <span class="amount"><em>¥</em>{{ o.total_amount|money }}</span>
+            <p>含配送费 ¥{{ o.shipping_fee|money }}</p>
+            <p>{{ o.pay_method }}</p>
+          </div>
+        </div>
+        <div class="order-actions">
+          <a class="btn btn-line btn-sm" href="{{ url_for('shop.order_detail', order_no=o.order_no) }}">订单详情</a>
+          {% if o.status == 0 %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('shop.pay', order_no=o.order_no) }}">去支付</a>
+          <form method="post" action="{{ url_for('shop.order_cancel', order_no=o.order_no) }}">
+            <button class="btn btn-line btn-sm" type="submit">取消订单</button>
+          </form>
+          {% elif o.status == 2 %}
+          <form method="post" action="{{ url_for('shop.order_confirm', order_no=o.order_no) }}">
+            <button class="btn btn-primary btn-sm" type="submit">确认收货</button>
+          </form>
+          {% elif o.status == 3 %}
+          <a class="btn btn-line btn-sm" href="{{ url_for('shop.order_detail', order_no=o.order_no) }}#review">去评价</a>
+          {% endif %}
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state">
+        <h3>还没有相关的订单</h3>
+        <p>挑一束花，给自己或者别人。</p>
+        <a class="btn btn-primary" href="{{ url_for('shop.product_list') }}">去逛逛</a>
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

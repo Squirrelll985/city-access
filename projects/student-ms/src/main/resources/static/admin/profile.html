@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    (async function () {
+        const me = await boot('admin', 'profile', '个人中心');
+        render(me);
+    })();
+
+    function render(me) {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>个人中心</h2>
+                <p>查看当前登录账号信息，并可修改登录密码。为保障账号安全，建议定期更换密码。</p>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head"><h3>账号信息</h3></div>
+                    <div class="card-body">
+                        <dl class="desc-grid">
+                            <dt>登录账号</dt><dd class="mono">${esc(me.username)}</dd>
+                            <dt>用户角色</dt><dd>管理员</dd>
+                            <dt>真实姓名</dt><dd>${esc(me.realName || '—')}</dd>
+                            <dt>账号状态</dt><dd>${me.status === 1 ? '启用' : '禁用'}</dd>
+                            <dt>最近登录</dt><dd class="mono">${esc(me.lastLoginTime || '—')}</dd>
+                            <dt>创建时间</dt><dd class="mono">${esc(me.createTime || '—')}</dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h3>修改密码</h3></div>
+                    <div class="card-body">
+                        <form id="pwdForm" autocomplete="off">
+                            <div class="field">
+                                <label>原密码<span class="req">*</span></label>
+                                <input class="input" type="password" name="oldPassword" maxlength="20">
+                                <div class="err"></div>
+                            </div>
+                            <div class="field">
+                                <label>新密码<span class="req">*</span></label>
+                                <input class="input" type="password" name="newPassword" maxlength="20"
+                                       placeholder="6-20位">
+                                <div class="err"></div>
+                            </div>
+                            <div class="field">
+                                <label>确认新密码<span class="req">*</span></label>
+                                <input class="input" type="password" name="confirmPassword" maxlength="20">
+                                <div class="err"></div>
+                            </div>
+                            <button class="btn btn-primary" type="submit">保存修改</button>
+                        </form>
+                    </div>
+                </div>
+            </div>`;
+
+        document.getElementById('pwdForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            clearFieldErrors(this);
+            const data = formData(this);
+            let valid = true;
+            if (!data.oldPassword) {
+                showFieldError(this.querySelector('[name=oldPassword]'), '请输入原密码');
+                valid = false;
+            }
+            if (!data.newPassword || data.newPassword.length < 6) {
+                showFieldError(this.querySelector('[name=newPassword]'), '新密码长度不能少于6位');
+                valid = false;
+            }
+            if (data.newPassword !== data.confirmPassword) {
+                showFieldError(this.querySelector('[name=confirmPassword]'), '两次输入的新密码不一致');
+                valid = false;
+            }
+            if (!valid) return;
+            await api('/api/auth/password', { method: 'PUT', body: data });
+            toast('密码修改成功，请重新登录', 'success');
+            setTimeout(() => window.location.href = '/login.html', 1200);
+        });
+    }
+</script>
+</body>
+</html>

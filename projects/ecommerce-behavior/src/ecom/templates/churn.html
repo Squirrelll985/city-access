@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block heading %}用户流失预警{% endblock %}
+{% block content %}
+<div class="cards">
+  <div class="card"><div class="label">建模样本</div><div class="value">{{ summary.get('数据集', {}).get('样本数', 0) }}<small>人</small></div></div>
+  <div class="card"><div class="label">流失用户</div><div class="value">{{ summary.get('数据集', {}).get('流失样本数', 0) }}<small>人</small></div></div>
+  <div class="card"><div class="label">流失率</div><div class="value">{{ '{:.1%}'.format(summary.get('数据集', {}).get('流失率', 0)) }}</div></div>
+  <div class="card"><div class="label">最优模型</div><div class="value" style="font-size:18px;">{{ summary.get('最优模型', '—') }}<small>AUC {{ summary.get('最优模型指标', {}).get('AUC', '—') }}</small></div></div>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>风险等级分布</h3>
+    <div class="hint">按模型输出的流失概率划分四档，概率越高越应优先干预</div>
+    <img src="/static/fig_13_churn_risk.png" alt="风险分布">
+    <table style="margin-top:12px;">
+      <tr><th>风险等级</th><th class="num">用户数</th><th class="num">占比</th><th>建议运营动作</th></tr>
+      {% for r in levels %}
+      <tr><td><span class="tag {{ 'warn' if '风险' in r['风险等级'] else ('ok' if r['风险等级'] == '高活跃' else '') }}">{{ r['风险等级'] }}</span></td>
+          <td class="num">{{ '{:,}'.format(r['用户数']) }}</td>
+          <td class="num">{{ '{:.2%}'.format(r['占比']) }}</td>
+          <td>{% if r['风险等级'] == '高风险流失' %}大额优惠券 + 专属客服回访
+              {% elif r['风险等级'] == '潜在流失' %}定向推送 + 限时折扣
+              {% elif r['风险等级'] == '一般活跃' %}会员权益维护
+              {% else %}新品推荐与交叉销售{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h3>流失预测模型表现</h3>
+    <div class="hint">AUC 与召回率决定了预警覆盖面</div>
+    <img src="/static/fig_churn_roc.png" alt="流失 ROC">
+  </div>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>模型指标</h3>
+    <table>
+      <tr><th>模型</th><th class="num">Accuracy</th><th class="num">Recall</th><th class="num">F1</th><th class="num">AUC</th></tr>
+      {% for r in metrics %}
+      <tr><td>{{ r['模型'] }}</td><td class="num">{{ r['Accuracy'] }}</td><td class="num">{{ r['Recall'] }}</td>
+          <td class="num">{{ r['F1'] }}</td><td class="num">{{ r['AUC'] }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h3>流失驱动因素</h3>
+    <img src="/static/fig_churn_importance.png" alt="流失特征重要性">
+  </div>
+</div>
+{% endblock %}

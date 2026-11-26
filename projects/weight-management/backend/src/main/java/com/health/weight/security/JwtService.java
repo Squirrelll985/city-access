@@ -1,0 +1,3 @@
+package com.health.weight.security;
+import io.jsonwebtoken.*; import org.springframework.beans.factory.annotation.Value; import org.springframework.stereotype.Service; import java.util.Date;
+@Service public class JwtService { @Value("${app.jwt-secret}") private String secret; public String issue(Long id,String username,String role){return Jwts.builder().setSubject(username).claim("id",id).claim("role",role).setIssuedAt(new Date()).setExpiration(new Date(System.currentTimeMillis()+86400000L*7)).signWith(SignatureAlgorithm.HS256,secret).compact();} public Claims parse(String token){return Jwts.parser().setSigningKey(secret).parseClaimsJws(token).getBody();} }

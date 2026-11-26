@@ -1,0 +1,79 @@
+{% extends 'admin/base.html' %}
+{% block title %}友情链接{% endblock %}
+{% block crumb %}后台管理 / 系统管理 / <b>友情链接</b>{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start;">
+    <section class="card">
+        <div class="card-head"><h2>新增链接</h2></div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('admin.links') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                    <label>链接名称<em>*</em></label>
+                    <input type="text" name="name" required maxlength="30" placeholder="例如：沈阳理工大学">
+                </div>
+                <div class="field">
+                    <label>链接地址<em>*</em></label>
+                    <input type="text" name="url" required maxlength="150" placeholder="https://">
+                </div>
+                <div class="field">
+                    <label>备注说明</label>
+                    <input type="text" name="description" maxlength="50" placeholder="选填">
+                </div>
+                <div class="field">
+                    <label>排序值</label>
+                    <input type="number" name="sort_order" value="0">
+                </div>
+                <button class="btn btn-block" type="submit">添加链接</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>链接列表</h2></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th style="width:60px;">排序</th>
+                    <th>名称</th>
+                    <th>地址</th>
+                    <th>备注</th>
+                    <th style="width:80px;">状态</th>
+                    <th style="width:150px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for l in links %}
+                    <tr>
+                        <td class="muted">{{ l.sort_order }}</td>
+                        <td><b>{{ l.name }}</b></td>
+                        <td class="muted" style="max-width:280px;word-break:break-all;">{{ l.url }}</td>
+                        <td class="muted">{{ l.description }}</td>
+                        <td>
+                            {% if l.is_active %}
+                                <span class="badge badge-green">显示</span>
+                            {% else %}
+                                <span class="badge badge-gray">隐藏</span>
+                            {% endif %}
+                        </td>
+                        <td class="ops">
+                            <form method="post" action="{{ url_for('admin.link_toggle', lid=l.id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit">{{ '隐藏' if l.is_active else '显示' }}</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.link_delete', lid=l.id) }}"
+                                  style="display:inline;" data-confirm="确定删除该友情链接？">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<template>
+  <div>
+    <div class="page-head"><div><span class="eyebrow">SEE THE BIGGER PICTURE</span><h1>数据报告</h1><p>用一段时间的趋势，理解身体正在发生的变化。</p></div><el-segmented v-model="period" :options="[{label:'近 7 天',value:'week'},{label:'近 30 天',value:'month'}]" @change="load"/></div>
+    <div class="report-kpis"><article class="card report-kpi"><span>平均体重</span><b>{{ report.averageWeight || '--' }} <small>kg</small></b><i>记录区间内的平均值</i></article><article class="card report-kpi"><span>平均每日热量差</span><b>{{ report.averageCalorieDeficit || 0 }} <small>kcal</small></b><i>摄入与消耗的平衡</i></article><article class="card report-kpi"><span>累计运动消耗</span><b>{{ Math.round(report.totalExercise || 0) }} <small>kcal</small></b><i>共 {{ report.workoutRecords || 0 }} 次运动记录</i></article></div>
+    <div class="grid-2"><section class="card panel"><div class="panel-title"><div><h3>体重趋势</h3><p>{{ report.from || '—' }} 至 {{ report.to || '—' }}</p></div><el-tag effect="plain" round>{{ report.weightTrend?.length || 0 }} 个记录日</el-tag></div><div ref="weightChart" class="chart"></div></section><section class="card panel report-breakdown"><div class="panel-title"><div><h3>期间小结</h3><p>把数字变成下一步的行动</p></div></div><div class="breakdown-row"><span>累计摄入热量</span><b>{{ Math.round(report.totalIntake || 0) }} <small>kcal</small></b></div><div class="breakdown-row"><span>饮食记录</span><b>{{ report.mealRecords || 0 }} <small>项</small></b></div><div class="breakdown-row"><span>运动记录</span><b>{{ report.workoutRecords || 0 }} <small>项</small></b></div><div class="report-tip"><el-icon><Sunny /></el-icon><span>{{ tip }}</span></div></section></div>
+    <section class="card panel report-guide"><div><h3>记录建议</h3><p>每日固定时间测量体重，饮食和运动尽量当天完成记录，报告会更接近真实状态。</p></div><el-button type="primary" class="primary-button" @click="$router.push('/weights')">去记录体重 <el-icon><ArrowRight /></el-icon></el-button></section>
+  </div>
+</template>
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import * as echarts from 'echarts'
+import { ElMessage } from 'element-plus'
+import api,{messageOf} from '../api'
+const period=ref('week'), report=ref({}), weightChart=ref(null);let chart
+const tip=computed(()=>Number(report.value.averageCalorieDeficit||0)>0?'当前平均热量差为正，说明消耗略高于摄入。保持温和节奏即可。':'先从稳定记录开始，连续的数据比单日的波动更有参考价值。')
+async function load(){try{report.value=await api.get('/reports',{params:{period:period.value}});await nextTick();draw()}catch(e){ElMessage.error(messageOf(e,'报告加载失败'))}}
+function draw(){if(!weightChart.value)return;chart?.dispose();chart=echarts.init(weightChart.value);const rows=report.value.weightTrend||[];chart.setOption({grid:{left:38,right:15,top:20,bottom:28},tooltip:{trigger:'axis',valueFormatter:v=>`${v} kg`},xAxis:{type:'category',data:rows.map(x=>String(x.recordDate||'').slice(5)),axisLabel:{color:'#9aa59b',fontSize:10}},yAxis:{type:'value',scale:true,axisLabel:{color:'#a5ada4',fontSize:10},splitLine:{lineStyle:{color:'#eff2ed'}}},series:[{type:'line',smooth:true,data:rows.map(x=>x.weight),symbol:'circle',symbolSize:7,lineStyle:{color:'#7f9f81',width:3},itemStyle:{color:'#7f9f81',borderColor:'#fff',borderWidth:2},areaStyle:{color:'rgba(127,159,129,.12)'}}]})}function resize(){chart?.resize()}
+onMounted(()=>{load();window.addEventListener('resize',resize)});onBeforeUnmount(()=>{window.removeEventListener('resize',resize);chart?.dispose()})
+</script>
+<style scoped>
+.report-kpi{padding:18px}.report-kpi span,.report-kpi i{display:block;font-size:10px;color:#99a399;font-style:normal}.report-kpi b{display:block;margin-top:9px;font-size:22px;color:#536e57}.report-kpi b small{font-size:10px;font-weight:400;color:#9ca69c}.report-kpi i{margin-top:6px;font-size:9px}.report-breakdown{min-height:300px}.breakdown-row{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #eff2ed;font-size:11px;color:#8b998d}.breakdown-row b{font-size:16px;color:#5b765e}.breakdown-row small{font-size:9px;font-weight:400;color:#9ca69d}.report-tip{display:flex;gap:8px;align-items:flex-start;background:#f3f7ef;border-radius:10px;padding:13px;margin-top:17px;color:#789078;font-size:10px;line-height:1.7}.report-guide{display:flex;align-items:center;justify-content:space-between;margin-top:17px}.report-guide h3{margin:0;color:#536457;font-size:13px}.report-guide p{margin:6px 0 0;color:#9ca69d;font-size:10px}@media(max-width:600px){.report-guide{display:block}.report-guide .el-button{margin-top:14px}}
+</style>

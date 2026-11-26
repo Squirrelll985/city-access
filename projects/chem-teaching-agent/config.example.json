@@ -1,0 +1,6 @@
+{
+  "base_url": "https://api.deepseek.com/v1",
+  "model": "deepseek-chat",
+  "api_key": "",
+  "_说明": "填入 api_key 后重启即为在线模式；base_url 兼容 OpenAI 接口。不要把填好的 config.json 发给别人。"
+}

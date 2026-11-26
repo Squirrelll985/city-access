@@ -1,0 +1,79 @@
+{% extends 'admin/base.html' %}
+{% block title %}新闻类别{% endblock %}
+{% block crumb %}后台管理 / 内容管理 / <b>新闻类别</b>{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start;">
+    <section class="card">
+        <div class="card-head">
+            <h2>{{ '编辑栏目' if editing else '新增栏目' }}</h2>
+            {% if editing %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.categories') }}">取消编辑</a>{% endif %}
+        </div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('admin.categories') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if editing %}<input type="hidden" name="id" value="{{ editing.id }}">{% endif %}
+                <div class="field">
+                    <label>栏目名称<em>*</em></label>
+                    <input type="text" name="name" required maxlength="16"
+                           value="{{ editing.name if editing else '' }}" placeholder="例如：学院新闻">
+                </div>
+                <div class="field">
+                    <label>英文标识<em>*</em></label>
+                    <input type="text" name="slug" required maxlength="20"
+                           value="{{ editing.slug if editing else '' }}" placeholder="例如：xyxw">
+                    <div class="help">用于生成栏目页地址，建议使用拼音首字母，创建后尽量保持不变。</div>
+                </div>
+                <div class="field">
+                    <label>栏目说明</label>
+                    <textarea name="description" rows="3" maxlength="100">{{ editing.description if editing else '' }}</textarea>
+                </div>
+                <div class="field">
+                    <label>排序值</label>
+                    <input type="number" name="sort_order" value="{{ editing.sort_order if editing else 0 }}">
+                    <div class="help">数值越小越靠前。</div>
+                </div>
+                <button class="btn btn-block" type="submit">{{ '保存修改' if editing else '添加栏目' }}</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>栏目列表</h2></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th style="width:60px;">排序</th>
+                    <th>栏目名称</th>
+                    <th>英文标识</th>
+                    <th>栏目说明</th>
+                    <th>新闻数</th>
+                    <th style="width:150px;">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for c in categories %}
+                    <tr>
+                        <td class="muted">{{ c.sort_order }}</td>
+                        <td><b>{{ c.name }}</b></td>
+                        <td class="muted">{{ c.slug }}</td>
+                        <td class="muted">{{ c.description }}</td>
+                        <td>{{ c.total }}</td>
+                        <td class="ops">
+                            <a href="{{ url_for('admin.categories', edit=c.id) }}">编辑</a>
+                            <a href="{{ url_for('front.category', slug=c.slug) }}" target="_blank">查看</a>
+                            <form method="post" action="{{ url_for('admin.category_delete', cid=c.id) }}"
+                                  style="display:inline;" data-confirm="确定删除该栏目？">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="danger">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

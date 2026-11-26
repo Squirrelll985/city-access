@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05060b">
+<title>The Ascent — THE NULL</title>
+<meta name="description" content="Eighty-eight floors. The higher you go, the fewer people are left to meet you. A service elevator inside THE NULL.">
+<link rel="stylesheet" href="deco.css?v=20261102a">
+<script>document.documentElement.classList.remove('no-js');</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a15a'/%3E%3Cpath d='M9 23 23 9' stroke='%23c9a15a'/%3E%3C/svg%3E">
+</head>
+<body class="page-ascent">
+<a class="skip" href="#cabin">Skip to the elevator</a>
+
+<header class="site-head is-stuck" data-head>
+  <div class="shell head-inner">
+    <a class="brand" href="index.html" aria-label="The Null, home">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <span class="brand-word">THE NULL</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="club.html"><i>01</i><span>Club</span></a>
+      <a href="ascent.html" class="is-current"><i>02</i><span>Ascent</span></a>
+      <a href="windows.html"><i>03</i><span>Windows</span></a>
+      <a href="film.html"><i>04</i><span>Film</span></a>
+      <a href="atlas.html"><i>05</i><span>Atlas</span></a>
+    </nav>
+    <div class="head-tools">
+      <button class="sound-btn" type="button" data-sound aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound off</span>
+      </button>
+      <button class="menu-btn" type="button" data-menu aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" data-menu-panel hidden>
+  <div class="menu-inner shell">
+    <p class="kicker">THE NULL / INDEX</p>
+    <nav aria-label="Menu">
+      <a href="index.html"><i>00</i>Lobby</a>
+      <a href="club.html"><i>01</i>Last Call</a>
+      <a href="ascent.html" class="is-current"><i>02</i>The Ascent</a>
+      <a href="windows.html"><i>03</i>Twelve Windows</a>
+      <a href="film.html"><i>04</i>No Arrival</a>
+      <a href="atlas.html"><i>05</i>The Night Atlas</a>
+    </nav>
+    <p class="menu-note">No map. No answer. Only distance.<br><span>越繁华的城市，越安静地空着。</span></p>
+  </div>
+</div>
+
+<main class="ascent" id="cabin">
+  <section class="cabin" data-cabin aria-labelledby="cabin-title">
+
+    <div class="lift-window" aria-hidden="true">
+      <div class="lift-sky" data-sky>
+        <img class="lift-city" src="assets/deco/skyline.svg" alt="">
+        <span class="lift-stars" data-stars></span>
+        <span class="lift-haze"></span>
+      </div>
+      <span class="glass-streak"></span>
+      <span class="glass-streak s2"></span>
+      <span class="lift-frame"></span>
+    </div>
+
+    <div class="cabin-head">
+      <p class="kicker">Chapter 02 / the shaft / service elevator</p>
+      <h1 id="cabin-title" class="cabin-title">The <em>Ascent</em></h1>
+      <p class="cabin-intro">Eighty-eight floors. The higher you go, the fewer people are left to meet you.</p>
+    </div>
+
+    <div class="floor-display" aria-live="polite">
+      <div class="floor-main"><span class="floor-label">Floor</span><b data-floor>00</b></div>
+      <div class="floor-meta">
+        <span data-floor-name>Lobby</span>
+        <span data-occupants>14 people still inside</span>
+      </div>
+      <div class="floor-meter" aria-hidden="true"><i data-meter></i></div>
+    </div>
+
+    <div class="lift-panel" aria-label="Elevator controls">
+      <span class="panel-plate"></span>
+      <button type="button" class="lift-btn up" data-up aria-label="Hold to ascend">
+        <span class="lift-arrow" aria-hidden="true">▲</span>
+        <span class="lift-btn-note">Hold to rise</span>
+        <span class="lift-ring" data-ring aria-hidden="true"></span>
+      </button>
+      <button type="button" class="lift-btn down" data-down disabled aria-label="Descend">
+        <span class="lift-arrow" aria-hidden="true">▼</span>
+        <span class="lift-btn-note">Down</span>
+      </button>
+      <p class="panel-caption">Express / service only</p>
+    </div>
+
+    <div class="floor-log" data-log aria-live="polite" aria-label="Floors passed">
+      <p class="log-title">Passing</p>
+      <ol class="log-list" data-log-list></ol>
+    </div>
+
+    <p class="ascent-hint" data-hint>Press and hold the button. The city will get smaller.</p>
+
+    <div class="cabin-handrail" aria-hidden="true"></div>
+  </section>
+
+  <div class="ascent-end" data-end hidden>
+    <div class="end-inner">
+      <p class="kicker">88 / penthouse</p>
+      <svg class="end-chair" viewBox="0 0 120 160" aria-hidden="true">
+        <path d="M28 148V70h64v78M28 96h64M36 148v10M84 148v10M38 70V34h44v36" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M20 62h80M30 20h60" fill="none" stroke="currentColor" stroke-width=".6" opacity=".5"/>
+      </svg>
+      <h2 class="end-title">The doors open onto<br>a room with <em>one chair.</em></h2>
+      <p class="end-copy">The city is very far below. The window faces everything. You are the only thing that came up.</p>
+      <p class="end-copy small">There is nothing to do here. That is not an accident.</p>
+      <div class="end-actions">
+        <button class="btn btn-ghost" type="button" data-stay>Stay a moment</button>
+        <button class="btn btn-solid" type="button" data-down-end>Ride down <span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+    <div class="end-grain grain" aria-hidden="true"></div>
+  </div>
+</main>
+
+<footer class="site-foot compact">
+  <div class="shell foot-bottom">
+    <span>© MMXXVI / THE NULL</span>
+    <a href="windows.html">Next room — Twelve Windows <span aria-hidden="true">↗</span></a>
+    <button type="button" data-sound class="foot-sound">Sound off</button>
+  </div>
+</footer>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="deco.js?v=20261102a" defer></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知公告管理 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let state = { page: 1, size: 10, keyword: '', status: '' };
+    let editingId = null;
+
+    (async function () {
+        await boot('admin', 'notice', '通知公告管理');
+        initLayout();
+        loadData();
+    })();
+
+    function initLayout() {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>通知公告管理</h2>
+                <p>发布教务通知、考试安排等信息，已发布的通知学生登录后可以查看。</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input wide" id="kw" placeholder="输入标题或内容关键字">
+                        <select class="select" id="fStatus">
+                            <option value="">全部状态</option>
+                            <option value="1">已发布</option>
+                            <option value="0">草稿</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn btn-ghost" onclick="doReset()">重置</button>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="openForm()">+ 发布公告</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>标题</th>
+                            <th style="width:110px">发布人</th>
+                            <th style="width:160px">发布时间</th>
+                            <th style="width:90px">状态</th>
+                            <th style="width:130px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    async function loadData() {
+        const params = new URLSearchParams({
+            page: state.page, size: state.size, keyword: state.keyword, status: state.status
+        });
+        const result = await api('/api/admin/notices?' + params.toString());
+        const tbody = document.getElementById('tbody');
+        if (!result.list || result.list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6"><div class="empty">没有查询到公告</div></td></tr>`;
+        } else {
+            tbody.innerHTML = result.list.map((n, i) => `
+                <tr>
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td>${esc(n.title)}</td>
+                    <td>${esc(n.publisher || '—')}</td>
+                    <td class="mono">${esc(n.publishTime || '—')}</td>
+                    <td>${n.status === 1 ? '<span class="badge badge-green">已发布</span>'
+                        : '<span class="badge badge-gray">草稿</span>'}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="openForm(${n.id})">编辑</button>
+                            <button class="btn btn-danger btn-sm" onclick="removeItem(${n.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML = pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.status = document.getElementById('fStatus').value;
+        state.page = 1;
+        loadData();
+    }
+
+    function doReset() {
+        document.getElementById('kw').value = '';
+        document.getElementById('fStatus').value = '';
+        state = { page: 1, size: 10, keyword: '', status: '' };
+        loadData();
+    }
+
+    async function openForm(id) {
+        editingId = id || null;
+        let n = { status: 1 };
+        if (id) n = await api('/api/admin/notices/' + id);
+
+        const body = `
+            <form id="noticeForm" autocomplete="off">
+                <div class="field">
+                    <label>公告标题<span class="req">*</span></label>
+                    <input class="input" name="title" value="${esc(n.title)}" maxlength="100"
+                           placeholder="请输入公告标题">
+                    <div class="err"></div>
+                </div>
+                <div class="field">
+                    <label>公告内容<span class="req">*</span></label>
+                    <textarea class="textarea" name="content" style="min-height:190px"
+                              placeholder="请输入公告正文">${esc(n.content)}</textarea>
+                    <div class="err"></div>
+                </div>
+                <div class="field">
+                    <label>状态</label>
+                    <select class="select" name="status">
+                        <option value="1" ${n.status === 1 ? 'selected' : ''}>立即发布</option>
+                        <option value="0" ${n.status === 0 ? 'selected' : ''}>保存为草稿</option>
+                    </select>
+                </div>
+            </form>`;
+
+        const mask = openModal(id ? '编辑公告' : '发布公告', body,
+            `<button class="btn btn-ghost" onclick="closeModal()">取消</button>
+             <button class="btn btn-primary" id="saveBtn">保存</button>`);
+        mask.querySelector('#saveBtn').onclick = saveForm;
+    }
+
+    async function saveForm() {
+        const form = document.getElementById('noticeForm');
+        clearFieldErrors(form);
+        const data = formData(form);
+        let valid = true;
+        if (!data.title) {
+            showFieldError(form.querySelector('[name=title]'), '请输入公告标题');
+            valid = false;
+        }
+        if (!data.content) {
+            showFieldError(form.querySelector('[name=content]'), '请输入公告内容');
+            valid = false;
+        }
+        if (!valid) return;
+
+        data.status = Number(data.status);
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true;
+        try {
+            if (editingId) {
+                await api('/api/admin/notices/' + editingId, { method: 'PUT', body: data });
+                toast('公告修改成功', 'success');
+            } else {
+                await api('/api/admin/notices', { method: 'POST', body: data });
+                toast('公告发布成功', 'success');
+            }
+            closeModal();
+            loadData();
+        } catch (e) {
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function removeItem(id) {
+        const ok = await confirmDialog('确定删除这条公告吗？删除后学生将无法查看。');
+        if (!ok) return;
+        await api('/api/admin/notices/' + id, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadData();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="article-wrap">
+    <div class="crumb"><a href="{{ url_for('shop.index') }}">首页</a><span>/</span><a href="{{ url_for('shop.articles') }}">花语手记</a></div>
+    <div class="article-head">
+      <h1>{{ article.title }}</h1>
+      <p class="article-meta">{{ article.author }} · {{ article.created_at|date }} · 阅读 {{ article.views }}</p>
+    </div>
+    <div class="article-cover"><img src="{{ article.cover }}" alt="{{ article.title }}"></div>
+    <div class="article-body">
+      {% for para in article.content.split('\n\n') %}
+        {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
+      {% endfor %}
+    </div>
+
+    <div style="margin-top:56px;padding-top:28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+      <a class="link-more" href="{{ url_for('shop.articles') }}">← 返回手记列表</a>
+      <a class="btn btn-line btn-sm" href="{{ url_for('shop.product_list') }}">去挑一束花</a>
+    </div>
+
+    <div style="margin-top:64px">
+      <div class="section-head" style="margin-bottom:24px"><div><p class="eyebrow">MORE</p><h2 style="font-size:22px">继续读</h2></div></div>
+      <div class="journal-grid" style="grid-template-columns:repeat(3,1fr);gap:24px">
+        {% for a in others %}
+        <a class="journal-card" href="{{ url_for('shop.article', aid=a.id) }}">
+          <div class="journal-thumb"><img src="{{ a.cover }}" alt="{{ a.title }}" loading="lazy"></div>
+          <p class="journal-meta">{{ a.created_at|date }}</p>
+          <h3 style="font-size:16px;line-height:1.6">{{ a.title }}</h3>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

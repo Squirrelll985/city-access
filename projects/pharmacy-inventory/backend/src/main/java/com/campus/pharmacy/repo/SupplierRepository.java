@@ -1,0 +1,1 @@
+package com.campus.pharmacy.repo; import com.campus.pharmacy.model.Supplier; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface SupplierRepository extends JpaRepository<Supplier,Long>{List<Supplier> findByNameContainingIgnoreCase(String name);}

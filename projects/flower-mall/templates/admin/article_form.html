@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ '编辑文章' if article else '新建文章' }}{% endblock %}
+{% block page_title %}{{ '编辑文章' if article else '新建文章' }}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  <div class="form-split">
+    <div class="card">
+      <div class="form-grid">
+        <div class="field full">
+          <label>文章标题 *</label>
+          <input type="text" name="title" required value="{{ article.title if article else '' }}">
+        </div>
+        <div class="field full">
+          <label>摘要</label>
+          <input type="text" name="summary" value="{{ article.summary if article else '' }}" placeholder="一到两句话，显示在列表页">
+        </div>
+        <div class="field">
+          <label>作者</label>
+          <input type="text" name="author" value="{{ article.author if article else '花间集编辑部' }}">
+        </div>
+        <div class="field full">
+          <label>正文 *（段落之间空一行）</label>
+          <textarea name="content" required style="min-height:420px">{{ article.content if article else '' }}</textarea>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-head"><div><h2>封面图</h2></div></div>
+        <div class="field">
+          <label>上传封面{{ '（不选则保留原图）' if article else '' }}</label>
+          <input type="file" name="cover" accept="image/*">
+        </div>
+        {% if article %}<img src="{{ article.cover }}" style="width:100%;margin-top:14px" alt="">{% endif %}
+      </div>
+      <div class="card">
+        <div class="form-actions" style="margin-top:0">
+          <button class="btn btn-primary" type="submit">保存文章</button>
+          <a class="btn btn-line" href="{{ url_for('admin.articles') }}">返回列表</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="云栖山舍在线预订：选择入住日期、房型与山居加享，实时查看预估价格并提交预订申请。">
+  <title>在线预订｜云栖山舍</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* 预订页内部样式：头图取景与表单区域留白 */
+    .page-hero__bg img { object-position: center 46%; }
+    .booking-section .wrap { max-width: 1240px; }
+    .booking-layout { scroll-margin-top: 100px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header site-header--solid" data-header>
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="云栖山舍首页">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1">
+            <path d="M3.5 23.5 12.5 8l6 10 4-6 6 11.5Z"/>
+            <path d="M3.5 27.5h25"/>
+            <circle cx="24" cy="7" r="2.2"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand__name">云栖山舍</span>
+          <span class="brand__sub">YUNQI RETREAT</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="siteNav" data-nav aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="rooms.html">客房</a>
+        <a href="dining.html">餐桌</a>
+        <a href="experiences.html">体验</a>
+        <a href="booking.html" class="is-active" aria-current="page">预订</a>
+        <a href="contact.html">联系</a>
+      </nav>
+      <a class="nav-book" href="booking.html">即刻预订 <span aria-hidden="true">→</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero page-hero--short">
+      <div class="page-hero__bg">
+        <img src="assets/images/stay-terrace.jpg" alt="" fetchpriority="high">
+      </div>
+      <div class="wrap page-hero__inner">
+        <p class="page-hero__crumb"><a href="index.html">首页</a><span>/</span><span>预订</span></p>
+        <h1 class="page-hero__title">把日子，<br>安放在<em>山里</em>。</h1>
+        <p class="page-hero__desc">选一个日期，挑一间房，把接下来的两天交给山。提交后，我们会在两小时内与你确认。</p>
+      </div>
+      <span class="page-hero__line" aria-hidden="true"></span>
+      <span class="page-hero__num">05 <span>/ 06</span></span>
+    </section>
+    <section class="section booking-section">
+      <div class="wrap">
+        <div class="booking-layout">
+          <form class="booking-form" id="bookingForm" novalidate>
+            <div class="form-card">
+              <div class="form-intro">
+                <h2>预订你的山居</h2>
+                <p>STAY REQUEST / 01</p>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="checkin">入住日期 <span>*</span></label>
+                  <input type="date" id="checkin" name="checkin" required>
+                  <p class="field__error" id="checkinError">请选择入住日期</p>
+                </div>
+                <div class="field">
+                  <label for="checkout">离店日期 <span>*</span></label>
+                  <input type="date" id="checkout" name="checkout" required>
+                  <p class="field__error" id="checkoutError">请选择离店日期</p>
+                </div>
+                <div class="field">
+                  <label for="roomType">房型 <span>*</span></label>
+                  <select id="roomType" name="roomType" required>
+                    <option value="">请选择房型</option>
+                    <option value="cloud" data-name="云间 · 山景大床房" data-price="1280">云间 · 山景大床房 / ¥1,280</option>
+                    <option value="bamboo" data-name="听竹 · 庭院大床房" data-price="1580">听竹 · 庭院大床房 / ¥1,580</option>
+                    <option value="family" data-name="栖霞 · 亲子套房" data-price="1980">栖霞 · 亲子套房 / ¥1,980</option>
+                    <option value="terrace" data-name="望星 · 露台套房" data-price="2480">望星 · 露台套房 / ¥2,480</option>
+                  </select>
+                  <p class="field__error" id="roomTypeError">请选择房型</p>
+                </div>
+                <div class="field">
+                  <label for="adults">成人</label>
+                  <select id="adults" name="adults">
+                    <option value="1">1 位</option>
+                    <option value="2" selected>2 位</option>
+                    <option value="3">3 位</option>
+                    <option value="4">4 位</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="children">儿童</label>
+                  <select id="children" name="children">
+                    <option value="0" selected>0 位</option>
+                    <option value="1">1 位</option>
+                    <option value="2">2 位</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="guestName">姓名 <span>*</span></label>
+                  <input type="text" id="guestName" name="guestName" autocomplete="name" placeholder="请填写入住人姓名" required>
+                  <p class="field__error" id="guestNameError">请填写至少 2 个字的姓名</p>
+                </div>
+                <div class="field">
+                  <label for="phone">手机号码 <span>*</span></label>
+                  <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="numeric" placeholder="用于接收预订确认" required>
+                  <p class="field__error" id="phoneError">请填写 11 位有效手机号码</p>
+                </div>
+                <div class="field field--full">
+                  <label for="email">电子邮箱 <span style="color: var(--moss);">（选填）</span></label>
+                  <input type="email" id="email" name="email" autocomplete="email" placeholder="用于接收入住指南">
+                  <p class="field__error" id="emailError">邮箱格式不正确</p>
+                </div>
+                <div class="field field--full">
+                  <span class="field__label">山居加享 <span style="color: var(--moss); font-size: 9px;">（可选）</span></span>
+                  <div class="addons">
+                    <label class="addon">
+                      <input type="checkbox" id="addDinner" name="addon" value="dinner">
+                      <strong>山野晚餐</strong>
+                      <span>¥268 / 位 · 六道式</span>
+                    </label>
+                    <label class="addon">
+                      <input type="checkbox" id="addTea" name="addon" value="tea">
+                      <strong>山泉茶席</strong>
+                      <span>¥128 / 位 · 90 分钟</span>
+                    </label>
+                    <label class="addon">
+                      <input type="checkbox" id="addShuttle" name="addon" value="shuttle">
+                      <strong>高铁接驳</strong>
+                      <span>¥120 / 次 · 单程</span>
+                    </label>
+                  </div>
+                  <p class="field__hint">加享项目可在到店后调整，预订时仅作预估。</p>
+                </div>
+                <div class="field field--full">
+                  <label for="notes">特别需求 <span style="color: var(--moss);">（选填）</span></label>
+                  <textarea id="notes" name="notes" rows="4" placeholder="如有忌口、过敏、加床或纪念日安排，请告诉我们"></textarea>
+                </div>
+              </div>
+              <label class="agreement">
+                <input type="checkbox" id="agree" name="agree">
+                <span>我已阅读并同意 <a href="#bookingNotes">预订须知</a>：入住前 3 天可免费取消，3 天内取消将收取首晚房费。</span>
+              </label>
+              <p class="field__error" id="agreeError">请先阅读并同意预订须知</p>
+              <div class="form-actions">
+                <button class="btn btn--solid" type="submit">提交预订申请 <span class="btn__arrow" aria-hidden="true">→</span></button>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+              </div>
+              <p class="form-note" id="bookingNotes">预订说明：本页面为课程设计作品，提交后不会产生真实扣款，也不会向服务器发送个人信息。实际预订请致电 0572 - 888 6688。入住时间 15:00 以后，退房时间 12:00 以前；房价含双人早餐与山居体验活动。</p>
+            </div>
+          </form>
+          <aside class="summary-card" aria-label="预订价格预览" aria-live="polite">
+            <p class="summary-card__eyebrow">Your Stay / 预订预览</p>
+            <h2>一段山居时光</h2>
+            <div class="summary-group">
+              <div class="summary-row">
+                <span>入住</span>
+                <strong id="summaryCheckin">—</strong>
+              </div>
+              <div class="summary-row">
+                <span>离店</span>
+                <strong id="summaryCheckout">—</strong>
+              </div>
+              <div class="summary-row">
+                <span>房型</span>
+                <strong id="summaryRoom">未选择</strong>
+              </div>
+              <div class="summary-row">
+                <span>住宿</span>
+                <strong><span id="summaryNights">0</span> 晚</strong>
+              </div>
+              <div class="summary-row">
+                <span>房费</span>
+                <strong>¥<span id="summaryRoomTotal">0</span></strong>
+              </div>
+              <div class="summary-row">
+                <span>加享</span>
+                <strong>¥<span id="summaryAddons">0</span></strong>
+              </div>
+            </div>
+            <div class="summary-total">
+              <span>预估总价</span>
+              <strong><small>¥</small><span id="summaryTotal">0</span></strong>
+            </div>
+            <p class="summary-note">价格含双人早餐、山泉泡池与竹林晨走。周五、周六及节假日可能加价，最终价格以管家确认为准。</p>
+            <p class="summary-contact">需要帮助？<br><a href="tel:00000000000">0572 - 888 6688</a> · 09:00 — 21:00</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle" aria-hidden="true">
+    <div class="modal__panel">
+      <div class="modal__icon" aria-hidden="true">✓</div>
+      <h2 id="successTitle">山居已为你留好</h2>
+      <p id="modalSummary">我们会在两小时内与你电话确认。</p>
+      <p class="modal__code">预订编号 <strong id="bookingCode">YQ000000</strong></p>
+      <button class="btn btn--solid modal__close" type="button" id="modalClose">知道了</button>
+    </div>
+  </div>
+  <nav class="pager" aria-label="上下页导航">
+    <div class="wrap pager__inner">
+      <a class="pager__link pager__link--prev" href="experiences.html">
+        <span class="pager__label"><i aria-hidden="true">←</i> 上一页</span>
+        <span class="pager__title">山间体验</span>
+      </a>
+      <p class="pager__count"><strong>05</strong> / 06</p>
+      <a class="pager__link pager__link--next" href="contact.html">
+        <span class="pager__label">下一页 <i aria-hidden="true">→</i></span>
+        <span class="pager__title">联系我们</span>
+      </a>
+    </div>
+  </nav>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <p class="footer-brand__name">云栖山舍</p>
+          <p>莫干山北麓的六间山居。推窗是竹海，低头是溪谷，餐桌上是刚刚从地里摘下的四季。</p>
+          <div class="footer-social">
+            <a href="contact.html">微信咨询</a>
+            <a href="contact.html">抵达路线</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h3>探索</h3>
+          <ul>
+            <li><a href="rooms.html">山居客房</a></li>
+            <li><a href="dining.html">山野餐桌</a></li>
+            <li><a href="experiences.html">山间体验</a></li>
+            <li><a href="booking.html">在线预订</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>联系</h3>
+          <p class="footer-strong"><a href="tel:00000000000">0572 - 888 6688</a></p>
+          <p><a href="mailto:contact@example.invalid">contact@example.invalid</a></p>
+          <p>浙江省湖州市德清县<br>莫干山镇劳岭村 18 号</p>
+        </div>
+        <div class="footer-col">
+          <h3>抵达</h3>
+          <p>高铁德清站打车约 35 分钟；自驾从杭州出发约 1.5 小时。接驳服务请提前一天预约。</p>
+          <p><a href="contact.html">查看详细路线 →</a></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> 云栖山舍 YUNQI RETREAT · 课程设计作品</span>
+        <span>影像素材来自 <a href="https://unsplash.com/" target="_blank" rel="noopener">Unsplash</a>，仅作学习演示</span>
+      </div>
+      <p class="footer-wordmark" aria-hidden="true">YUNQI</p>
+    </div>
+  </footer>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/booking.js" defer></script>
+</body>
+</html>

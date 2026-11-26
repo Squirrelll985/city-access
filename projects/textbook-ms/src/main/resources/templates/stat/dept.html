@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('院系领用统计')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('stat2')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('院系教材领用统计')}"></header>
+        <section class="content">
+            <div class="card">
+                <form class="toolbar" th:action="@{/stat/dept}" method="get">
+                    <div class="filters">
+                        <span style="font-size:13px;color:#5b6976">使用学期</span>
+                        <select name="term" class="w-md">
+                            <option th:each="t : ${terms}" th:value="${t}" th:text="${t}"
+                                    th:selected="${term == t}"></option>
+                        </select>
+                        <button class="btn" type="submit">统计</button>
+                    </div>
+                    <div class="page-foot" style="margin:0">
+                        调用存储过程 sp_dept_cost_stat(term)
+                    </div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>院系名称</th>
+                        <th class="num">领用单数</th>
+                        <th class="num">发放册数</th>
+                        <th class="num">领用金额（元）</th>
+                        <th class="num">册均价格（元）</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${r.dept_name}">院系</td>
+                        <td class="num" th:text="${r.req_count}">0</td>
+                        <td class="num" th:text="${r.issue_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(r.issue_amount, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${r.avg_price == null ? '—' : #numbers.formatDecimal(r.avg_price, 1, 2)}">0.00</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="6" class="empty">该学期没有发放记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>全院系累计领用情况
+                    <span class="hint">数据来源：视图 v_dept_issue_stat</span>
+                </h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>院系名称</th>
+                        <th class="num">领用单数</th>
+                        <th class="num">发放册数</th>
+                        <th class="num">领用金额（元）</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="v : ${view}">
+                        <td th:text="${v.dept_name}">院系</td>
+                        <td class="num" th:text="${v.req_count}">0</td>
+                        <td class="num" th:text="${v.issue_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(v.issue_amount, 1, 2)}">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

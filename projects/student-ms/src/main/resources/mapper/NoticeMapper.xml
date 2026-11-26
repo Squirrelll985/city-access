@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 通知公告 SQL 映射文件 -->
+<mapper namespace="com.example.sims.mapper.NoticeMapper">
+
+    <sql id="baseColumns">
+        id, title, content, publisher, publish_time, status, create_time
+    </sql>
+
+    <select id="search" resultType="com.example.sims.entity.Notice">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM notice
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                     OR content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY publish_time DESC, id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        FROM notice
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%')
+                     OR content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.example.sims.entity.Notice">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM notice
+        WHERE id = #{id}
+    </select>
+
+    <select id="findLatest" resultType="com.example.sims.entity.Notice">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM notice
+        WHERE status = 1
+        ORDER BY publish_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="insert" parameterType="com.example.sims.entity.Notice"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice (title, content, publisher, publish_time, status, create_time)
+        VALUES (#{title}, #{content}, #{publisher}, #{publishTime}, #{status}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.example.sims.entity.Notice">
+        UPDATE notice
+        SET title = #{title},
+            content = #{content},
+            publisher = #{publisher},
+            publish_time = #{publishTime},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM notice WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM notice
+    </select>
+
+</mapper>

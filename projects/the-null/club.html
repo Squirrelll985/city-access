@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05060b">
+<title>Last Call — THE NULL</title>
+<meta name="description" content="Five guests. Five perfect drinks. No one stays long enough to finish one. A small art-deco bar game inside THE NULL.">
+<link rel="stylesheet" href="deco.css?v=20261102a">
+<script>document.documentElement.classList.remove('no-js');</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a15a'/%3E%3Cpath d='M9 23 23 9' stroke='%23c9a15a'/%3E%3C/svg%3E">
+</head>
+<body class="page-club">
+<a class="skip" href="#deck">Skip to the bar</a>
+
+<header class="site-head is-stuck" data-head>
+  <div class="shell head-inner">
+    <a class="brand" href="index.html" aria-label="The Null, home">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <span class="brand-word">THE NULL</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="club.html" class="is-current"><i>01</i><span>Club</span></a>
+      <a href="ascent.html"><i>02</i><span>Ascent</span></a>
+      <a href="windows.html"><i>03</i><span>Windows</span></a>
+      <a href="film.html"><i>04</i><span>Film</span></a>
+      <a href="atlas.html"><i>05</i><span>Atlas</span></a>
+    </nav>
+    <div class="head-tools">
+      <button class="sound-btn" type="button" data-sound aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound off</span>
+      </button>
+      <button class="menu-btn" type="button" data-menu aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" data-menu-panel hidden>
+  <div class="menu-inner shell">
+    <p class="kicker">THE NULL / INDEX</p>
+    <nav aria-label="Menu">
+      <a href="index.html"><i>00</i>Lobby</a>
+      <a href="club.html" class="is-current"><i>01</i>Last Call</a>
+      <a href="ascent.html"><i>02</i>The Ascent</a>
+      <a href="windows.html"><i>03</i>Twelve Windows</a>
+      <a href="film.html"><i>04</i>No Arrival</a>
+      <a href="atlas.html"><i>05</i>The Night Atlas</a>
+    </nav>
+    <p class="menu-note">No map. No answer. Only distance.<br><span>越繁华的城市，越安静地空着。</span></p>
+  </div>
+</div>
+
+<main class="club">
+
+  <section class="club-stage" aria-labelledby="club-title">
+    <div class="club-bg" aria-hidden="true"><img src="assets/deco/club.svg" alt=""></div>
+    <div class="club-scrim" aria-hidden="true"></div>
+    <div class="club-grain grain" aria-hidden="true"></div>
+
+    <div class="club-head">
+      <p class="kicker">Chapter 01 / the club / 01:47 a.m.</p>
+      <h1 id="club-title" class="club-title"><span>Last</span> <em>Call</em></h1>
+      <p class="club-intro">Five guests. Five perfect drinks. No one stays long enough to finish one.</p>
+      <p class="club-rule">Pour up to three. Shake. Serve. The drink will be judged on how it looks.</p>
+    </div>
+
+    <div class="club-hud" aria-live="polite">
+      <div class="hud-cell"><span>Drinks served</span><b data-served>00</b></div>
+      <div class="hud-cell"><span>Conversations</span><b data-convos>00</b></div>
+      <div class="hud-cell"><span>Local time</span><b data-clock>01:47</b></div>
+    </div>
+
+    <div class="guest-card" data-guest-card>
+      <div class="guest-top"><span data-guest-no>Guest 01 / 05</span><span class="guest-time" data-guest-time>01:47</span></div>
+      <p class="guest-order" data-guest-order>“Something that tastes like a promotion.”</p>
+      <p class="guest-name" data-guest-name>— the man in the good suit</p>
+      <p class="guest-answer" data-guest-answer hidden></p>
+      <div class="guest-served" data-guest-served hidden><i>served</i><span data-guest-drink></span></div>
+    </div>
+
+    <a class="club-exit" href="index.html">leave the bar <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="club-deck" id="deck" aria-labelledby="deck-title">
+    <h2 id="deck-title" class="sr-only">The bar</h2>
+    <div class="shell deck-grid">
+
+      <div class="shelf">
+        <p class="kicker">The shelf</p>
+        <div class="bottles" role="group" aria-label="Bottles">
+          <button class="bottle" type="button" data-pour="gin" style="--drink:#9fc0e8;--drink-soft:#5d7fa8">
+            <span class="bottle-art" aria-hidden="true"></span>
+            <span class="bottle-name">Cold gin</span>
+            <span class="bottle-note">clear / sharp</span>
+          </button>
+          <button class="bottle" type="button" data-pour="vermouth" style="--drink:#c1122b;--drink-soft:#7a0c1a">
+            <span class="bottle-art" aria-hidden="true"></span>
+            <span class="bottle-name">Sweet vermouth</span>
+            <span class="bottle-note">red / polite</span>
+          </button>
+          <button class="bottle" type="button" data-pour="bitters" style="--drink:#d07a2a;--drink-soft:#7a4412">
+            <span class="bottle-art" aria-hidden="true"></span>
+            <span class="bottle-name">Old bitters</span>
+            <span class="bottle-note">amber / honest</span>
+          </button>
+          <button class="bottle" type="button" data-pour="champagne" style="--drink:#f0d3a0;--drink-soft:#8a6a34">
+            <span class="bottle-art" aria-hidden="true"></span>
+            <span class="bottle-name">House champagne</span>
+            <span class="bottle-note">gold / loud</span>
+          </button>
+          <button class="bottle" type="button" data-pour="silence" style="--drink:#8a7ab8;--drink-soft:#3a2070">
+            <span class="bottle-art" aria-hidden="true"></span>
+            <span class="bottle-name">Silence</span>
+            <span class="bottle-note">do not serve</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mixer">
+        <div class="shaker-wrap">
+          <div class="shaker" data-shaker aria-hidden="true">
+            <span class="shaker-lid"></span>
+            <span class="shaker-glass">
+              <span class="pour-layer" data-layer="1"></span>
+              <span class="pour-layer" data-layer="2"></span>
+              <span class="pour-layer" data-layer="3"></span>
+              <span class="shaker-shine"></span>
+            </span>
+            <span class="shaker-stem"></span>
+          </div>
+          <div class="mix-copy">
+            <p class="mix-hint" data-hint>Choose up to three pours.</p>
+            <div class="mix-actions">
+              <button class="btn btn-ghost btn-small" type="button" data-shake disabled>Shake</button>
+              <button class="btn btn-solid btn-small" type="button" data-serve disabled>Serve</button>
+              <button class="mix-reset" type="button" data-empty>Empty it</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="tab">
+        <p class="kicker">The tab</p>
+        <ol class="tab-list" data-tab><li class="tab-empty">No drinks yet.<br><span>The night is young, which is the problem.</span></li></ol>
+        <p class="tab-foot">Beauty is measured.<br>Meaning is not.</p>
+      </aside>
+
+    </div>
+  </section>
+</main>
+
+<div class="club-closing" data-closing hidden>
+  <div class="closing-frame">
+    <p class="kicker">02:02 a.m. / closing</p>
+    <h2 class="closing-title">The bar is<br><em>closed.</em></h2>
+    <p class="closing-copy" data-closing-copy></p>
+    <div class="closing-figures">
+      <span><b data-closing-served>05</b> beautiful drinks</span>
+      <span><b data-closing-convos>00</b> conversations</span>
+    </div>
+    <p class="closing-quote">The bartender pours one for himself.<br>He does not drink it.</p>
+    <button class="btn btn-solid" type="button" data-again>Set them up again</button>
+  </div>
+</div>
+
+<footer class="site-foot compact">
+  <div class="shell foot-bottom">
+    <span>© MMXXVI / THE NULL</span>
+    <a href="ascent.html">Next room — The Ascent <span aria-hidden="true">↗</span></a>
+    <button type="button" data-sound class="foot-sound">Sound off</button>
+  </div>
+</footer>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="deco.js?v=20261102a" defer></script>
+</body>
+</html>

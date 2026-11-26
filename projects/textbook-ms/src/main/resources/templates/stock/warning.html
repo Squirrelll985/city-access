@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('库存预警')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('warning')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('库存预警')}"></header>
+        <section class="content">
+            <div class="card">
+                <h2>低于库存下限的教材
+                    <span class="hint">数据来源：视图 v_stock_warning</span>
+                </h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th>出版社</th>
+                        <th class="num">现有库存</th>
+                        <th class="num">库存下限</th>
+                        <th class="num">缺口数量</th>
+                        <th class="center">状态</th>
+                        <th class="center">建议</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="w, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${w.isbn}">ISBN</td>
+                        <td th:text="${w.book_name}">教材</td>
+                        <td th:text="${w.pub_name}">出版社</td>
+                        <td class="num" th:text="${w.stock_qty}">0</td>
+                        <td class="num" th:text="${w.min_qty}">0</td>
+                        <td class="num" th:text="${w.gap_qty}">0</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${w.stock_state == '缺货' ? 'badge-red' : 'badge-orange'}"
+                                  th:text="${w.stock_state}">缺货</span>
+                        </td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/purchase/new}">去订购</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="9" class="empty">当前没有库存预警</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

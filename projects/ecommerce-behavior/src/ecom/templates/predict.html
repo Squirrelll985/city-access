@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block heading %}购买行为预测{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="panel">
+    <h3>客户购买意向查询</h3>
+    <div class="hint">{{ summary.get('数据集', {}).get('观测期', '') }} 的行为特征 → 预测 {{ summary.get('数据集', {}).get('标签期', '') }} 是否购买</div>
+    <form method="post">
+      <input type="text" name="customer_id" placeholder="输入客户编号，如 {{ sample[0].CustomerID if sample else '17850' }}">
+      <button type="submit">预测</button>
+    </form>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    {% if result %}
+    <div class="result">
+      <div>客户 <b>{{ result.customer_id }}</b> 在预测窗口内的购买概率</div>
+      <div class="big">{{ '{:.1%}'.format(result.probability) }}</div>
+      <div style="margin-top:8px;">
+        判定结果：<span class="tag {{ 'ok' if result.label == '高购买意向' else '' }}">{{ result.label }}</span>
+        　决策阈值 {{ result.threshold }}
+      </div>
+      <div class="kpi-note" style="margin-top:10px;">
+        最近购买距今 {{ result.recency }} 天 · 历史购买 {{ result.frequency }} 次 ·
+        累计消费 {{ '{:,.2f}'.format(result.monetary) }} 英镑 · 客单价 {{ '{:,.2f}'.format(result.avg_order_value) }} 英镑
+      </div>
+    </div>
+    {% endif %}
+    <div class="kpi-note" style="margin-top:12px;">
+      样本 {{ summary.get('数据集', {}).get('样本数', 0) }} 人，正样本占比
+      {{ '{:.1%}'.format(summary.get('数据集', {}).get('正样本占比', 0)) }}；
+      最优模型为 {{ summary.get('最优模型', '—') }}，调参后交叉验证 AUC 见右侧指标。
+    </div>
+  </div>
+  <div class="panel">
+    <h3>模型性能</h3>
+    <div class="hint">20% 留出测试集，阈值经 F1 最优化</div>
+    <img src="/static/fig_buy_roc.png" alt="ROC 曲线">
+  </div>
+</div>
+<div class="panel">
+  <h3>多模型指标对比</h3>
+  <div class="hint">五个指标均为测试集取值，CV_AUC 为五折交叉验证均值</div>
+  <table>
+    <tr><th>模型</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th>
+        <th class="num">F1</th><th class="num">AUC</th><th class="num">CV_AUC</th><th class="num">耗时(s)</th></tr>
+    {% for r in metrics %}
+    <tr><td>{{ r['模型'] }}</td><td class="num">{{ r['Accuracy'] }}</td><td class="num">{{ r['Precision'] }}</td>
+        <td class="num">{{ r['Recall'] }}</td><td class="num">{{ r['F1'] }}</td>
+        <td class="num">{{ r['AUC'] }}</td><td class="num">{{ r['CV_AUC'] }} ± {{ r['CV_AUC_std'] }}</td>
+        <td class="num">{{ r['训练耗时(s)'] }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>混淆矩阵与 PR 曲线</h3>
+    <img src="/static/fig_buy_confusion_pr.png" alt="混淆矩阵">
+  </div>
+  <div class="panel">
+    <h3>特征重要性</h3>
+    <img src="/static/fig_buy_importance.png" alt="特征重要性">
+  </div>
+</div>
+{% endblock %}

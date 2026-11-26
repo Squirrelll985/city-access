@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统账号管理 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let state = { page: 1, size: 10, keyword: '', role: '' };
+    let currentUser = null;
+
+    (async function () {
+        currentUser = await boot('admin', 'user', '系统账号管理');
+        initLayout();
+        loadData();
+    })();
+
+    function initLayout() {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>系统账号管理</h2>
+                <p>管理学生登录账号，可重置密码（重置后为 123456）、启用或禁用账号。新增学生时会自动创建对应账号。</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input wide" id="kw" placeholder="输入账号或姓名查询">
+                        <select class="select" id="fRole">
+                            <option value="">全部角色</option>
+                            <option value="admin">管理员</option>
+                            <option value="student">学生</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn btn-ghost" onclick="doReset()">重置</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>登录账号</th>
+                            <th>姓名</th>
+                            <th>角色</th>
+                            <th>最近登录时间</th>
+                            <th>状态</th>
+                            <th style="width:230px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    async function loadData() {
+        const params = new URLSearchParams({
+            page: state.page, size: state.size, keyword: state.keyword, role: state.role
+        });
+        const result = await api('/api/admin/users?' + params.toString());
+        const tbody = document.getElementById('tbody');
+        if (!result.list || result.list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7"><div class="empty">没有查询到账号</div></td></tr>`;
+        } else {
+            tbody.innerHTML = result.list.map((u, i) => `
+                <tr>
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td class="mono">${esc(u.username)}</td>
+                    <td>${esc(u.realName || '—')}</td>
+                    <td>${u.role === 'admin' ? '<span class="badge badge-blue">管理员</span>'
+                        : '<span class="badge badge-gray">学生</span>'}</td>
+                    <td class="mono">${esc(u.lastLoginTime || '从未登录')}</td>
+                    <td>${u.status === 1 ? '<span class="badge badge-green">启用</span>'
+                        : '<span class="badge badge-red">禁用</span>'}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="resetPwd(${u.id}, '${esc(u.username)}')">重置密码</button>
+                            ${u.role === 'admin' ? '' : (u.status === 1
+                                ? `<button class="btn btn-danger btn-sm" onclick="toggleStatus(${u.id}, 0)">禁用</button>`
+                                : `<button class="btn btn-ghost btn-sm" onclick="toggleStatus(${u.id}, 1)">启用</button>`)}
+                            ${u.role === 'admin' ? '' :
+                                `<button class="btn btn-danger btn-sm" onclick="removeItem(${u.id})">删除</button>`}
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML = pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.role = document.getElementById('fRole').value;
+        state.page = 1;
+        loadData();
+    }
+
+    function doReset() {
+        document.getElementById('kw').value = '';
+        document.getElementById('fRole').value = '';
+        state = { page: 1, size: 10, keyword: '', role: '' };
+        loadData();
+    }
+
+    async function resetPwd(id, username) {
+        const ok = await confirmDialog(`确定将账号「${username}」的密码重置为 123456 吗？`, '确定重置');
+        if (!ok) return;
+        await api(`/api/admin/users/${id}/reset-password`, { method: 'POST' });
+        toast('密码已重置为 123456', 'success');
+        loadData();
+    }
+
+    async function toggleStatus(id, status) {
+        await api(`/api/admin/users/${id}/status?status=${status}`, { method: 'PUT' });
+        toast(status === 1 ? '账号已启用' : '账号已禁用', 'success');
+        loadData();
+    }
+
+    async function removeItem(id) {
+        const ok = await confirmDialog('确定删除该账号吗？删除后该学生将无法登录系统。');
+        if (!ok) return;
+        await api('/api/admin/users/' + id, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadData();
+    }
+</script>
+</body>
+</html>

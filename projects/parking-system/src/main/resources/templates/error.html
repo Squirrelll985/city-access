@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('系统提示')}"></head>
+<body>
+<div class="login-page">
+    <div class="register-card" style="width:520px;text-align:center;">
+        <div style="font-size:44px;font-weight:800;color:#2563eb;line-height:1;">!</div>
+        <h1 style="margin-top:14px;">操作没有完成</h1>
+        <p class="sub" th:text="${message}">系统繁忙，请稍后再试</p>
+        <a class="btn btn-primary" th:href="@{/index}" style="margin-top:16px;">返回首页</a>
+    </div>
+</div>
+</body>
+</html>

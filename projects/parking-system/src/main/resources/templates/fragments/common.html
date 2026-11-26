@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 公共 head：标题、CSS -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="|${title} - 停车场管理系统|">停车场管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- 公共左侧导航 -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="brand">
+        <div class="brand-mark">P</div>
+        <div>
+            <h2>智慧停车</h2>
+            <p>Parking Management</p>
+        </div>
+    </div>
+
+    <nav class="nav">
+        <a th:href="@{/index}" th:classappend="${active == 'index'} ? ' active' : ''">
+            <span class="nav-dot"></span> 仪表盘
+        </a>
+        <a th:href="@{/lot/list}" th:classappend="${active == 'lot'} ? ' active' : ''">
+            <span class="nav-dot"></span> 停车场管理
+        </a>
+        <a th:href="@{/space/list}" th:classappend="${active == 'space'} ? ' active' : ''">
+            <span class="nav-dot"></span> 车位管理
+        </a>
+        <a th:href="@{/record/list}" th:classappend="${active == 'record'} ? ' active' : ''">
+            <span class="nav-dot"></span> 停车记录
+        </a>
+        <a th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}"
+           th:href="@{/user/list}" th:classappend="${active == 'user'} ? ' active' : ''">
+            <span class="nav-dot"></span> 用户管理
+        </a>
+        <a th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}"
+           th:href="@{/log/list}" th:classappend="${active == 'log'} ? ' active' : ''">
+            <span class="nav-dot"></span> 日志管理
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <span>SSM + Shiro</span>
+        <span>v1.0</span>
+    </div>
+</aside>
+
+<!-- 公共顶部栏 -->
+<header class="topbar" th:fragment="topbar(title, subtitle)">
+    <div class="page-title">
+        <h1 th:text="${title}">页面标题</h1>
+        <p th:text="${subtitle}">页面说明</p>
+    </div>
+    <div class="user-box">
+        <div class="avatar" th:text="${session.loginUser != null ? #strings.substring(session.loginUser.realName, 0, 1) : 'U'}">A</div>
+        <div class="user-meta">
+            <strong th:text="${session.loginUser != null ? session.loginUser.realName : '未登录'}">用户</strong>
+            <span th:text="${session.loginUser != null and session.loginUser.role == 'ADMIN' ? '管理员' : '操作员'}">角色</span>
+        </div>
+        <a class="logout" th:href="@{/logout}">退出</a>
+    </div>
+</header>
+
+</body>
+</html>

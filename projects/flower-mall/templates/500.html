@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}服务器开小差了 · {{ shop_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="empty-state" style="padding:140px 0">
+    <p class="eyebrow">500</p>
+    <h3 style="font-size:26px">服务器开小差了</h3>
+    <p>请稍后再试，或者回到首页重新开始。</p>
+    <a class="btn btn-primary" href="{{ url_for('shop.index') }}">回到首页</a>
+  </div>
+</div>
+{% endblock %}

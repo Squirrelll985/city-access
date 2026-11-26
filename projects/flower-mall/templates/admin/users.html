@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}用户管理{% endblock %}
+{% block page_title %}用户管理{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <form method="get" style="display:flex;gap:8px">
+      <input class="input input-search" type="text" name="keyword" value="{{ keyword }}" placeholder="账号 / 昵称 / 手机号">
+      <button class="btn btn-line" type="submit">搜索</button>
+    </form>
+    <span class="spacer"></span>
+    <span style="font-size:12.5px;color:var(--muted)">共 {{ users|length }} 位注册用户</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>ID</th><th>账号</th><th>昵称</th><th>手机号</th><th>邮箱</th><th>订单数</th><th>消费金额</th><th>注册时间</th><th>状态</th><th class="right">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="t-sub">{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.nickname }}</td>
+          <td class="t-sub">{{ u.phone }}</td>
+          <td class="t-sub">{{ u.email }}</td>
+          <td class="num">{{ u.order_count }}</td>
+          <td class="num">¥{{ u.amount|money }}</td>
+          <td class="t-sub">{{ u.created_at|date }}</td>
+          <td>
+            {% if u.status %}<span class="badge badge-green">正常</span>
+            {% else %}<span class="badge badge-gray">已停用</span>{% endif %}
+          </td>
+          <td class="right" style="white-space:nowrap">
+            <form method="post" action="{{ url_for('admin.user_toggle', uid=u.id) }}" style="display:inline">
+              <button class="btn btn-line btn-sm" type="submit">{{ '停用' if u.status else '启用' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.user_reset', uid=u.id) }}" style="display:inline" data-confirm="确定将该用户密码重置为 123456 吗？">
+              <button class="btn btn-danger btn-sm" type="submit">重置密码</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="empty-row">没有找到匹配的用户</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

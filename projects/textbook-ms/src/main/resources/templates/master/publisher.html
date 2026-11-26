@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('出版社')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('publisher')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('出版社管理')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/master/publisher}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="出版社名称 / 联系人" th:value="${kw}"/>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/master/publisher}">重置</a>
+                    </div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">编号</th>
+                        <th>出版社名称</th>
+                        <th>通讯地址</th>
+                        <th>联系人</th>
+                        <th>联系电话</th>
+                        <th>邮编</th>
+                        <th class="num">供书品种</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${list}">
+                        <td class="center" th:text="${p.pub_id}">1</td>
+                        <td th:text="${p.pub_name}">出版社</td>
+                        <td th:text="${p.address}">地址</td>
+                        <td th:text="${p.linkman}">联系人</td>
+                        <td th:text="${p.phone}">电话</td>
+                        <td th:text="${p.postcode}">邮编</td>
+                        <td class="num" th:text="${p.book_count}">0</td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" href="#edit"
+                               th:attr="onclick=${'fillForm(' + p.pub_id + ')'}">编辑</a>
+                            <a class="btn btn-danger btn-sm" th:href="@{/master/publisher/delete/{id}(id=${p.pub_id})}"
+                               onclick="return confirm('确定删除该出版社吗？')">删除</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2 id="edit">新增 / 修改出版社</h2>
+                <form th:action="@{/master/publisher/save}" method="post" id="pubForm">
+                    <input type="hidden" name="pubId" id="pubId"/>
+                    <div class="form-row">
+                        <div class="field">
+                            <label><i>*</i>出版社名称</label>
+                            <input type="text" name="pubName" id="pubName" class="w-lg" required/>
+                        </div>
+                        <div class="field">
+                            <label>通讯地址</label>
+                            <input type="text" name="address" id="address" class="w-lg"/>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label>联系人</label>
+                            <input type="text" name="linkman" id="linkman" class="w-sm"/>
+                        </div>
+                        <div class="field">
+                            <label>联系电话</label>
+                            <input type="text" name="phone" id="phone" class="w-md"/>
+                        </div>
+                        <div class="field">
+                            <label>邮政编码</label>
+                            <input type="text" name="postcode" id="postcode" class="w-sm"/>
+                        </div>
+                    </div>
+                    <button class="btn" type="submit">保存</button>
+                    <a class="btn btn-plain" href="#" onclick="clearForm();return false;">清空</a>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    var data = /*[[${list}]]*/ [];
+    function fillForm(id) {
+        for (var i = 0; i < data.length; i++) {
+            if (data[i].pub_id === id) {
+                document.getElementById('pubId').value = data[i].pub_id;
+                document.getElementById('pubName').value = data[i].pub_name;
+                document.getElementById('address').value = data[i].address || '';
+                document.getElementById('linkman').value = data[i].linkman || '';
+                document.getElementById('phone').value = data[i].phone || '';
+                document.getElementById('postcode').value = data[i].postcode || '';
+            }
+        }
+        document.getElementById('pubForm').scrollIntoView({behavior: 'smooth'});
+        return false;
+    }
+    function clearForm() {
+        document.getElementById('pubForm').reset();
+        document.getElementById('pubId').value = '';
+    }
+</script>
+</body>
+</html>

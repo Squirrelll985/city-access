@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博文轩 · 前后端分离管理端</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+    <header class="vue-header">
+        <div class="vue-header-inner">
+            <div class="vue-brand">
+                <span class="vue-mark">博</span>
+                <div>
+                    <strong>博文轩 · 管理端</strong>
+                    <small>Vue 3 + REST 接口（前后端分离）</small>
+                </div>
+            </div>
+            <div class="vue-user" v-if="user">
+                <span>{{ user.realName }}（{{ user.role === 'ADMIN' ? '管理员' : '普通用户' }}）</span>
+                <button class="vue-btn vue-btn-ghost" @click="logout">退出</button>
+            </div>
+            <a class="vue-link" href="../index.jsp">返回博客首页</a>
+        </div>
+    </header>
+
+    <main class="vue-main">
+        <section class="vue-card vue-login" v-if="!user">
+            <h1>管理员登录</h1>
+            <p class="vue-sub">该页面通过 fetch 调用后端 JSON 接口完成登录，与 JSP 页面共用同一套会话与权限。</p>
+            <form @submit.prevent="login">
+                <label>登录名</label>
+                <input v-model.trim="form.username" type="text" placeholder="请输入登录名" autocomplete="username">
+                <label>密码</label>
+                <input v-model="form.password" type="password" placeholder="请输入密码" autocomplete="current-password">
+                <label>验证码</label>
+                <div class="vue-captcha">
+                    <input v-model.trim="form.captcha" type="text" maxlength="4" placeholder="4位验证码">
+                    <img :src="captchaUrl" alt="验证码" title="点击刷新" @click="refreshCaptcha">
+                </div>
+                <p class="vue-error" v-if="error">{{ error }}</p>
+                <button class="vue-btn vue-btn-primary" type="submit" :disabled="loading">
+                    {{ loading ? '登录中…' : '登 录' }}
+                </button>
+            </form>
+            <p class="vue-tip">演示账号：admin / admin123</p>
+        </section>
+
+        <section v-else>
+            <div class="vue-card" v-if="user.role !== 'ADMIN'">
+                <h2>权限不足</h2>
+                <p class="vue-sub">当前登录账号不是管理员，管理端仅对管理员开放。</p>
+            </div>
+
+            <template v-else>
+                <div class="vue-toolbar vue-card">
+                    <div class="vue-stats">
+                        <span>用户总数：<strong>{{ total }}</strong></span>
+                    </div>
+                    <div class="vue-actions">
+                        <input v-model.trim="keyword" type="text" placeholder="按登录名或姓名检索" @keyup.enter="loadUsers(1)">
+                        <button class="vue-btn vue-btn-outline" @click="loadUsers(1)">查询</button>
+                        <button class="vue-btn vue-btn-primary" @click="openAdd">添加用户</button>
+                    </div>
+                </div>
+
+                <div class="vue-card">
+                    <table class="vue-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户</th>
+                            <th>角色</th>
+                            <th>状态</th>
+                            <th>手机</th>
+                            <th>邮箱</th>
+                            <th>注册日期</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr v-for="item in users" :key="item.id">
+                            <td>{{ item.id }}</td>
+                            <td>
+                                <strong>{{ item.realName }}</strong>
+                                <div class="vue-muted">@{{ item.username }}</div>
+                            </td>
+                            <td>
+                                <span class="vue-badge" :class="item.role === 'ADMIN' ? 'is-admin' : ''">
+                                    {{ item.role === 'ADMIN' ? '管理员' : '普通用户' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="vue-badge" :class="item.status === 1 ? 'is-on' : 'is-off'">
+                                    {{ item.status === 1 ? '正常' : '已禁用' }}
+                                </span>
+                            </td>
+                            <td>{{ item.phone }}</td>
+                            <td>{{ item.email }}</td>
+                            <td>{{ item.regDate }}</td>
+                            <td>
+                                <button class="vue-btn vue-btn-sm vue-btn-outline"
+                                        :disabled="item.id === user.id && item.status === 1"
+                                        @click="toggleStatus(item)">
+                                    {{ item.status === 1 ? '禁用' : '启用' }}
+                                </button>
+                            </td>
+                        </tr>
+                        <tr v-if="users.length === 0">
+                            <td colspan="8" class="vue-empty">暂无数据</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="vue-pager">
+                        <span>共 {{ total }} 条 · 第 {{ pageNo }} 页</span>
+                        <div>
+                            <button class="vue-btn vue-btn-sm vue-btn-outline" :disabled="pageNo <= 1"
+                                    @click="loadUsers(pageNo - 1)">上一页</button>
+                            <button class="vue-btn vue-btn-sm vue-btn-outline" :disabled="pageNo * pageSize >= total"
+                                    @click="loadUsers(pageNo + 1)">下一页</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vue-card" v-if="showAdd">
+                    <h2>添加用户</h2>
+                    <form class="vue-form" @submit.prevent="addUser">
+                        <div>
+                            <label>登录名</label>
+                            <input v-model.trim="newUser.username" type="text" maxlength="20">
+                        </div>
+                        <div>
+                            <label>初始密码</label>
+                            <input v-model="newUser.password" type="password" maxlength="20">
+                        </div>
+                        <div>
+                            <label>姓名</label>
+                            <input v-model.trim="newUser.realName" type="text" maxlength="20">
+                        </div>
+                        <div>
+                            <label>性别</label>
+                            <select v-model="newUser.sex">
+                                <option value="男">男</option>
+                                <option value="女">女</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>出生日期</label>
+                            <input v-model="newUser.birthday" type="date">
+                        </div>
+                        <div>
+                            <label>手机号码</label>
+                            <input v-model.trim="newUser.phone" type="text" maxlength="11">
+                        </div>
+                        <div>
+                            <label>电子邮箱</label>
+                            <input v-model.trim="newUser.email" type="text" maxlength="60">
+                        </div>
+                        <div>
+                            <label>微信号</label>
+                            <input v-model.trim="newUser.wechat" type="text" maxlength="20">
+                        </div>
+                        <div>
+                            <label>角色</label>
+                            <select v-model="newUser.role">
+                                <option value="USER">普通用户</option>
+                                <option value="ADMIN">管理员</option>
+                            </select>
+                        </div>
+                        <div class="vue-full">
+                            <label>个人描述</label>
+                            <input v-model.trim="newUser.description" type="text" maxlength="200">
+                        </div>
+                        <p class="vue-error vue-full" v-if="formError">{{ formError }}</p>
+                        <div class="vue-full vue-form-actions">
+                            <button class="vue-btn vue-btn-primary" type="submit">提交</button>
+                            <button class="vue-btn vue-btn-outline" type="button" @click="showAdd = false">取消</button>
+                        </div>
+                    </form>
+                </div>
+            </template>
+        </section>
+    </main>
+
+    <footer class="vue-footer">博文轩 BlogSystem · Vue 3 前后端分离示例（登录与管理员用户管理）</footer>
+</div>
+
+<script src="../static/vue.global.prod.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

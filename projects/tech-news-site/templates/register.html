@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}用户注册 - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="wrap auth-wrap">
+    <div class="auth-card">
+        <div class="auth-side">
+            <h2>注册账号<br>参与交流</h2>
+            <p>注册成为本站用户后，可以在留言板发表意见、维护个人信息。</p>
+            <ul>
+                <li>用户名4至20位字母、数字或下划线</li>
+                <li>密码长度不少于6位</li>
+                <li>留言内容须经管理员审核</li>
+            </ul>
+        </div>
+        <div class="auth-form">
+            <h1>创建账号</h1>
+            <p class="sub">填写以下信息完成注册</p>
+            <form method="post" action="{{ url_for('auth.register') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="field">
+                    <label for="username">用户名 *</label>
+                    <input type="text" id="username" name="username" required placeholder="4-20位字母、数字或下划线">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="password">密码 *</label>
+                        <input type="password" id="password" name="password" required placeholder="不少于6位">
+                    </div>
+                    <div class="field">
+                        <label for="confirm">确认密码 *</label>
+                        <input type="password" id="confirm" name="confirm" required placeholder="再次输入密码">
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="real_name">姓名</label>
+                        <input type="text" id="real_name" name="real_name" placeholder="选填">
+                    </div>
+                    <div class="field">
+                        <label for="email">邮箱</label>
+                        <input type="email" id="email" name="email" placeholder="选填">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-block">注册</button>
+            </form>
+            <p class="form-tip">已有账号？<a href="{{ url_for('auth.login') }}">直接登录</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

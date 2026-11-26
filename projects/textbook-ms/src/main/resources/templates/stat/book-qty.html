@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('订购发放统计')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('stat1')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('各教材订购、到货与发放统计')}"></header>
+        <section class="content">
+            <div class="card">
+                <form class="toolbar" th:action="@{/stat/book-qty}" method="get">
+                    <div class="filters">
+                        <span style="font-size:13px;color:#5b6976">统计区间</span>
+                        <input type="date" name="start" class="w-md" th:value="${start}"/>
+                        <span style="color:#9aa6b3">至</span>
+                        <input type="date" name="end" class="w-md" th:value="${end}"/>
+                        <button class="btn" type="submit">统计</button>
+                    </div>
+                    <div class="page-foot" style="margin:0">
+                        调用存储过程 sp_stat_book_qty(start, end)
+                    </div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th>出版社</th>
+                        <th class="num">订购数量</th>
+                        <th class="num">到货数量</th>
+                        <th class="num">发放数量</th>
+                        <th class="num">当前库存</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${r.isbn}">ISBN</td>
+                        <td th:text="${r.book_name}">教材</td>
+                        <td th:text="${r.pub_name}">出版社</td>
+                        <td class="num" th:text="${r.pur_qty}">0</td>
+                        <td class="num" th:text="${r.in_qty}">0</td>
+                        <td class="num" th:text="${r.out_qty}">0</td>
+                        <td class="num" th:text="${r.stock_qty}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="page-foot" th:text="${'共统计 ' + #lists.size(list) + ' 种教材'}">共统计 0 种教材</div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

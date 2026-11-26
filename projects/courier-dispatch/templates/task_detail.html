@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t.task_no }} · 任务详情{% endblock %}
+{% block h1 %}派件任务详情{% endblock %}
+{% block body %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-h"><h3 class="mono">{{ t.task_no }}</h3><span class="muted">{{ t.task_date }}</span></div>
+  <div class="card-b">
+    <div class="kv">
+      <span class="k">所属网点</span><span>{{ t.branch_code }}</span>
+      <span class="k">派送片区</span><span>{{ t.area_code }}</span>
+      <span class="k">配送员</span><span>{{ t.emp_name or t.courier_id }}</span>
+      <span class="k">车辆</span><span>{{ t.vehicle_no or '—' }}</span>
+      <span class="k">件数 / 重量</span><span>{{ t.package_count }} 件　{{ '%.2f'|format(t.total_weight) }} kg</span>
+      <span class="k">派送顺序</span><span>{{ t.plan_route }}</span>
+      <span class="k">任务状态</span><span>{{ {'0':'待执行','1':'执行中','2':'已完成'}[t.status] }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>任务运单清单</h3><span class="muted">共 {{ items|length }} 票</span></div>
+  <table>
+    <thead><tr><th>序</th><th>运单号</th><th>收件人</th><th>收件地址</th><th>重量</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td>{{ i.seq }}</td>
+        <td class="mono"><a href="{{ url_for('waybill_detail', no=i.waybill_no) }}">{{ i.waybill_no }}</a></td>
+        <td>{{ i.receiver_name }}</td>
+        <td class="muted">{{ i.receiver_addr }}</td>
+        <td>{{ '%.2f'|format(i.weight) }}</td>
+        <td><span class="tag {{ 's3' if i.status_code=='50' else 's4' if i.status_code in ['60','70'] else 's2' }}">{{ STATUS[i.status_code] }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

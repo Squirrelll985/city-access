@@ -1,0 +1,93 @@
+<view class="profile-page">
+  <view class="profile-hero">
+    <view class="profile-top">
+      <view class="profile-avatar">{{initial}}</view>
+      <view class="profile-info">
+        <view class="profile-name">{{user.name || '同学'}}</view>
+        <view class="profile-no">{{user.studentNo || ''}} · 学生用户</view>
+      </view>
+      <view class="edit-entry" bindtap="goEdit">编辑 ›</view>
+    </view>
+    <view class="profile-quote">认真度过的时间，会在某一天给出回答。</view>
+  </view>
+
+  <view class="page profile-body">
+    <view class="stats-card card">
+      <view class="stats-head">
+        <view>
+          <view class="stats-title">本月自习</view>
+          <view class="stats-month">{{stats.monthLabel || ''}}</view>
+        </view>
+        <view class="stats-big">{{monthHours}}<text>h</text></view>
+      </view>
+      <view class="stats-grid">
+        <view class="stats-item">
+          <text class="stats-num">{{stats.sessionCount || 0}}</text>
+          <text class="stats-label">预约次数</text>
+        </view>
+        <view class="stats-line"></view>
+        <view class="stats-item">
+          <text class="stats-num">{{stats.completedSessions || 0}}</text>
+          <text class="stats-label">完成场次</text>
+        </view>
+        <view class="stats-line"></view>
+        <view class="stats-item">
+          <text class="stats-num small">{{avgText}}</text>
+          <text class="stats-label">平均时长</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{blacklist}}" class="blacklist-card">
+      <view class="blacklist-title">预约功能暂停中</view>
+      <view class="blacklist-desc">{{blacklist.reason}}，{{blacklist.until}} 后自动恢复。可联系管理员提前解除。</view>
+    </view>
+
+    <view class="section-head">
+      <view>
+        <view class="title">近七日学习</view>
+        <view class="sub">按实际签到时长统计</view>
+      </view>
+      <view class="chart-unit">单位：分钟</view>
+    </view>
+    <view class="chart-card card">
+      <ec-canvas id="week-chart" canvas-id="week-chart" ec="{{ec}}" style="width:100%;height:420rpx;display:block;"></ec-canvas>
+      <view wx:if="{{loading}}" class="chart-loading">正在生成统计图表…</view>
+    </view>
+
+    <view class="section-head">
+      <view><view class="title">更多服务</view></view>
+    </view>
+    <view class="menu-card card">
+      <view class="menu-item" bindtap="goReservations">
+        <view class="menu-icon icon-green">约</view>
+        <view class="menu-main"><text>我的预约</text><text class="menu-sub">查看进行中与历史记录</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="goFavorites">
+        <view class="menu-icon icon-gold">藏</view>
+        <view class="menu-main"><text>我的收藏</text><text class="menu-sub">常去的自习室优先展示</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="goFeedback">
+        <view class="menu-icon icon-blue">言</view>
+        <view class="menu-main"><text>意见反馈</text><text class="menu-sub">设施报修、环境问题与建议</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="showRules">
+        <view class="menu-icon icon-gray">规</view>
+        <view class="menu-main"><text>预约规则</text><text class="menu-sub">签到、取消与黑名单说明</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-item" bindtap="showAbout">
+        <view class="menu-icon icon-gray">关</view>
+        <view class="menu-main"><text>关于系统</text><text class="menu-sub">版本 {{version}}</text></view>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
+    <button class="logout-button" bindtap="logout">退出登录</button>
+    <view class="profile-foot">静园自习 · 把座位留给真正需要的人</view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

@@ -1,0 +1,3 @@
+package com.campus.pharmacy.web;
+import com.campus.pharmacy.model.User; import com.campus.pharmacy.service.PharmacyService; import org.springframework.http.ResponseEntity; import java.util.*;
+public class BaseController { protected ResponseEntity<Map<String,Object>> ok(Object d){Map<String,Object> m=new LinkedHashMap<>();m.put("code",0);m.put("message","ok");m.put("data",d);return ResponseEntity.ok(m);} protected User current(java.security.Principal p, PharmacyService s){if(p==null)throw new ApiException(401,"请先登录");return s.user(p.getName());} protected void admin(User u){if(!"ADMIN".equals(u.getRole()))throw new ApiException(403,"需要管理员权限");} protected User requireAdmin(java.security.Principal p, PharmacyService s){User u=current(p,s);admin(u);return u;} }

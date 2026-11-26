@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('发放教材')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('outbound')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('发放教材')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <h2>待发放的领用单</h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>领用单号</th>
+                        <th>使用学期</th>
+                        <th>领用班级</th>
+                        <th>院系</th>
+                        <th>申请人</th>
+                        <th>申请日期</th>
+                        <th class="num">品种数</th>
+                        <th class="num">申请册数</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${waiting}">
+                        <td th:text="${r.req_no}">LY</td>
+                        <td th:text="${r.term}">学期</td>
+                        <td th:text="${r.class_name}">班级</td>
+                        <td th:text="${r.dept_name}">院系</td>
+                        <td th:text="${r.applicant}">申请人</td>
+                        <td th:text="${#dates.format(r.apply_date, 'yyyy-MM-dd')}">日期</td>
+                        <td class="num" th:text="${r.item_count}">0</td>
+                        <td class="num" th:text="${r.total_qty}">0</td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/outbound/issue(reqId=${r.req_id})}">查看并发放</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(waiting)}">
+                        <td colspan="9" class="empty">当前没有已审核待发放的领用单</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card" th:if="${doc != null}">
+                <h2 th:text="${'发放教材  ——  ' + doc.req_no}">发放教材</h2>
+                <div class="desc" style="margin-bottom:14px">
+                    <div><label>领用班级</label><span th:text="${doc.class_name}">班级</span></div>
+                    <div><label>院系</label><span th:text="${doc.dept_name}">院系</span></div>
+                    <div><label>使用学期</label><span th:text="${doc.term}">学期</span></div>
+                    <div><label>申请人</label><span th:text="${doc.applicant}">申请人</span></div>
+                </div>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th class="num">申请数量</th>
+                        <th class="num">当前库存</th>
+                        <th class="center">库存核对</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d : ${details}">
+                        <td th:text="${d.isbn}">ISBN</td>
+                        <td th:text="${d.book_name}">教材</td>
+                        <td class="num" th:text="${d.apply_qty}">0</td>
+                        <td class="num" th:text="${d.stock_qty}">0</td>
+                        <td class="center">
+                            <span class="badge badge-green" th:if="${d.stock_qty >= d.apply_qty}">可发放</span>
+                            <span class="badge badge-red" th:if="${d.stock_qty < d.apply_qty}">库存不足</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <form th:action="@{/outbound/issue}" method="post" style="margin-top:16px">
+                    <input type="hidden" name="reqId" th:value="${doc.req_id}"/>
+                    <button class="btn" type="submit"
+                            onclick="return confirm('确认发放？发放后库存将自动扣减。')">确认发放并生成出库单</button>
+                    <a class="btn btn-plain" th:href="@{/outbound/issue}">取消</a>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

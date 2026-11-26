@@ -1,0 +1,388 @@
+/* 登录 / 注册页共享样式（浅色主题 + 渐变品牌区） */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 12% 18%, #e3edff 0%, transparent 45%),
+    radial-gradient(circle at 88% 82%, #e8f6ff 0%, transparent 42%), #f2f6fc;
+}
+
+.auth-page::before {
+  content: '';
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: rgba(47, 107, 255, 0.07);
+  top: -160px;
+  left: -120px;
+}
+
+.auth-page::after {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  border: 1px dashed rgba(47, 107, 255, 0.18);
+  bottom: -120px;
+  right: -80px;
+}
+
+.auth-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  width: min(1040px, 100%);
+  min-height: 620px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(23, 45, 85, 0.16);
+  overflow: hidden;
+}
+
+.auth-brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 40px 30px;
+  color: #fff;
+  background: linear-gradient(150deg, #2f6bff 0%, #1f50d6 48%, #14307e 100%);
+}
+
+.auth-brand::before {
+  content: '';
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  right: -120px;
+  top: -100px;
+}
+
+.auth-brand::after {
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  right: -40px;
+  bottom: -80px;
+}
+
+.brand-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  backdrop-filter: blur(4px);
+}
+
+.brand-badge i {
+  display: block;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.brand-top .logo-text {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.brand-top .logo-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.brand-copy {
+  position: relative;
+  z-index: 1;
+  margin-top: 54px;
+}
+
+.brand-copy h1 {
+  font-size: 32px;
+  line-height: 1.32;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.brand-copy p {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.76);
+  max-width: 340px;
+}
+
+.brand-features {
+  position: relative;
+  z-index: 1;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.brand-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.feat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.brand-features b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.brand-features small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.brand-foot {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 30px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.5px;
+}
+
+.auth-panel {
+  padding: 48px 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.auth-panel.is-register {
+  padding: 36px 44px;
+}
+
+.panel-head h2 {
+  font-size: 25px;
+  font-weight: 700;
+  color: #17253d;
+  letter-spacing: 1px;
+}
+
+.panel-head p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.auth-form {
+  margin-top: 26px;
+}
+
+.auth-form .el-form-item {
+  margin-bottom: 20px;
+}
+
+.auth-form .el-input__wrapper {
+  padding: 4px 12px;
+  min-height: 44px;
+  background: #f8fafd;
+  box-shadow: 0 0 0 1px #e6ecf5 inset;
+}
+
+.auth-form .el-input__wrapper.is-focus {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--brand) inset;
+}
+
+.auth-form .el-input__prefix {
+  color: #93a3ba;
+  font-size: 16px;
+}
+
+.auth-submit {
+  width: 100%;
+  height: 44px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #2f6bff, #4b83ff);
+  border: none;
+  box-shadow: 0 8px 20px rgba(47, 107, 255, 0.28);
+}
+
+.auth-submit:hover {
+  background: linear-gradient(135deg, #245ce6, #3f76f7);
+}
+
+.demo-box {
+  margin-top: 22px;
+  background: #f7faff;
+  border: 1px dashed #d7e4fa;
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+
+.demo-title {
+  font-size: 12px;
+  color: #6b7c93;
+  margin-bottom: 9px;
+}
+
+.demo-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.demo-item {
+  flex: 1;
+  min-width: 150px;
+  border: 1px solid #e0eaf9;
+  background: #fff;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: #3b5680;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+  font-family: inherit;
+}
+
+.demo-item:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: #f2f7ff;
+}
+
+.demo-item b {
+  font-weight: 600;
+}
+
+.panel-foot {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.panel-foot a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.panel-foot .sep {
+  margin: 0 8px;
+  color: #dbe3ee;
+}
+
+.auth-form .el-form-item__error {
+  font-size: 11px;
+  padding-top: 2px;
+}
+
+.auth-panel .el-checkbox__label {
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* 注册页两列布局 */
+.register-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+.register-grid .full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .auth-brand {
+    padding: 26px 28px 24px;
+  }
+  .brand-copy {
+    margin-top: 26px;
+  }
+  .brand-copy h1 {
+    font-size: 24px;
+  }
+  .brand-features,
+  .brand-foot {
+    display: none;
+  }
+  .auth-panel {
+    padding: 30px 26px 34px;
+  }
+  .auth-panel.is-register {
+    padding: 26px 26px 30px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-page {
+    padding: 0;
+    align-items: stretch;
+  }
+  .auth-shell {
+    border-radius: 0;
+    min-height: 100vh;
+  }
+  .register-grid {
+    grid-template-columns: 1fr;
+  }
+  .panel-head h2 {
+    font-size: 22px;
+  }
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('停车记录')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('record')}"></aside>
+
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('停车记录', '联表查询、模糊搜索、分页与结算')}"></header>
+
+    <div class="content">
+        <div class="card">
+            <div class="toolbar">
+                <div class="toolbar-title">停车记录 <small th:text="|共 ${pageInfo.total} 条|">共 10 条</small></div>
+
+                <div class="search-form">
+                    <form th:action="@{/record/list}" method="get" class="search-form">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="车牌 / 车主 / 车位 / 停车场">
+                        <select name="lotId">
+                            <option value="">全部停车场</option>
+                            <option th:each="l : ${lots}" th:value="${l.lotId}" th:text="${l.lotName}"
+                                    th:selected="${lotId != null and lotId == l.lotId}">停车场</option>
+                        </select>
+                        <select name="status">
+                            <option value="">全部状态</option>
+                            <option value="PARKING" th:selected="${status == 'PARKING'}">停车中</option>
+                            <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">已完成</option>
+                        </select>
+                        <button class="btn btn-ghost" type="submit">查询</button>
+                    </form>
+                    <a class="btn btn-primary" th:href="@{/record/add}">+ 入场登记</a>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}" style="width:36px;">
+                            <input type="checkbox" onclick="toggleAll(this, 'recordIds')">
+                        </th>
+                        <th>ID</th>
+                        <th>停车场</th>
+                        <th>车位</th>
+                        <th>车牌号</th>
+                        <th>车主</th>
+                        <th>入场时间</th>
+                        <th>出场时间</th>
+                        <th>时长</th>
+                        <th>停车费</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${pageInfo.list}">
+                        <td th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}">
+                            <input type="checkbox" name="recordIds" th:value="${r.recordId}">
+                        </td>
+                        <td th:text="|#${r.recordId}|">#1</td>
+                        <td th:text="${r.lotName}">星光广场</td>
+                        <td><strong th:text="${r.spaceNo}">A-001</strong></td>
+                        <td><strong th:text="${r.plateNo}">京A12345</strong></td>
+                        <td th:text="${r.ownerName}">张伟</td>
+                        <td th:text="${#temporals.format(r.entryTime, 'MM-dd HH:mm')}">10-26 08:15</td>
+                        <td>
+                            <span th:if="${r.exitTime != null}" th:text="${#temporals.format(r.exitTime, 'MM-dd HH:mm')}">10-26 11:45</span>
+                            <span th:if="${r.exitTime == null}" class="muted">—</span>
+                        </td>
+                        <td>
+                            <span th:if="${r.durationMinutes != null}" th:text="|${r.durationMinutes} 分钟|">210 分钟</span>
+                            <span th:if="${r.durationMinutes == null}" class="muted">—</span>
+                        </td>
+                        <td th:text="|¥${#numbers.formatDecimal(r.feeAmount, 1, 2)}|">¥17.50</td>
+                        <td>
+                            <span class="badge badge-orange" th:if="${r.status == 'PARKING'}">停车中</span>
+                            <span class="badge badge-green" th:if="${r.status == 'COMPLETED'}">已完成</span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn btn-primary btn-sm" th:if="${r.status == 'PARKING'}"
+                                        th:onclick="|completeRecord(${r.recordId})|">结算</button>
+                                <button class="btn btn-danger btn-sm"
+                                        th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}"
+                                        th:onclick="|deleteRecord(${r.recordId})|">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(pageInfo.list)}">没有符合条件的停车记录</div>
+
+            <div class="toolbar" th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}"
+                 style="border-top:1px solid #e2e8f0;border-bottom:none;">
+                <button class="btn btn-danger" onclick="batchDeleteRecords()">批量删除选中记录</button>
+                <span class="muted" style="font-size:12px;">批量删除会同时释放仍在停车中的车位</span>
+            </div>
+
+            <div class="pager" th:if="${pageInfo.pages > 1}">
+                <a th:if="${pageInfo.hasPreviousPage}"
+                   th:href="@{/record/list(pageNum=${pageInfo.prePage}, keyword=${keyword}, status=${status}, lotId=${lotId})}">上一页</a>
+                <a th:each="p : ${#numbers.sequence(1, pageInfo.pages)}"
+                   th:href="@{/record/list(pageNum=${p}, keyword=${keyword}, status=${status}, lotId=${lotId})}"
+                   th:text="${p}"
+                   th:classappend="${p == pageInfo.pageNum} ? ' current' : ''">1</a>
+                <a th:if="${pageInfo.hasNextPage}"
+                   th:href="@{/record/list(pageNum=${pageInfo.nextPage}, keyword=${keyword}, status=${status}, lotId=${lotId})}">下一页</a>
+                <span th:text="|共 ${pageInfo.total} 条|">共 10 条</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    function completeRecord(id) {
+        confirmAction('确认结算该停车记录吗？系统会按停车场收费标准自动计算费用。', function () {
+            postForm('/record/complete/' + id, {}, function () {
+                setTimeout(function () {
+                    window.location.reload();
+                }, 500);
+            });
+        });
+    }
+
+    function deleteRecord(id) {
+        confirmAction('确定删除该停车记录吗？', function () {
+            postForm('/record/batchDelete', {ids: id}, function () {
+                setTimeout(function () {
+                    window.location.reload();
+                }, 400);
+            });
+        });
+    }
+
+    function batchDeleteRecords() {
+        var ids = checkedIds('recordIds');
+        if (ids.length === 0) {
+            toast('请先勾选要删除的记录', 'error');
+            return;
+        }
+        confirmAction('确定批量删除选中的 ' + ids.length + ' 条记录吗？', function () {
+            postForm('/record/batchDelete', {ids: ids.join(',')}, function () {
+                setTimeout(function () {
+                    window.location.reload();
+                }, 500);
+            });
+        });
+    }
+</script>
+</body>
+</html>

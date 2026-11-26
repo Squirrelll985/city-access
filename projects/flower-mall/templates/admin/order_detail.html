@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% block title %}订单详情{% endblock %}
+{% block page_title %}订单详情{% endblock %}
+
+{% block content %}
+<div class="form-split">
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>订单 {{ order.order_no }}</h2>
+          <p class="sub">下单时间 {{ order.created_at }}</p>
+        </div>
+        <span class="badge {{ 'badge-green' if order.status == 3 else ('badge-amber' if order.status in (0, 1) else ('badge-rose' if order.status == 2 else 'badge-gray')) }}">
+          {{ order.status|status_text }}
+        </span>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>商品</th><th>单价</th><th>数量</th><th class="right">小计</th></tr></thead>
+          <tbody>
+            {% for it in items %}
+            <tr>
+              <td>
+                <div style="display:flex;gap:12px;align-items:center">
+                  <img class="t-img" src="{{ it.image }}" alt="">
+                  <div class="t-title">{{ it.title }}</div>
+                </div>
+              </td>
+              <td class="num">¥{{ it.price|money }}</td>
+              <td class="num">{{ it.quantity }}</td>
+              <td class="num right">¥{{ it.subtotal|money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:40px;margin-top:18px;font-size:13px">
+        <span style="color:var(--muted)">配送费 ¥{{ order.shipping_fee|money }}</span>
+        <span>订单金额 <strong class="num" style="font-family:var(--serif);font-size:18px">¥{{ order.total_amount|money }}</strong></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>操作</h2><p class="sub">订单状态流转会同步到用户端</p></div></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        {% if order.status == 1 %}
+        <form method="post" action="{{ url_for('admin.order_ship', oid=order.id) }}">
+          <button class="btn btn-primary" type="submit">标记为已发货</button>
+        </form>
+        {% endif %}
+        {% if order.status in (0, 1) %}
+        <form method="post" action="{{ url_for('admin.order_close', oid=order.id) }}" data-confirm="关闭后订单不可恢复，确定继续吗？">
+          <button class="btn btn-danger" type="submit">关闭订单</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-line" href="{{ url_for('admin.orders') }}">返回订单列表</a>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><div><h2>客户与收货</h2></div></div>
+      <ul class="detail-rows">
+        <li><span class="k">客户账号</span><span>{{ order.username }}（{{ order.nickname }}）</span></li>
+        <li><span class="k">收货人</span><span>{{ order.receiver }} {{ order.phone }}</span></li>
+        <li><span class="k">收货地址</span><span>{{ order.province }} {{ order.city }} {{ order.district }} {{ order.detail }}</span></li>
+        <li><span class="k">支付方式</span><span>{{ order.pay_method }}</span></li>
+        <li><span class="k">订单备注</span><span>{{ order.remark or '无' }}</span></li>
+        <li><span class="k">支付时间</span><span>{{ order.pay_time or '未支付' }}</span></li>
+        <li><span class="k">发货时间</span><span>{{ order.ship_time or '未发货' }}</span></li>
+        <li><span class="k">完成时间</span><span>{{ order.finish_time or '—' }}</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

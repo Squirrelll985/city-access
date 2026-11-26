@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="静园自习室座位预约系统管理后台">
+  <title>静园 · 自习室管理</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <section id="login-view" class="login-view">
+    <div class="login-panel">
+      <div class="login-story">
+        <div class="story-top">
+          <span class="brand-mark brand-mark-light" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M10 33V18.5C10 15.46 12.46 13 15.5 13H32.5C35.54 13 38 15.46 38 18.5V33" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 33H41M17 33V24H24V33M28 22H33" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 13V9M31 13V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </span>
+          <div>
+            <p class="story-en">JINGYUAN STUDY SPACE</p>
+            <p class="story-name">静园自习室</p>
+          </div>
+        </div>
+        <h1>让每一个座位<br>都被认真使用</h1>
+        <p class="story-desc">预约、签到、暂离与违规管理集中在一个后台。座位状态实时更新，管理工作少一步，自习体验好一点。</p>
+        <div class="seat-illustration" aria-hidden="true">
+          <div class="seat-row"><i class="seat occupied"></i><i class="seat"></i><i class="seat"></i><i class="seat"></i><i class="seat leave"></i><i class="seat"></i></div>
+          <div class="seat-row"><i class="seat"></i><i class="seat reserved"></i><i class="seat"></i><i class="seat"></i><i class="seat"></i><i class="seat occupied"></i></div>
+          <div class="seat-row"><i class="seat"></i><i class="seat"></i><i class="seat occupied"></i><i class="seat"></i><i class="seat"></i><i class="seat"></i></div>
+          <div class="window-line"></div>
+        </div>
+        <p class="story-foot">课程设计 · 校园自习空间数字化</p>
+      </div>
+      <div class="login-form-wrap">
+        <div class="login-form-head">
+          <p class="eyebrow">ADMINISTRATION</p>
+          <h2>管理端登录</h2>
+          <p>使用管理员账号进入座位与预约管理。</p>
+        </div>
+        <form id="login-form" autocomplete="on">
+          <label class="field">
+            <span>管理员账号</span>
+            <input id="login-username" name="username" type="text" value="admin" autocomplete="username" required>
+          </label>
+          <label class="field">
+            <span>登录密码</span>
+            <input id="login-password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+          </label>
+          <p id="login-error" class="form-error" role="alert"></p>
+          <button class="btn btn-primary btn-block" type="submit">进入管理后台</button>
+          <div class="demo-hint">
+            <span>课程演示账号</span>
+            <code>admin / 你在启动时设置的密码</code>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-view" class="app-view hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M10 33V18.5C10 15.46 12.46 13 15.5 13H32.5C35.54 13 38 15.46 38 18.5V33" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 33H41M17 33V24H24V33M28 22H33" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 13V9M31 13V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <strong>静园</strong>
+          <span>自习室管理</span>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#/dashboard" data-nav="dashboard"><span class="nav-icon" data-icon="dashboard"></span>工作台</a>
+        <p class="nav-group">空间管理</p>
+        <a href="#/rooms" data-nav="rooms"><span class="nav-icon" data-icon="rooms"></span>自习室管理</a>
+        <a href="#/seats" data-nav="seats"><span class="nav-icon" data-icon="seats"></span>座位管理</a>
+        <p class="nav-group">预约与秩序</p>
+        <a href="#/reservations" data-nav="reservations"><span class="nav-icon" data-icon="calendar"></span>预约记录</a>
+        <a href="#/violations" data-nav="violations"><span class="nav-icon" data-icon="alert"></span>违规记录</a>
+        <a href="#/blacklist" data-nav="blacklist"><span class="nav-icon" data-icon="shield"></span>黑名单管理</a>
+        <a href="#/feedback" data-nav="feedback"><span class="nav-icon" data-icon="message"></span>留言反馈</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="admin-mini">
+          <span class="avatar">管</span>
+          <div><strong id="sidebar-name">系统管理员</strong><span>后台管理</span></div>
+        </div>
+        <button id="logout-button" class="logout-btn" type="button">退出登录</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button id="menu-button" class="icon-button menu-button" type="button" aria-label="打开菜单">
+          <span data-icon="menu"></span>
+        </button>
+        <div class="topbar-title">
+          <h1 id="page-title">工作台</h1>
+          <p id="page-subtitle">查看今日自习室运行情况</p>
+        </div>
+        <div class="topbar-meta">
+          <div class="live-chip"><i></i><span>服务运行中</span></div>
+          <div class="date-block"><strong id="today-date">—</strong><span id="today-week">—</span></div>
+        </div>
+      </header>
+      <main id="content" class="content" tabindex="-1">
+        <div class="loading-block"><span class="spinner"></span><p>正在加载数据</p></div>
+      </main>
+      <footer class="page-foot">静园自习室座位预约系统 · 管理后台</footer>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>

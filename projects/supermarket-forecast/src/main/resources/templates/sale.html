@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('销售流水', ~{::section})}">
+<head><title>销售流水</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>保留最近 45 天收银明细，历史数据已汇总至日销量表</p>
+        </div>
+    </div>
+
+    <div class="card-panel">
+        <form class="filter-bar" th:action="@{/sale}" method="get">
+            <input type="text" class="form-control" name="kw" th:value="${kw}" placeholder="订单号">
+            <input type="date" class="form-control" name="startDate" th:value="${startDate}">
+            <span class="text-secondary" style="font-size:12px">至</span>
+            <input type="date" class="form-control" name="endDate" th:value="${endDate}">
+            <button class="btn btn-primary btn-sm" type="submit">查询</button>
+            <a class="btn btn-light btn-sm" th:href="@{/sale}">重置</a>
+        </form>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:170px">订单号</th>
+                    <th style="width:150px">收银时间</th>
+                    <th style="width:80px">商品件数</th>
+                    <th style="width:100px">订单金额(元)</th>
+                    <th style="width:80px">支付方式</th>
+                    <th style="width:80px">收银员</th>
+                    <th style="width:70px">会员</th>
+                    <th style="width:80px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${page.rows}">
+                    <td class="mono" th:text="${o.orderNo}">SO</td>
+                    <td th:text="${#strings.substring(o.orderTime, 0, 16)}">时间</td>
+                    <td class="num" th:text="${o.totalQty}">0</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(o.totalAmount,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td>
+                        <span class="tag tag-green" th:if="${o.payType == 'WECHAT'}">微信</span>
+                        <span class="tag tag-blue" th:if="${o.payType == 'ALIPAY'}">支付宝</span>
+                        <span class="tag tag-gray" th:if="${o.payType == 'CASH'}">现金</span>
+                        <span class="tag tag-amber" th:if="${o.payType == 'CARD'}">银行卡</span>
+                    </td>
+                    <td th:text="${o.cashier}">收银员</td>
+                    <td>
+                        <span class="tag tag-green" th:if="${o.memberFlag == 1}">是</span>
+                        <span class="tag tag-gray" th:if="${o.memberFlag != 1}">否</span>
+                    </td>
+                    <td>
+                        <button class="link-btn" data-act="items"
+                                th:attr="data-id=${o.id},data-no=${o.orderNo}">明细</button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="8" class="empty">没有符合条件的销售订单</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}"
+                   th:href="@{/sale(page=${page.pageNum - 1}, size=${page.pageSize}, kw=${kw}, startDate=${startDate}, endDate=${endDate})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}"
+                   th:href="@{/sale(page=${page.pageNum + 1}, size=${page.pageSize}, kw=${kw}, startDate=${startDate}, endDate=${endDate})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="itemModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="itemTitle">订单明细</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>商品名称</th>
+                            <th style="width:80px">数量</th>
+                            <th style="width:110px">单价(元)</th>
+                            <th style="width:110px">金额(元)</th>
+                        </tr>
+                        </thead>
+                        <tbody id="itemBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    function showItems(orderId, orderNo) {
+        document.getElementById('itemTitle').textContent = '订单明细 ' + orderNo;
+        App.get('/api/sale/items?orderId=' + orderId).then(function (list) {
+            var html = '';
+            (list || []).forEach(function (i) {
+                html += '<tr><td class="name-cell">' + i.name + '</td><td class="num">' + i.qty + '</td><td class="num">'
+                    + Number(i.unitPrice).toFixed(2) + '</td><td class="num">' + Number(i.amount).toFixed(2) + '</td></tr>';
+            });
+            document.getElementById('itemBody').innerHTML = html || '<tr><td colspan="4" class="empty">无明细</td></tr>';
+            new bootstrap.Modal(document.getElementById('itemModal')).show();
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act="items"]');
+        if (btn) {
+            showItems(btn.dataset.id, btn.dataset.no);
+        }
+    });
+</script>
+</section>
+</body>
+</html>

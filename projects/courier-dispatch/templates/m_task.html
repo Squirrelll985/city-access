@@ -1,0 +1,43 @@
+{% extends "m_base.html" %}
+{% block title %}任务清单 · 配送员 APP{% endblock %}
+{% block header %}
+<div class="m-top">
+  <div class="hi"><a href="{{ url_for('m_tasks') }}" style="color:#9fb2c9">← 返回任务列表</a></div>
+  <h1>{{ t.area_code }}</h1>
+  <div style="margin-top:10px;font-size:13px;color:#9fb2c9">
+    {{ t.task_date }}　·　{{ items|length }} 票　·　{{ '%.1f'|format(t.total_weight) }} kg
+  </div>
+</div>
+{% endblock %}
+{% block body %}
+{% for w in items %}
+<div class="m-card">
+  <div class="row1">
+    <span class="no mono">{{ w.waybill_no }}</span>
+    <span class="tag {{ 's3' if w.status_code=='50' else 's4' if w.status_code in ['60','70'] else 's2' }}">{{ STATUS[w.status_code] }}</span>
+  </div>
+  <div class="addr"><b>{{ w.receiver_name }}</b>　{{ w.receiver_phone }}</div>
+  <div class="addr muted">{{ w.receiver_addr }}</div>
+  <div class="meta"><span>重量 {{ '%.2f'|format(w.weight) }} kg</span><span>第 {{ w.seq }} 站</span>
+    {% if w.cod_amount and w.cod_amount > 0 %}<span>代收 {{ '%.0f'|format(w.cod_amount) }} 元</span>{% endif %}</div>
+  {% if w.status_code != '50' %}
+  <div class="acts">
+    <form method="post" action="{{ url_for('m_sign', no=w.waybill_no) }}" style="flex:1">
+      <input type="hidden" name="signer" value="{{ w.receiver_name }}">
+      <button class="btn" type="submit" style="width:100%;padding:9px">签收</button>
+    </form>
+    <form method="post" action="{{ url_for('m_exception', no=w.waybill_no) }}" style="flex:1">
+      <input type="hidden" name="exc_type" value="01">
+      <input type="hidden" name="handle_result" value="01">
+      <input type="hidden" name="note" value="客户不在，改约次日再投">
+      <button class="btn ghost" type="submit" style="width:100%;padding:9px">异常上报</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="muted" style="margin-top:10px">已于 {{ w.sign_time }} 签收</div>
+  {% endif %}
+</div>
+{% else %}
+<div class="m-card m-empty">该任务下暂无运单</div>
+{% endfor %}
+{% endblock %}

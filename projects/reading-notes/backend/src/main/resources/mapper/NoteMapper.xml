@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.readingnotes.mapper.NoteMapper">
+
+    <sql id="baseColumns">
+        n.id,
+        n.user_id,
+        n.title,
+        n.book_name,
+        n.book_author,
+        n.category,
+        n.cover,
+        n.summary,
+        n.content,
+        n.rating,
+        n.is_public,
+        n.tags,
+        n.view_count,
+        n.like_count,
+        n.favorite_count,
+        n.comment_count,
+        n.created_at,
+        n.updated_at,
+        u.nickname AS author_name,
+        u.avatar AS author_avatar,
+        EXISTS (SELECT 1 FROM note_like l WHERE l.note_id = n.id AND l.user_id = #{currentUserId}) AS liked,
+        EXISTS (SELECT 1 FROM note_favorite f WHERE f.note_id = n.id AND f.user_id = #{currentUserId}) AS favorited
+    </sql>
+
+    <sql id="pageConditions">
+        <if test="!includePrivate">
+            AND n.is_public = 1
+        </if>
+        <if test="userId != null">
+            AND n.user_id = #{userId}
+        </if>
+        <if test="category != null and category != ''">
+            AND n.category = #{category}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                n.title LIKE CONCAT('%', #{keyword}, '%')
+                OR n.book_name LIKE CONCAT('%', #{keyword}, '%')
+                OR n.book_author LIKE CONCAT('%', #{keyword}, '%')
+                OR n.summary LIKE CONCAT('%', #{keyword}, '%')
+                OR n.tags LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="com.readingnotes.entity.Note">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM note n
+        JOIN `user` u ON u.id = n.user_id
+        WHERE 1 = 1
+        <include refid="pageConditions"/>
+        <choose>
+            <when test="sort == 'hot'">
+                ORDER BY (n.like_count * 3 + n.favorite_count * 4 + n.comment_count * 2) DESC, n.id DESC
+            </when>
+            <when test="sort == 'views'">
+                ORDER BY n.view_count DESC, n.id DESC
+            </when>
+            <when test="sort == 'oldest'">
+                ORDER BY n.created_at ASC, n.id ASC
+            </when>
+            <otherwise>
+                ORDER BY n.created_at DESC, n.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*)
+        FROM note n
+        WHERE 1 = 1
+        <include refid="pageConditions"/>
+    </select>
+
+    <select id="selectDetail" resultType="com.readingnotes.entity.Note">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM note n
+        JOIN `user` u ON u.id = n.user_id
+        WHERE n.id = #{id}
+    </select>
+
+    <select id="selectById" resultType="com.readingnotes.entity.Note">
+        SELECT * FROM note WHERE id = #{id}
+    </select>
+
+    <select id="selectFavorites" resultType="com.readingnotes.entity.Note">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM note_favorite nf
+        JOIN note n ON n.id = nf.note_id
+        JOIN `user` u ON u.id = n.user_id
+        WHERE nf.user_id = #{userId}
+          AND (n.is_public = 1 OR n.user_id = #{userId})
+        ORDER BY nf.created_at DESC, nf.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countFavorites" resultType="long">
+        SELECT COUNT(*)
+        FROM note_favorite nf
+        JOIN note n ON n.id = nf.note_id
+        WHERE nf.user_id = #{userId}
+          AND (n.is_public = 1 OR n.user_id = #{userId})
+    </select>
+
+    <select id="selectHot" resultType="com.readingnotes.entity.Note">
+        SELECT
+        <include refid="baseColumns"/>
+        FROM note n
+        JOIN `user` u ON u.id = n.user_id
+        WHERE n.is_public = 1
+        ORDER BY (n.like_count * 3 + n.favorite_count * 4 + n.view_count * 0.05) DESC, n.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectCategoryStats" resultType="com.readingnotes.vo.CategoryStat">
+        SELECT n.category AS name, COUNT(*) AS value
+        FROM note n
+        <where>
+            <if test="userId != null">
+                n.user_id = #{userId}
+            </if>
+            <if test="onlyPublic">
+                AND n.is_public = 1
+            </if>
+        </where>
+        GROUP BY n.category
+        ORDER BY value DESC, n.category ASC
+    </select>
+
+    <select id="selectOverview" resultType="com.readingnotes.vo.OverviewRow">
+        SELECT
+            (SELECT COUNT(*) FROM note WHERE user_id = #{userId}) AS note_count,
+            (SELECT COALESCE(SUM(like_count), 0) FROM note WHERE user_id = #{userId}) AS like_count,
+            (SELECT COALESCE(SUM(favorite_count), 0) FROM note WHERE user_id = #{userId}) AS favorite_count,
+            (SELECT COALESCE(SUM(view_count), 0) FROM note WHERE user_id = #{userId}) AS view_count,
+            (SELECT COALESCE(SUM(comment_count), 0) FROM note WHERE user_id = #{userId}) AS comment_count,
+            (SELECT COUNT(*) FROM note WHERE user_id = #{userId}
+                AND created_at &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY)) AS week_notes
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO note (user_id, title, book_name, book_author, category, cover,
+                          summary, content, rating, is_public, tags)
+        VALUES (#{userId}, #{title}, #{bookName}, #{bookAuthor}, #{category}, #{cover},
+                #{summary}, #{content}, #{rating}, #{isPublic}, #{tags})
+    </insert>
+
+    <update id="update">
+        UPDATE note
+        <set>
+            title = #{title},
+            book_name = #{bookName},
+            book_author = #{bookAuthor},
+            category = #{category},
+            cover = #{cover},
+            summary = #{summary},
+            content = #{content},
+            rating = #{rating},
+            is_public = #{isPublic},
+            tags = #{tags},
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM note WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <update id="increaseView">
+        UPDATE note SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="increaseLike">
+        UPDATE note SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decreaseLike">
+        UPDATE note SET like_count = GREATEST(like_count - 1, 0) WHERE id = #{id}
+    </update>
+
+    <update id="increaseFavorite">
+        UPDATE note SET favorite_count = favorite_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decreaseFavorite">
+        UPDATE note SET favorite_count = GREATEST(favorite_count - 1, 0) WHERE id = #{id}
+    </update>
+
+    <update id="increaseComment">
+        UPDATE note SET comment_count = comment_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decreaseComment">
+        UPDATE note SET comment_count = GREATEST(comment_count - 1, 0) WHERE id = #{id}
+    </update>
+
+    <select id="selectCounts" resultType="com.readingnotes.entity.Note">
+        SELECT like_count, favorite_count, comment_count FROM note WHERE id = #{id}
+    </select>
+
+</mapper>

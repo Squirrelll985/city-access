@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('停车场信息')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('lot')}"></aside>
+
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('停车场信息', '新增或修改停车场基础资料')}"></header>
+
+    <div class="content">
+        <div class="card form-card">
+            <form id="lotForm">
+                <input type="hidden" name="lotId" th:value="${lot.lotId}">
+
+                <div class="form-grid">
+                    <div class="form-item full">
+                        <label for="lotName">停车场名称 <span class="required">*</span></label>
+                        <input type="text" id="lotName" name="lotName" th:value="${lot.lotName}"
+                               placeholder="例如：星光广场地下停车场" required>
+                    </div>
+
+                    <div class="form-item full">
+                        <label for="address">地址</label>
+                        <input type="text" id="address" name="address" th:value="${lot.address}"
+                               placeholder="请输入停车场详细地址">
+                    </div>
+
+                    <div class="form-item">
+                        <label for="totalSpaces">车位总数 <span class="required">*</span></label>
+                        <input type="number" id="totalSpaces" name="totalSpaces" min="0"
+                               th:value="${lot.totalSpaces}" placeholder="例如：120" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="hourlyRate">每小时收费（元） <span class="required">*</span></label>
+                        <input type="number" id="hourlyRate" name="hourlyRate" min="0" step="0.01"
+                               th:value="${lot.hourlyRate}" placeholder="例如：5.00" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="status">状态</label>
+                        <select id="status" name="status">
+                            <option value="1" th:selected="${lot.status == null or lot.status == 1}">营业中</option>
+                            <option value="0" th:selected="${lot.status == 0}">已停用</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <a class="btn btn-ghost" th:href="@{/lot/list}">返回列表</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    document.getElementById('lotForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        postForm('/lot/save', formToObject(this), function () {
+            setTimeout(function () {
+                window.location.href = '/lot/list';
+            }, 500);
+        });
+    });
+</script>
+</body>
+</html>

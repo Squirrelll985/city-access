@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成绩信息管理 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let state = { page: 1, size: 10, keyword: '', classId: '', courseId: '', term: '' };
+    let classList = [];
+    let courseList = [];
+    let termList = [];
+    let scoreRows = [];
+
+    (async function () {
+        await boot('admin', 'score', '成绩信息管理');
+        const [classes, courses, terms] = await Promise.all([
+            api('/api/admin/classes/all'),
+            api('/api/admin/courses/all'),
+            api('/api/admin/scores/terms')
+        ]);
+        classList = classes;
+        courseList = courses;
+        termList = terms;
+        initLayout();
+        loadData();
+    })();
+
+    function options(list, valueKey, nameKey, placeholder) {
+        return `<option value="">${placeholder}</option>` + list.map(i =>
+            `<option value="${i[valueKey]}">${esc(i[nameKey])}</option>`).join('');
+    }
+
+    function initLayout() {
+        const termOptions = termList.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>成绩信息管理</h2>
+                <p>按班级、课程、学期查询与维护学生成绩，支持整班批量录入，已存在的记录会自动更新。</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input" id="kw" placeholder="学号 / 姓名 / 课程">
+                        <select class="select" id="fClass">${options(classList, 'id', 'className', '全部班级')}</select>
+                        <select class="select" id="fCourse">${options(courseList, 'id', 'courseName', '全部课程')}</select>
+                        <select class="select" id="fTerm"><option value="">全部学期</option>${termOptions}</select>
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn btn-ghost" onclick="doReset()">重置</button>
+                    </div>
+                </div>
+                <div class="card-head" style="border-top:1px solid var(--border)">
+                    <h3 style="font-size:14px">成绩列表</h3>
+                    <div class="toolbar">
+                        <button class="btn btn-ghost btn-sm" onclick="exportCsv()">导出成绩</button>
+                        <button class="btn btn-primary btn-sm" onclick="openBatch()">+ 批量录入成绩</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>班级</th>
+                            <th>课程名称</th>
+                            <th>学期</th>
+                            <th>成绩</th>
+                            <th>考试日期</th>
+                            <th style="width:130px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    async function loadData() {
+        const params = new URLSearchParams({
+            page: state.page, size: state.size, keyword: state.keyword,
+            classId: state.classId, courseId: state.courseId, term: state.term
+        });
+        const result = await api('/api/admin/scores?' + params.toString());
+        const tbody = document.getElementById('tbody');
+        scoreRows = result.list || [];
+        if (!result.list || result.list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9"><div class="empty">没有查询到成绩记录</div></td></tr>`;
+        } else {
+            tbody.innerHTML = result.list.map((s, i) => `
+                <tr>
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td class="mono">${esc(s.studentNo)}</td>
+                    <td>${esc(s.studentName)}</td>
+                    <td>${esc(s.className)}</td>
+                    <td>${esc(s.courseName)}</td>
+                    <td class="mono">${esc(s.term)}</td>
+                    <td>${scoreBadge(s.score)}</td>
+                    <td class="mono">${fmtDate(s.examTime)}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="openEdit(${i})">修改</button>
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="removeItem(${s.id}, '${esc(s.studentName)}-${esc(s.courseName)}')">删除</button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML = pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.classId = document.getElementById('fClass').value;
+        state.courseId = document.getElementById('fCourse').value;
+        state.term = document.getElementById('fTerm').value;
+        state.page = 1;
+        loadData();
+    }
+
+    function doReset() {
+        document.getElementById('kw').value = '';
+        document.getElementById('fClass').value = '';
+        document.getElementById('fCourse').value = '';
+        document.getElementById('fTerm').value = '';
+        state = { page: 1, size: 10, keyword: '', classId: '', courseId: '', term: '' };
+        loadData();
+    }
+
+    /* ---------------- 批量录入 ---------------- */
+    function openBatch() {
+        const body = `
+            <div class="card" style="box-shadow:none;border:1px solid var(--border);margin-bottom:14px">
+                <div class="card-body" style="padding:14px">
+                    <div class="filters">
+                        <select class="select" id="bClass" style="min-width:180px">
+                            ${classList.map(c => `<option value="${c.id}">${esc(c.className)}</option>`).join('')}
+                        </select>
+                        <select class="select" id="bCourse" style="min-width:180px">
+                            ${courseList.map(c => `<option value="${c.id}">${esc(c.courseName)}</option>`).join('')}
+                        </select>
+                        <input class="input" id="bTerm" style="width:150px" placeholder="学期 如 2024-2025-2"
+                               value="${termList.length ? esc(termList[0]) : '2024-2025-2'}">
+                        <button class="btn btn-primary btn-sm" onclick="loadStudents()">加载学生名单</button>
+                    </div>
+                    <p style="font-size:12px;color:#9aa4b2;margin-top:10px">
+                        提示：加载后填写分数，留空表示该学生本次不录入；已存在的成绩将被覆盖。
+                    </p>
+                </div>
+            </div>
+            <div id="batchArea">
+                <div class="empty">请先选择班级与课程，然后点击"加载学生名单"</div>
+            </div>`;
+
+        const mask = openModal('批量录入成绩', body,
+            `<button class="btn btn-ghost" onclick="closeModal()">取消</button>
+             <button class="btn btn-primary" id="batchSaveBtn" onclick="saveBatch()" disabled>保存成绩</button>`);
+        mask.querySelector('.modal').classList.add('wide');
+    }
+
+    let batchStudents = [];
+    let batchExisting = {};
+
+    async function loadStudents() {
+        const classId = document.getElementById('bClass').value;
+        const courseId = Number(document.getElementById('bCourse').value);
+        const term = document.getElementById('bTerm').value.trim();
+        if (!classId || !courseId || !term) {
+            toast('请选择班级、课程并填写学期', 'error');
+            return;
+        }
+        batchStudents = await api('/api/admin/students/by-class/' + classId);
+        const exist = await api(`/api/admin/scores?classId=${classId}&courseId=${courseId}&term=${encodeURIComponent(term)}&page=1&size=200`);
+        batchExisting = {};
+        (exist.list || []).forEach(s => batchExisting[s.studentId] = s);
+
+        const area = document.getElementById('batchArea');
+        if (batchStudents.length === 0) {
+            area.innerHTML = '<div class="empty">该班级暂无学生</div>';
+            return;
+        }
+        area.innerHTML = `
+            <div class="table-wrap" style="max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:6px">
+                <table class="data">
+                    <thead>
+                    <tr><th style="width:60px">序号</th><th>学号</th><th>姓名</th>
+                        <th style="width:150px">成绩（0-100）</th><th style="width:110px">状态</th></tr>
+                    </thead>
+                    <tbody>
+                    ${batchStudents.map((s, i) => {
+                        const old = batchExisting[s.id];
+                        return `<tr>
+                            <td class="mono">${i + 1}</td>
+                            <td class="mono">${esc(s.studentNo)}</td>
+                            <td>${esc(s.name)}</td>
+                            <td><input class="input b-score" data-sid="${s.id}" type="number" min="0" max="100"
+                                       step="0.5" value="${old ? old.score : ''}" style="height:32px"></td>
+                            <td>${old ? '<span class="badge badge-orange">已有成绩</span>' : '<span class="badge badge-gray">未录入</span>'}</td>
+                        </tr>`;
+                    }).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+        document.getElementById('batchSaveBtn').disabled = false;
+    }
+
+    async function saveBatch() {
+        const courseId = Number(document.getElementById('bCourse').value);
+        const term = document.getElementById('bTerm').value.trim();
+        const inputs = document.querySelectorAll('.b-score');
+        const items = [];
+        let error = false;
+        inputs.forEach(inp => {
+            const val = inp.value.trim();
+            if (val === '') return;
+            const num = Number(val);
+            if (isNaN(num) || num < 0 || num > 100) {
+                inp.style.borderColor = '#dc2626';
+                error = true;
+                return;
+            }
+            inp.style.borderColor = '';
+            items.push({ studentId: Number(inp.dataset.sid), courseId: courseId, term: term, score: num });
+        });
+        if (error) {
+            toast('存在不合法的成绩，请检查（0-100之间）', 'error');
+            return;
+        }
+        if (items.length === 0) {
+            toast('请至少填写一名学生的成绩', 'error');
+            return;
+        }
+        const btn = document.getElementById('batchSaveBtn');
+        btn.disabled = true;
+        try {
+            await api('/api/admin/scores/batch', { method: 'POST', body: items });
+            toast('成绩保存成功', 'success');
+            closeModal();
+            termList = await api('/api/admin/scores/terms');
+            loadData();
+        } catch (e) {
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    /* ---------------- 修改单条成绩 ---------------- */
+    function openEdit(index) {
+        const s = scoreRows[index];
+        const body = `
+            <form id="scoreForm">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>学生</label>
+                        <input class="input" value="${esc(s.studentNo)} ${esc(s.studentName)}" disabled>
+                    </div>
+                    <div class="field">
+                        <label>课程</label>
+                        <input class="input" value="${esc(s.courseName)}" disabled>
+                    </div>
+                    <div class="field">
+                        <label>学期</label>
+                        <input class="input" value="${esc(s.term)}" disabled>
+                    </div>
+                    <div class="field">
+                        <label>成绩<span class="req">*</span></label>
+                        <input class="input" name="score" type="number" min="0" max="100" step="0.5"
+                               value="${s.score}">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>考试日期</label>
+                        <input class="input" type="date" name="examTime"
+                               value="${fmtDate(s.examTime) === '—' ? '' : fmtDate(s.examTime)}">
+                    </div>
+                    <div class="field">
+                        <label>备注</label>
+                        <input class="input" name="remark" value="${esc(s.remark)}" placeholder="如 补考、缓考">
+                    </div>
+                </div>
+            </form>`;
+        const mask = openModal('修改成绩', body,
+            `<button class="btn btn-ghost" onclick="closeModal()">取消</button>
+             <button class="btn btn-primary" id="saveBtn">保存</button>`);
+        mask.querySelector('#saveBtn').onclick = async function () {
+            const form = document.getElementById('scoreForm');
+            const score = form.querySelector('[name=score]').value;
+            const num = Number(score);
+            if (score === '' || isNaN(num) || num < 0 || num > 100) {
+                showFieldError(form.querySelector('[name=score]'), '成绩必须是0-100之间的数字');
+                return;
+            }
+            const data = {
+                studentId: s.studentId, courseId: s.courseId, term: s.term,
+                score: num, examTime: form.querySelector('[name=examTime]').value || null,
+                remark: form.querySelector('[name=remark]').value.trim() || null
+            };
+            await api('/api/admin/scores/' + s.id, { method: 'PUT', body: data });
+            toast('成绩修改成功', 'success');
+            closeModal();
+            loadData();
+        };
+    }
+
+    async function removeItem(id, label) {
+        const ok = await confirmDialog(`确定删除「${label}」的成绩记录吗？`);
+        if (!ok) return;
+        await api('/api/admin/scores/' + id, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadData();
+    }
+
+    function exportCsv() {
+        const params = new URLSearchParams({
+            keyword: state.keyword, classId: state.classId,
+            courseId: state.courseId, term: state.term
+        });
+        window.location.href = '/api/admin/export/scores?' + params.toString();
+    }
+</script>
+</body>
+</html>

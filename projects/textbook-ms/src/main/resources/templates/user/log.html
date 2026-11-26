@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('操作日志')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('log')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('操作日志')}"></header>
+        <section class="content">
+            <div class="card">
+                <form class="toolbar" th:action="@{/user/log}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="模块 / 操作内容 / 操作人"
+                               th:value="${kw}"/>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/user/log}">重置</a>
+                    </div>
+                    <div class="page-foot" style="margin:0">最近 200 条记录</div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>操作时间</th>
+                        <th>操作人</th>
+                        <th>模块</th>
+                        <th>操作内容</th>
+                        <th>客户端地址</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="l, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${l.op_time_str}">时间</td>
+                        <td th:text="${l.real_name == null ? '—' : l.real_name}">姓名</td>
+                        <td th:text="${l.module}">模块</td>
+                        <td th:text="${l.action}">操作</td>
+                        <td th:text="${l.ip}">IP</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

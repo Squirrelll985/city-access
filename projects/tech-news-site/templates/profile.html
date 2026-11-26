@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}个人中心 - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="wrap">
+        <div class="crumb"><a href="{{ url_for('front.index') }}">首页</a> / 个人中心</div>
+        <h1>个人中心</h1>
+        <p>维护个人资料与登录密码，查看我的留言。</p>
+    </div>
+</div>
+
+<div class="wrap" style="padding:26px 0 50px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+        <section class="form-card">
+            <h2>基本资料</h2>
+            <p class="hint">用户名注册后不可修改。</p>
+            <form method="post" action="{{ url_for('auth.profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="info">
+                <div class="field">
+                    <label>用户名</label>
+                    <input type="text" value="{{ user.username }}" disabled>
+                </div>
+                <div class="field">
+                    <label for="real_name">姓名</label>
+                    <input type="text" id="real_name" name="real_name" value="{{ user.real_name }}" maxlength="20">
+                </div>
+                <div class="field">
+                    <label for="email">邮箱</label>
+                    <input type="email" id="email" name="email" value="{{ user.email }}" maxlength="50">
+                </div>
+                <div class="field">
+                    <label for="phone">联系电话</label>
+                    <input type="text" id="phone" name="phone" value="{{ user.phone }}" maxlength="20">
+                </div>
+                <button type="submit" class="btn">保存资料</button>
+            </form>
+        </section>
+
+        <section class="form-card">
+            <h2>修改密码</h2>
+            <p class="hint">建议定期更换密码，长度不少于6位。</p>
+            <form method="post" action="{{ url_for('auth.profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="password">
+                <div class="field">
+                    <label for="old_password">原密码</label>
+                    <input type="password" id="old_password" name="old_password" required>
+                </div>
+                <div class="field">
+                    <label for="new_password">新密码</label>
+                    <input type="password" id="new_password" name="new_password" required>
+                </div>
+                <div class="field">
+                    <label for="confirm_password">确认新密码</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                </div>
+                <button type="submit" class="btn">修改密码</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="panel section" style="margin-top:22px;">
+        <div class="panel-head"><h3>我的留言</h3></div>
+        <ul class="text-news">
+            {% for m in my_messages %}
+                <li>
+                    <span class="cat">{{ '已回复' if m.reply else ('待审核' if m.status == 0 else '已通过') }}</span>
+                    <span class="t">{{ m.content }}</span>
+                    <span class="d">{{ m.created_at|date }}</span>
+                </li>
+            {% endfor %}
+            {% if not my_messages %}
+                <li><span class="t" style="color:#7b8794;">暂无留言记录</span></li>
+            {% endif %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

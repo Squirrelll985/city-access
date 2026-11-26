@@ -1,0 +1,119 @@
+<view class="room-page">
+  <view wx:if="{{loading && !room}}" class="page loading-page">
+    <view class="card skeleton-card">
+      <view class="skeleton-line short"></view>
+      <view class="skeleton-line"></view>
+      <view class="skeleton-line"></view>
+    </view>
+  </view>
+
+  <block wx:if="{{room}}">
+    <view class="room-hero">
+      <view class="hero-top">
+        <view class="hero-building">{{room.building}} · {{room.floor}} 层</view>
+        <view class="hero-fav {{room.favorite ? 'on' : ''}}" bindtap="toggleFavorite">{{room.favorite ? '★ 已收藏' : '☆ 收藏'}}</view>
+      </view>
+      <view class="hero-name">{{room.name}}</view>
+      <view class="hero-desc">{{room.description}}</view>
+      <view class="hero-facts">
+        <view class="hero-fact"><text class="fact-value">{{room.openTime}}-{{room.closeTime}}</text><text class="fact-label">开放时间</text></view>
+        <view class="hero-fact"><text class="fact-value">{{availableCount}}</text><text class="fact-label">当前空闲</text></view>
+        <view class="hero-fact"><text class="fact-value">{{room.totalSeats}}</text><text class="fact-label">座位总数</text></view>
+      </view>
+    </view>
+
+    <view class="page room-body">
+      <view class="booking-panel card">
+        <view class="panel-head">
+          <view class="panel-title">选择日期</view>
+          <view class="panel-note">可提前 7 天预约</view>
+        </view>
+        <scroll-view class="date-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+          <view class="date-row">
+            <view
+              wx:for="{{dates}}"
+              wx:key="date"
+              class="date-item {{dateIndex === index ? 'active' : ''}}"
+              data-index="{{index}}"
+              bindtap="chooseDate"
+            >
+              <text class="date-label">{{item.label}}</text>
+              <text class="date-sub">{{item.sub}}</text>
+            </view>
+          </view>
+        </scroll-view>
+
+        <view class="time-row">
+          <view class="time-picker">
+            <view class="time-caption">开始时间</view>
+            <picker mode="selector" range="{{startOptions}}" range-key="label" value="{{startIndex}}" bindchange="changeStart">
+              <view class="time-value">{{start || '—'}}<text class="time-arrow">⌄</text></view>
+            </picker>
+          </view>
+          <view class="time-line"></view>
+          <view class="time-picker">
+            <view class="time-caption">结束时间</view>
+            <picker mode="selector" range="{{endOptions}}" range-key="label" value="{{endIndex}}" bindchange="changeEnd">
+              <view class="time-value">{{end || '—'}}<text class="time-arrow">⌄</text></view>
+            </picker>
+          </view>
+          <view class="duration-chip">{{durationText}}</view>
+        </view>
+      </view>
+
+      <view class="seat-section">
+        <view class="seat-head">
+          <view>
+            <view class="seat-title">选择座位</view>
+            <view class="seat-sub">深色座位当前不可选，点击空闲座位确认。</view>
+          </view>
+          <view class="legend">
+            <view class="legend-item" wx:for="{{seatLegend}}" wx:key="key">
+              <view class="legend-dot dot-{{item.key}}"></view>{{item.label}}
+            </view>
+          </view>
+        </view>
+
+        <view class="seat-card card">
+          <view class="window-label">窗 · WINDOW</view>
+          <view class="seat-grid" style="grid-template-columns: repeat({{cols}}, 1fr);">
+            <view
+              wx:for="{{seats}}"
+              wx:key="id"
+              class="seat seat-{{item.status}} {{selectedSeat && selectedSeat.id === item.id ? 'selected' : ''}}"
+              style="grid-row: {{item.row}}; grid-column: {{item.col}};"
+              data-id="{{item.id}}"
+              bindtap="selectSeat"
+            >
+              <text class="seat-no">{{item.shortNo}}</text>
+              <text wx:if="{{item.typeText}}" class="seat-type">{{item.typeText}}</text>
+              <view wx:if="{{item.mine}}" class="mine-dot"></view>
+            </view>
+          </view>
+          <view wx:if="{{loading}}" class="seat-loading">正在更新座位状态…</view>
+        </view>
+        <view class="seat-notice">{{notice}}</view>
+      </view>
+      <view class="booking-space"></view>
+    </view>
+
+    <view class="booking-dock">
+      <view class="dock-info">
+        <block wx:if="{{selectedSeat}}">
+          <view class="dock-title">{{selectedSeat.seatNo}} 号座</view>
+          <view class="dock-sub">{{date}} · {{start}}-{{end}}</view>
+        </block>
+        <block wx:else>
+          <view class="dock-title muted-title">尚未选择座位</view>
+          <view class="dock-sub">{{date}} · {{start}}-{{end}}</view>
+        </block>
+      </view>
+      <button
+        class="dock-button"
+        bindtap="confirmBooking"
+        loading="{{submitting}}"
+        disabled="{{!selectedSeat || submitting}}"
+      >{{submitting ? '提交中…' : '确认预约'}}</button>
+    </view>
+  </block>
+</view>

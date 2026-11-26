@@ -1,0 +1,1 @@
+package com.campus.pharmacy.repo; import com.campus.pharmacy.model.Inbound; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface InboundRepository extends JpaRepository<Inbound,Long>{List<Inbound> findAllByOrderByCreatedAtDesc();}

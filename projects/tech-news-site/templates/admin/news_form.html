@@ -1,0 +1,121 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ '编辑新闻' if news else '发布新闻' }}{% endblock %}
+{% block crumb %}后台管理 / 内容管理 / <b>{{ '编辑新闻' if news else '发布新闻' }}</b>{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data"
+      action="{{ url_for('admin.news_edit', nid=news.id) if news else url_for('admin.news_create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+        <section class="card" style="margin:0;">
+            <div class="card-head"><h2>正文内容</h2></div>
+            <div class="card-body">
+                <div class="field">
+                    <label>新闻标题<em>*</em></label>
+                    <input type="text" name="title" required maxlength="100"
+                           value="{{ news.title if news else '' }}" placeholder="请输入新闻标题">
+                </div>
+                <div class="field">
+                    <label>内容摘要</label>
+                    <textarea name="summary" rows="3" maxlength="200"
+                              placeholder="用于列表页与首页展示，建议60-120字">{{ news.summary if news else '' }}</textarea>
+                </div>
+                <div class="field">
+                    <label>新闻正文<em>*</em></label>
+                    <div class="editor" data-input="content" data-upload="{{ url_for('admin.upload') }}">
+                        <div class="editor-toolbar">
+                            <button type="button" data-cmd="bold" title="加粗"><b>B</b></button>
+                            <button type="button" data-cmd="italic" title="斜体"><i>I</i></button>
+                            <button type="button" data-cmd="underline" title="下划线"><u>U</u></button>
+                            <span class="sep"></span>
+                            <button type="button" data-cmd="formatBlock" data-value="h3" title="小标题">H3</button>
+                            <button type="button" data-cmd="formatBlock" data-value="p" title="正文">正文</button>
+                            <button type="button" data-cmd="formatBlock" data-value="blockquote" title="引用">引用</button>
+                            <span class="sep"></span>
+                            <button type="button" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+                            <button type="button" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+                            <span class="sep"></span>
+                            <button type="button" data-cmd="createLink" title="插入链接">链接</button>
+                            <button type="button" data-action="image" title="插入图片">图片</button>
+                            <button type="button" data-cmd="removeFormat" title="清除格式">清除格式</button>
+                            <span class="sep"></span>
+                            <button type="button" data-action="source" title="HTML 源码">源码</button>
+                        </div>
+                        <div class="editor-body" contenteditable="true">{{ news.content|safe if news else '' }}</div>
+                        <textarea class="editor-source"
+                                  style="display:none;width:100%;min-height:330px;border:0;padding:16px;font-family:Consolas,monospace;font-size:13px;outline:none;"></textarea>
+                        <input type="file" class="editor-file" accept="image/*" style="display:none;">
+                        <div class="editor-foot"><span>字数：0</span></div>
+                    </div>
+                    <input type="hidden" name="content" id="content" value="">
+                </div>
+            </div>
+        </section>
+
+        <div>
+            <section class="card">
+                <div class="card-head"><h2>发布设置</h2></div>
+                <div class="card-body">
+                    <div class="field">
+                        <label>所属栏目<em>*</em></label>
+                        <select name="category_id" required>
+                            {% for c in cats %}
+                                <option value="{{ c.id }}"
+                                    {{ 'selected' if news and news.category_id == c.id }}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>封面图片</label>
+                        <div class="thumb-preview">
+                            {% if news and news.cover %}
+                                <img src="{{ url_for('static', filename=news.cover) }}" alt="封面预览">
+                            {% else %}
+                                <div class="none">尚未选择封面</div>
+                                <img src="" alt="" style="display:none;">
+                            {% endif %}
+                        </div>
+                        <input type="file" name="cover_file" accept="image/*" style="margin-top:10px;font-size:13px;">
+                        <div class="help">支持 jpg、png、gif、webp，大小不超过 5MB，建议尺寸 800×450。</div>
+                        {% if news and news.cover %}
+                            <input type="hidden" name="cover" value="{{ news.cover }}">
+                        {% endif %}
+                    </div>
+                    <div class="field">
+                        <label>新闻来源</label>
+                        <input type="text" name="source" maxlength="30"
+                               value="{{ news.source if news else '学院办公室' }}" placeholder="例如：学院办公室">
+                    </div>
+                    <div class="field">
+                        <label>展示选项</label>
+                        <div class="check-line">
+                            <label><input type="checkbox" name="is_top" {{ 'checked' if news and news.is_top }}> 首页置顶</label>
+                            <label><input type="checkbox" name="is_recommend" {{ 'checked' if news and news.is_recommend }}> 推荐阅读</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>发布状态</label>
+                        <div class="check-line">
+                            <label><input type="checkbox" name="status" {{ 'checked' if (not news) or news.status == 1 }}> 立即发布</label>
+                        </div>
+                        <div class="help">取消勾选则保存为草稿，不出现在前台页面。</div>
+                    </div>
+                    <button class="btn btn-block" type="submit">{{ '保存修改' if news else '发布新闻' }}</button>
+                    <a class="btn btn-ghost btn-block" href="{{ url_for('admin.news_list') }}" style="margin-top:10px;text-align:center;">返回列表</a>
+                </div>
+            </section>
+
+            {% if news %}
+                <section class="card">
+                    <div class="card-head"><h2>发布信息</h2></div>
+                    <div class="card-body" style="font-size:13px;color:#7b8794;line-height:2;">
+                        <div>创建时间：{{ news.created_at|dt }}</div>
+                        <div>最后修改：{{ news.updated_at|dt }}</div>
+                        <div>累计浏览：{{ news.views }} 次</div>
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    </div>
+</form>
+{% endblock %}

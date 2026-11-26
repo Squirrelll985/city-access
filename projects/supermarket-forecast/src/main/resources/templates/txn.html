@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('出入库流水', ~{::section})}">
+<head><title>出入库流水</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>记录采购入库、退货入库、报损出库与盘点调整，保证库存可追溯</p>
+        </div>
+        <a class="btn btn-light btn-sm" th:href="@{/inventory}">返回库存列表</a>
+    </div>
+
+    <div class="card-panel">
+        <form class="filter-bar" th:action="@{/inventory/txn}" method="get">
+            <select class="form-select" name="txnType">
+                <option value="">全部类型</option>
+                <option value="IN_PURCHASE" th:selected="${txnType == 'IN_PURCHASE'}">采购入库</option>
+                <option value="IN_RETURN" th:selected="${txnType == 'IN_RETURN'}">退货入库</option>
+                <option value="OUT_SALE" th:selected="${txnType == 'OUT_SALE'}">收银出库</option>
+                <option value="OUT_LOSS" th:selected="${txnType == 'OUT_LOSS'}">报损出库</option>
+                <option value="ADJUST" th:selected="${txnType == 'ADJUST'}">盘点调整</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">查询</button>
+            <a class="btn btn-light btn-sm" th:href="@{/inventory/txn}">重置</a>
+        </form>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:150px">流水号</th>
+                    <th style="width:150px">发生时间</th>
+                    <th>商品</th>
+                    <th style="width:96px">业务类型</th>
+                    <th style="width:70px">数量</th>
+                    <th style="width:80px">变动前</th>
+                    <th style="width:80px">变动后</th>
+                    <th style="width:80px">操作人</th>
+                    <th style="width:130px">备注</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${page.rows}">
+                    <td class="mono" th:text="${t.txnNo}">TX</td>
+                    <td th:text="${#strings.substring(t.txnTime, 0, 16)}">时间</td>
+                    <td class="name-cell" th:text="${t.productName}">商品</td>
+                    <td>
+                        <span class="tag tag-green" th:if="${t.txnType == 'IN_PURCHASE'}">采购入库</span>
+                        <span class="tag tag-blue" th:if="${t.txnType == 'IN_RETURN'}">退货入库</span>
+                        <span class="tag tag-gray" th:if="${t.txnType == 'OUT_SALE'}">收银出库</span>
+                        <span class="tag tag-red" th:if="${t.txnType == 'OUT_LOSS'}">报损出库</span>
+                        <span class="tag tag-amber" th:if="${t.txnType == 'ADJUST'}">盘点调整</span>
+                    </td>
+                    <td class="num" th:text="${t.qty}">0</td>
+                    <td class="num" th:text="${t.beforeQty}">0</td>
+                    <td class="num" th:text="${t.afterQty}">0</td>
+                    <td th:text="${t.operator}">系统</td>
+                    <td th:text="${t.remark}">备注</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="9" class="empty">没有符合条件的流水记录</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}"
+                   th:href="@{/inventory/txn(page=${page.pageNum - 1}, size=${page.pageSize}, txnType=${txnType})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}"
+                   th:href="@{/inventory/txn(page=${page.pageNum + 1}, size=${page.pageSize}, txnType=${txnType})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

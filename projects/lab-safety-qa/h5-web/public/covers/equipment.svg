@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102f45"/>
+      <stop offset=".55" stop-color="#245c78"/>
+      <stop offset="1" stop-color="#7ea8c0"/>
+    </linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#cde8f5" stroke-opacity=".1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <rect width="640" height="400" fill="url(#grid)"/>
+  <circle cx="550" cy="330" r="180" fill="#0a2033" opacity=".2"/>
+  <g transform="translate(400 90)" fill="none" stroke="#dcf2ff" stroke-width="7" stroke-linecap="round">
+    <path d="M36 200h150" opacity=".9"/>
+    <path d="M74 200c0-62 28-104 70-104s70 42 70 104" opacity=".9"/>
+    <path d="M62 96h52" opacity=".75"/>
+    <path d="M100 96c0-30 18-44 44-44" opacity=".75"/>
+    <circle cx="149" cy="52" r="14" fill="#b8e4ff" stroke="none"/>
+    <path d="M63 146h74" opacity=".5" stroke-width="5"/>
+    <path d="M84 166h48" opacity=".4" stroke-width="5"/>
+  </g>
+  <g fill="#d9effb">
+    <rect x="48" y="52" width="112" height="6" rx="3" opacity=".45"/>
+    <rect x="48" y="70" width="70" height="6" rx="3" opacity=".25"/>
+    <circle cx="72" cy="312" r="4" opacity=".45"/>
+    <circle cx="94" cy="312" r="4" opacity=".28"/>
+    <circle cx="116" cy="312" r="4" opacity=".18"/>
+  </g>
+</svg>

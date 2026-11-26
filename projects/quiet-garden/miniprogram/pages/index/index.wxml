@@ -1,0 +1,121 @@
+<view class="page home-page">
+  <view class="home-head">
+    <view class="head-left">
+      <view class="hello">{{greeting}}，{{user ? user.name : '同学'}}</view>
+      <view class="date-line">{{dateLabel}}</view>
+    </view>
+    <view class="avatar" bindtap="goProfile">{{initial}}</view>
+  </view>
+
+  <view class="quote-line">
+    <text>把时间留给眼前这一页。</text>
+    <text class="quote-mark">静</text>
+  </view>
+
+  <view wx:if="{{blacklist}}" class="blacklist-banner">
+    <view class="banner-title">预约功能已暂停</view>
+    <view class="banner-desc">{{blacklist.reason}}，解除时间 {{blacklist.until}}。如有疑问，请联系管理员。</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card skeleton-card">
+    <view class="skeleton-line short"></view>
+    <view class="skeleton-line"></view>
+    <view class="skeleton-line"></view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{current}}" class="current-card" bindtap="goReservations">
+      <view class="current-head">
+        <text class="current-tag {{current.statusClass}}">{{current.statusText}}</text>
+        <text class="current-order">{{current.orderNo}}</text>
+      </view>
+      <view class="current-room">{{current.roomName}}</view>
+      <view class="current-meta">{{current.building}} {{current.floor}} 层 · {{current.seatNo}} 号座</view>
+      <view class="current-time">
+        <text class="time-main">{{current.timeRange}}</text>
+        <text class="time-date">{{current.dateLabel}}</text>
+      </view>
+      <view class="current-foot">
+        <text class="leave-hint">{{current.statusHint}}</text>
+        <text class="current-link">查看预约 ›</text>
+      </view>
+    </view>
+
+    <view wx:else class="idle-card">
+      <view class="idle-title">今天还没有预约</view>
+      <view class="idle-sub">挑一个靠窗的位置，安静地开始。</view>
+      <button class="btn btn-primary idle-btn" bindtap="goRooms">去选座</button>
+    </view>
+
+    <view class="stats-strip" bindtap="goProfile">
+      <view class="stat-cell">
+        <view class="stat-num">{{stats.hours}}<text class="stat-unit">h</text></view>
+        <view class="stat-name">本月自习</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-cell">
+        <view class="stat-num">{{stats.sessionCount}}<text class="stat-unit">次</text></view>
+        <view class="stat-name">预约次数</view>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-cell">
+        <view class="stat-num small">{{stats.avgText}}</view>
+        <view class="stat-name">平均时长</view>
+      </view>
+    </view>
+
+    <block wx:if="{{favorites.length}}">
+      <view class="section-head">
+        <view>
+          <view class="title">常去的地方</view>
+          <view class="sub">收藏的自习室优先展示</view>
+        </view>
+      </view>
+      <scroll-view class="fav-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="fav-row">
+          <view class="fav-card" wx:for="{{favorites}}" wx:key="id" data-id="{{item.id}}" bindtap="goRoom">
+            <view class="fav-cover cover-{{item.cover}}">
+              <view class="fav-building">{{item.building}}</view>
+              <view class="fav-star" catchtap="toggleFavorite" data-id="{{item.id}}">★</view>
+            </view>
+            <view class="fav-name">{{item.name}}</view>
+            <view class="fav-meta">{{item.floor}} 层 · 空余 {{item.freeSeats}} 座</view>
+          </view>
+        </view>
+      </scroll-view>
+    </block>
+
+    <view class="section-head">
+      <view>
+        <view class="title">现在可以去</view>
+        <view class="sub">按当前空余座位推荐</view>
+      </view>
+      <view class="more" bindtap="goRooms">全部 ›</view>
+    </view>
+
+    <view class="room-list">
+      <view class="room-card card" wx:for="{{recommended}}" wx:key="id" data-id="{{item.id}}" bindtap="goRoom">
+        <view class="room-accent cover-{{item.cover}}"></view>
+        <view class="room-body">
+          <view class="room-top">
+            <view class="room-name">{{item.name}}</view>
+            <view class="room-arrow">›</view>
+          </view>
+          <view class="room-meta">{{item.building}} · {{item.floor}} 层 · {{item.openTime}}-{{item.closeTime}}</view>
+          <view class="room-bottom">
+            <view class="vacancy"><text class="vacancy-num">{{item.freeSeats}}</text> / {{item.totalSeats}} 座空闲</view>
+            <view class="room-tag">{{item.openNow ? '开放中' : '未开放'}}</view>
+          </view>
+          <view class="room-progress"><view class="room-progress-inner" style="width: {{item.totalSeats ? (item.totalSeats - item.freeSeats) / item.totalSeats * 100 : 0}}%"></view></view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!recommended.length}}" class="empty card">
+      <text class="empty-mark">静</text>
+      <text class="empty-title">当前没有开放的自习室</text>
+      <text>可以在“选座”页查看全部空间与开放时间。</text>
+    </view>
+  </block>
+  <view class="safe-bottom"></view>
+</view>

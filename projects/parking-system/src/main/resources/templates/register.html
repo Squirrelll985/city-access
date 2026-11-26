@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('注册')}"></head>
+<body>
+<div class="register-page">
+    <div class="register-card">
+        <h1>注册操作员</h1>
+        <p class="sub">注册成功后默认为操作员角色，可管理车位和停车记录</p>
+
+        <form id="registerForm" autocomplete="off">
+            <div class="field">
+                <label for="username">用户名 <span style="color:#ef4444">*</span></label>
+                <input type="text" id="username" name="username" placeholder="至少 3 个字符" required>
+            </div>
+            <div class="field">
+                <label for="realName">姓名</label>
+                <input type="text" id="realName" name="realName" placeholder="请输入真实姓名">
+            </div>
+            <div class="field">
+                <label for="password">密码 <span style="color:#ef4444">*</span></label>
+                <input type="password" id="password" name="password" placeholder="至少 6 个字符" required>
+            </div>
+            <div class="field">
+                <label for="confirmPassword">确认密码 <span style="color:#ef4444">*</span></label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="请再次输入密码" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">注 册</button>
+        </form>
+
+        <div class="login-links">
+            <a th:href="@{/login}">返回登录</a>
+            <span>密码使用 MD5 + 盐加密</span>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    document.getElementById('registerForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        postForm('/doRegister', formToObject(this), function () {
+            setTimeout(function () {
+                window.location.href = '/login';
+            }, 900);
+        });
+    });
+</script>
+</body>
+</html>

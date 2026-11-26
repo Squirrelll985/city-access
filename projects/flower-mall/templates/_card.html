@@ -1,0 +1,26 @@
+<article class="p-card reveal">
+  <div class="p-card-media">
+    <a href="{{ url_for('shop.product_detail', pid=product.id) }}">
+      <img class="p-card-img" src="{{ product.main_image }}" alt="{{ product.title }}" loading="lazy">
+      {% if product.gallery %}
+      <img class="p-card-alt" src="{{ product.gallery.split(',')[0] }}" alt="" loading="lazy">
+      {% endif %}
+      <div class="p-card-tags">
+        {% if product.is_new %}<span class="tag tag-new">新品</span>{% endif %}
+        {% if product.is_hot %}<span class="tag tag-hot">热销</span>{% endif %}
+        {% if product.origin_price and product.origin_price > product.price %}
+        <span class="tag tag-sale">限时</span>{% endif %}
+      </div>
+    </a>
+    <button class="quick-add" data-id="{{ product.id }}" type="button">加入购物车</button>
+  </div>
+  <div class="p-card-body">
+    <p class="p-card-cat">{{ product.occasion }}</p>
+    <h3><a href="{{ url_for('shop.product_detail', pid=product.id) }}">{{ product.title }}</a></h3>
+    <p class="p-card-sub">{{ product.subtitle }}</p>
+    <div class="p-card-foot">
+      <span class="price"><em>¥</em>{{ product.price|money }}</span>
+      <span class="p-card-sales">已售 {{ product.sales }}</span>
+    </div>
+  </div>
+</article>

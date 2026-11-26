@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('教材订购')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('purchase')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('教材订购管理')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/purchase/list}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="订购单号 / 出版社" th:value="${kw}"/>
+                        <select name="status" class="w-sm">
+                            <option value="">全部状态</option>
+                            <option value="待审核" th:selected="${status == '待审核'}">待审核</option>
+                            <option value="已下达" th:selected="${status == '已下达'}">已下达</option>
+                            <option value="部分到货" th:selected="${status == '部分到货'}">部分到货</option>
+                            <option value="已到货" th:selected="${status == '已到货'}">已到货</option>
+                            <option value="已取消" th:selected="${status == '已取消'}">已取消</option>
+                        </select>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/purchase/list}">重置</a>
+                    </div>
+                    <a class="btn" th:href="@{/purchase/new}">+ 新建订购单</a>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>订购单号</th>
+                        <th>出版社</th>
+                        <th>订购日期</th>
+                        <th>预计到货</th>
+                        <th class="num">品种数</th>
+                        <th class="num">订购册数</th>
+                        <th class="num">已到货</th>
+                        <th class="num">金额（元）</th>
+                        <th class="center">状态</th>
+                        <th>订购人</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${list}">
+                        <td th:text="${p.pur_no}">PO</td>
+                        <td th:text="${p.pub_name}">出版社</td>
+                        <td th:text="${#dates.format(p.pur_date, 'yyyy-MM-dd')}">2025-01-01</td>
+                        <td th:text="${p.expect_date == null ? '—' : #dates.format(p.expect_date, 'yyyy-MM-dd')}">—</td>
+                        <td class="num" th:text="${p.item_count}">0</td>
+                        <td class="num" th:text="${p.total_qty}">0</td>
+                        <td class="num" th:text="${p.arrive_total}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(p.total_amount, 1, 2)}">0.00</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${p.status == '已到货' ? 'badge-green' : (p.status == '部分到货' ? 'badge-orange' : (p.status == '已取消' ? 'badge-gray' : 'badge-blue'))}"
+                                  th:text="${p.status}">状态</span>
+                        </td>
+                        <td th:text="${p.buyer_name}">订购人</td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/purchase/view/{id}(id=${p.pur_id})}">明细</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="11" class="empty">没有符合条件的订购单</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

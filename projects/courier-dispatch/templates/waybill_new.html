@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}运单录入 · 圆通配送信息系统{% endblock %}
+{% block h1 %}运单录入{% endblock %}
+{% block body %}
+<div class="card" style="max-width:960px">
+  <div class="card-h"><h3>新建运单</h3><span class="muted">运单号与运费由系统自动生成</span></div>
+  <div class="card-b">
+    <form method="post">
+      <div class="inline-form">
+        <div class="field">
+          <label>运单号</label>
+          <input value="{{ new_no }}" readonly style="background:#f3f5f9;color:#6b7785">
+        </div>
+        <div class="field">
+          <label>下单时间</label>
+          <input value="{{ today }}" readonly style="background:#f3f5f9;color:#6b7785">
+        </div>
+        <div class="field">
+          <label>寄件人 *</label>
+          <input name="sender_name" value="张伟" required>
+        </div>
+        <div class="field">
+          <label>寄件电话 *</label>
+          <input name="sender_phone" value="13800001111" required>
+        </div>
+        <div class="field full">
+          <label>寄件地址 *</label>
+          <input name="sender_addr" value="上海市浦东新区张江路 88 号 3 号楼" required>
+        </div>
+        <div class="field">
+          <label>收件人 *</label>
+          <input name="receiver_name" value="李娜" required>
+        </div>
+        <div class="field">
+          <label>收件电话 *</label>
+          <input name="receiver_phone" value="13900002222" required>
+        </div>
+        <div class="field full">
+          <label>收件地址 *（不少于 8 个字符，需含省市区）</label>
+          <input name="receiver_addr" value="杭州市西湖区文三路 199 号 A 座" required>
+        </div>
+        <div class="field">
+          <label>服务产品</label>
+          <select name="product">
+            <option value="01">标准快递（次日达）12 元起</option>
+            <option value="02">特快专递（次晨达）20 元起</option>
+            <option value="03">经济件 8 元起</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>计费重量（kg）</label>
+          <input name="weight" value="2.5" required>
+        </div>
+        <div class="field">
+          <label>保价金额（元）</label>
+          <input name="insured" value="0">
+        </div>
+        <div class="field">
+          <label>代收货款（元，≤5000）</label>
+          <input name="cod" value="0">
+        </div>
+      </div>
+      <div class="ops" style="margin-top:18px">
+        <button class="btn" type="submit">保存并打印电子面单</button>
+        <a class="btn ghost" href="{{ url_for('waybills') }}">返回列表</a>
+      </div>
+    </form>
+    <p class="muted" style="margin-top:14px">
+      校验规则：收件地址少于 8 个字符或缺少省市区关键字时拒绝保存；重量 0.01~100kg；
+      运费按“首重 1kg + 续重 0.5kg”计算，保价费按保价金额的 0.5% 计收。
+    </p>
+  </div>
+</div>
+{% endblock %}

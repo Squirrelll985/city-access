@@ -1,0 +1,4 @@
+package com.campus.market.security;
+import com.campus.market.model.UserAccount; import com.campus.market.repo.UserRepository; import io.jsonwebtoken.Claims; import org.springframework.stereotype.Component; import org.springframework.web.filter.OncePerRequestFilter; import javax.servlet.*; import javax.servlet.http.*; import java.io.IOException;
+@Component public class AuthFilter extends OncePerRequestFilter { private final JwtService jwt; private final UserRepository users; public AuthFilter(JwtService j,UserRepository u){jwt=j;users=u;}
+ protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException{String h=req.getHeader("Authorization"); if(h!=null&&h.startsWith("Bearer ")) try{Claims c=jwt.parse(h.substring(7)); users.findByUsername(c.getSubject()).ifPresent(u->req.setAttribute("currentUser",u));}catch(Exception ignored){} chain.doFilter(req,res);}}

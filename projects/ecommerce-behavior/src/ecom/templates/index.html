@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block heading %}系统概览{% endblock %}
+{% block content %}
+<div class="cards">
+  {% for c in cards %}
+  <div class="card">
+    <div class="label">{{ c.label }}</div>
+    <div class="value">{{ c.value }}<small>{{ c.unit }}</small></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="cards">
+  {% for c in model_cards %}
+  <div class="card">
+    <div class="label">{{ c.label }}</div>
+    <div class="value" style="font-size:19px;">{{ c.value }}<small>{{ c.unit }}</small></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid2">
+  <div class="panel">
+    <h3>月度销售趋势</h3>
+    <div class="hint">销售额与订单量的同步变化，可识别旺季与促销节点</div>
+    <img src="/static/fig_01_monthly_trend.png" alt="月度销售趋势">
+  </div>
+  <div class="panel">
+    <h3>关键结论</h3>
+    <div class="hint">由离线分析流程自动汇总</div>
+    <div class="bullet">
+      {% for s in insights %}<div>· {{ s }}</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>数据概况</h3>
+  <div class="hint">清洗后交易明细的规模与分布</div>
+  <table>
+    <tr><th>指标</th><th class="num">取值</th><th>指标</th><th class="num">取值</th></tr>
+    <tr><td>记录数</td><td class="num">{{ profile.get('记录数', 0) }}</td>
+        <td>订单数</td><td class="num">{{ profile.get('订单数', 0) }}</td></tr>
+    <tr><td>客户数</td><td class="num">{{ profile.get('客户数', 0) }}</td>
+        <td>商品数</td><td class="num">{{ profile.get('商品数', 0) }}</td></tr>
+    <tr><td>国家/地区数</td><td class="num">{{ profile.get('国家/地区数', 0) }}</td>
+        <td>销售总额（英镑）</td><td class="num">{{ '{:,.2f}'.format(profile.get('销售总额', 0)) }}</td></tr>
+    <tr><td>客单价均值</td><td class="num">{{ profile.get('客单价均值', 0) }}</td>
+        <td>复购客户占比</td><td class="num">{{ '{:.2%}'.format(profile.get('复购客户占比', 0)) }}</td></tr>
+  </table>
+</div>
+{% endblock %}

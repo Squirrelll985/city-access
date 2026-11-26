@@ -1,0 +1,146 @@
+.reservations-page { padding-top: 26rpx; }
+.page-head { padding: 0 2rpx; }
+.page-title {
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+.page-sub { margin-top: 5rpx; color: var(--muted); font-size: 22rpx; }
+
+.blacklist-tip {
+  margin-top: 22rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 16rpx;
+  background: #f7e8e4;
+  border: 1rpx solid #ecd3cc;
+}
+.tip-title { display: block; color: #8c4035; font-size: 24rpx; font-weight: 600; }
+.tip-desc { display: block; margin-top: 4rpx; color: #95625a; font-size: 20rpx; line-height: 1.6; }
+
+.tabs {
+  margin-top: 28rpx;
+  padding: 6rpx;
+  display: flex;
+  background: #ece8dd;
+  border-radius: 16rpx;
+}
+.tab {
+  flex: 1;
+  height: 68rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  color: #747d75;
+  font-size: 24rpx;
+}
+.tab.active {
+  background: #fffdf8;
+  color: #2e4435;
+  font-weight: 500;
+  box-shadow: 0 4rpx 12rpx rgba(41, 51, 44, 0.06);
+}
+.tab-count {
+  min-width: 30rpx;
+  height: 30rpx;
+  padding: 0 7rpx;
+  border-radius: 15rpx;
+  background: #d9e4da;
+  color: #486550;
+  font-size: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tab:not(.active) .tab-count { background: #ded9cd; color: #8a8f86; }
+
+.records { margin-top: 24rpx; display: flex; flex-direction: column; gap: 20rpx; }
+.record-card { padding: 28rpx 28rpx 22rpx; }
+.record-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.record-date { color: #7e867d; font-size: 21rpx; }
+.record-time {
+  margin-top: 2rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 40rpx;
+  letter-spacing: 1rpx;
+}
+.record-main { margin-top: 18rpx; }
+.record-room {
+  font-family: "Songti SC", serif;
+  font-size: 31rpx;
+  font-weight: 600;
+}
+.record-meta { margin-top: 3rpx; color: var(--muted); font-size: 21rpx; }
+
+.checked-line, .deadline-line {
+  margin-top: 18rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 10rpx;
+  background: #f7f4eb;
+  color: #7f857c;
+  font-size: 20rpx;
+}
+.leave-running {
+  margin-top: 18rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  background: #f8eedc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.leave-title { display: block; color: #8a632e; font-size: 23rpx; font-weight: 600; }
+.leave-sub { display: block; color: #a28355; font-size: 18rpx; margin-top: 2rpx; }
+.leave-count {
+  font-family: Georgia, serif;
+  font-size: 34rpx;
+  color: #8a632e;
+  letter-spacing: 1rpx;
+}
+
+.record-actions {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #eee9dd;
+  display: flex;
+  justify-content: flex-end;
+  gap: 14rpx;
+}
+.action-btn {
+  height: 62rpx;
+  padding: 0 24rpx;
+  border-radius: 12rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23rpx;
+}
+.action-btn.primary { background: var(--forest); color: #fbf7ed; }
+.action-btn.ghost { border: 1rpx solid #d5cdbd; color: #5a665d; }
+.action-btn.danger { color: #98483c; background: #f8eae6; }
+.action-btn[disabled] { background: #f0ede5; color: #a9aba2; border-color: #e4dfd2; }
+.record-order { margin-top: 16rpx; color: #b0b0a7; font-size: 18rpx; }
+
+.history-list { gap: 14rpx; }
+.history-card {
+  padding: 22rpx 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+.history-left { flex: 0 0 120rpx; }
+.history-date { color: #6f786f; font-size: 20rpx; }
+.history-time { font-family: Georgia, serif; font-size: 23rpx; margin-top: 2rpx; }
+.history-main { flex: 1; min-width: 0; }
+.history-room { font-size: 25rpx; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-meta { color: #9a9e95; font-size: 19rpx; margin-top: 4rpx; }
+
+.empty-btn {
+  width: 200rpx;
+  height: 68rpx;
+  margin: 28rpx auto 0;
+  font-size: 24rpx;
+  border-radius: 12rpx;
+}

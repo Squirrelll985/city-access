@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 - 连锁超市销量预测与库存管理系统</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-aside">
+        <div class="logo-row">
+            <div class="brand-mark">S</div>
+            <div class="brand-text">
+                <strong style="color:#fff">超市智营</strong>
+                <span>Sales Forecast &amp; Inventory</span>
+            </div>
+        </div>
+        <div>
+            <h1>让每一家门店<br>知道明天该进多少货</h1>
+            <p>系统按日汇总门店销售数据，用星期季节指数与 Holt 趋势模型预测未来七日销量，
+                结合安全库存与再订货点自动生成补货建议，减少缺货与积压。</p>
+            <div class="login-feature">
+                <div><strong>5</strong>连锁门店</div>
+                <div><strong>48</strong>在售商品</div>
+                <div><strong>7</strong>天滚动预测</div>
+            </div>
+        </div>
+        <div style="font-size:12px;color:#64748b">哈尔滨商业大学 · 软件开发综合课程设计</div>
+    </div>
+    <div class="login-main">
+        <div class="login-card">
+            <h2>账号登录</h2>
+            <p class="sub">请输入门店账号进入系统</p>
+            <div class="alert-inline" th:if="${error}" th:text="${error}">用户名或密码不正确</div>
+            <form th:action="@{/doLogin}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">账号</label>
+                    <input type="text" class="form-control" name="username" th:value="${username}"
+                           placeholder="请输入账号" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">登 录</button>
+            </form>
+            <div class="login-tip">
+                演示账号：admin / 本地设置的密码（管理员）<br>
+                门店账号：manager01 / 123456（中央大街店）
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

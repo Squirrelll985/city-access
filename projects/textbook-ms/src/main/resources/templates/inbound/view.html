@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('入库单明细')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('inbound')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('入库单明细')}"></header>
+        <section class="content">
+            <div class="card">
+                <h2 th:text="${'入库单 ' + doc.in_no}">入库单</h2>
+                <div class="desc">
+                    <div><label>入库日期</label>
+                        <span th:text="${#dates.format(doc.in_date, 'yyyy-MM-dd')}">日期</span></div>
+                    <div><label>出版社</label><span th:text="${doc.pub_name}">出版社</span></div>
+                    <div><label>来源订购单</label>
+                        <span th:text="${doc.pur_no == null ? '—' : doc.pur_no}">—</span></div>
+                    <div><label>入库类型</label><span th:text="${doc.in_type}">类型</span></div>
+                    <div><label>经办人</label><span th:text="${doc.operator_name}">经办人</span></div>
+                    <div><label>入库总册数</label><span th:text="${doc.total_qty}">0</span></div>
+                    <div><label>入库总金额</label>
+                        <span th:text="${'￥' + #numbers.formatDecimal(doc.total_amount, 1, 2)}">0</span></div>
+                    <div><label>备注</label><span th:text="${doc.remark}">备注</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>入库明细</h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th class="num">入库数量</th>
+                        <th class="num">入库单价</th>
+                        <th class="num">金额</th>
+                        <th>存放位置</th>
+                        <th class="num">当前库存</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d, s : ${details}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${d.isbn}">ISBN</td>
+                        <td th:text="${d.book_name}">教材</td>
+                        <td class="num" th:text="${d.in_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(d.price, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(d.amount, 1, 2)}">0.00</td>
+                        <td th:text="${d.location}">位置</td>
+                        <td class="num" th:text="${d.stock_qty}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="toolbar" style="margin-top:14px">
+                    <a class="btn btn-plain" th:href="@{/inbound/list}">返回列表</a>
+                    <a class="btn btn-plain" th:href="@{/stock/ledger}">查看库存流水</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

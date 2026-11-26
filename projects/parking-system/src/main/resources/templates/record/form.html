@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('入场登记')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('record')}"></aside>
+
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('入场登记', '先选择停车场，再通过 Ajax 动态加载空闲车位')}"></header>
+
+    <div class="content">
+        <div class="card form-card">
+            <form id="recordForm">
+                <div class="form-grid">
+                    <div class="form-item">
+                        <label for="lotId">停车场 <span class="required">*</span></label>
+                        <select id="lotId" name="lotId" required>
+                            <option value="">正在加载停车场...</option>
+                        </select>
+                        <div class="form-tip">主表数据，通过 /api/lots 异步加载。</div>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="spaceId">空闲车位 <span class="required">*</span></label>
+                        <select id="spaceId" name="spaceId" required disabled>
+                            <option value="">请先选择停车场</option>
+                        </select>
+                        <div class="form-tip">从表数据，根据停车场通过 /api/spaces 异步加载。</div>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="plateNo">车牌号 <span class="required">*</span></label>
+                        <input type="text" id="plateNo" name="plateNo" placeholder="例如：京A12345" required>
+                    </div>
+
+                    <div class="form-item">
+                        <label for="ownerName">车主姓名</label>
+                        <input type="text" id="ownerName" name="ownerName" placeholder="请输入车主姓名">
+                    </div>
+
+                    <div class="form-item full">
+                        <label for="entryTime">入场时间</label>
+                        <input type="datetime-local" id="entryTime" name="entryTime">
+                        <div class="form-tip">不填写则使用当前时间。</div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">确认入场</button>
+                    <a class="btn btn-ghost" th:href="@{/record/list}">返回列表</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    function pad(value) {
+        return value < 10 ? '0' + value : '' + value;
+    }
+
+    function nowForInput() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+            + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function loadLots() {
+        getJson('/api/lots', function (list) {
+            var lotSelect = document.getElementById('lotId');
+            lotSelect.innerHTML = '<option value="">请选择停车场</option>';
+            list.forEach(function (lot) {
+                var option = document.createElement('option');
+                option.value = lot.lotId;
+                option.textContent = lot.lotName;
+                lotSelect.appendChild(option);
+            });
+        });
+    }
+
+    function loadSpaces(lotId) {
+        var spaceSelect = document.getElementById('spaceId');
+        spaceSelect.innerHTML = '<option value="">加载中...</option>';
+        spaceSelect.disabled = true;
+        if (!lotId) {
+            spaceSelect.innerHTML = '<option value="">请先选择停车场</option>';
+            return;
+        }
+        getJson('/api/spaces?lotId=' + encodeURIComponent(lotId), function (list) {
+            spaceSelect.innerHTML = '<option value="">请选择空闲车位</option>';
+            if (!list || list.length === 0) {
+                spaceSelect.innerHTML = '<option value="">该停车场暂无空闲车位</option>';
+                return;
+            }
+            list.forEach(function (space) {
+                var option = document.createElement('option');
+                option.value = space.spaceId;
+                option.textContent = space.spaceNo + '（' + (space.floorNo || '—') + '）';
+                spaceSelect.appendChild(option);
+            });
+            spaceSelect.disabled = false;
+        });
+    }
+
+    document.getElementById('lotId').addEventListener('change', function () {
+        loadSpaces(this.value);
+    });
+
+    document.getElementById('recordForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        postForm('/record/save', formToObject(this), function () {
+            setTimeout(function () {
+                window.location.href = '/record/list';
+            }, 500);
+        });
+    });
+
+    document.getElementById('entryTime').value = nowForInput();
+    loadLots();
+</script>
+</body>
+</html>

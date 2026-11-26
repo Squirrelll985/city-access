@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('报表分析', ~{::section})}">
+<head><title>报表分析</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>月度销售走势、门店对比、商品排行与预测精度分析</p>
+        </div>
+        <a class="btn btn-light btn-sm" th:href="@{/}">返回总览</a>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>月度销售走势<span class="sub">近十二个月，当月数据截至今日</span></h2>
+            </div>
+            <div class="chart" id="monthlyChart"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>门店销售对比<span class="sub">近三十日</span></h2>
+            </div>
+            <div class="chart" id="storeChart"></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>商品销量前十<span class="sub">近三十日</span></h2>
+            </div>
+            <div class="chart" id="productChart" style="height:330px"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>预测精度排行<span class="sub">MAPE 由低到高</span></h2>
+            </div>
+            <ul class="stat-list">
+                <li th:each="m, st : ${data.mapeRank}">
+                    <span class="label">
+                        <span class="rank-index" th:classappend="${st.index < 3} ? 'top'" th:text="${st.count}">1</span>
+                        <span th:text="${m.name}">商品</span>
+                    </span>
+                    <span class="value" style="width:60%;display:flex;align-items:center;gap:10px">
+                        <span class="progress-mini">
+                            <span th:style="'width:' + ${m.mape.doubleValue() * 100 / 15 > 100 ? 100 : m.mape.doubleValue() * 100 / 15} + '%'"></span>
+                        </span>
+                        <span th:text="${#numbers.formatDecimal(m.mape,1,'COMMA',1,'POINT')} + '%'">0%</span>
+                    </span>
+                </li>
+                <li th:if="${#lists.isEmpty(data.mapeRank)}">
+                    <span class="label">暂无预测数据</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>近三十日预警数量<span class="sub">按天统计</span></h2>
+            </div>
+            <div class="chart sm" id="alertChart"></div>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head">
+                <h2>出入库业务构成<span class="sub">近三十日</span></h2>
+            </div>
+            <div class="chart sm" id="txnChart"></div>
+        </div>
+    </div>
+
+
+<script th:inline="javascript">
+    var monthly = /*[[${data.monthly}]]*/ [];
+    var storeRank = /*[[${data.storeRank}]]*/ [];
+    var topProducts = /*[[${data.topProducts}]]*/ [];
+    var alertDay = /*[[${data.alertDay}]]*/ [];
+    var txnType = /*[[${data.txnType}]]*/ [];
+
+    App.chart('monthlyChart', {
+        grid: {left: 58, right: 46, top: 44, bottom: 28},
+        tooltip: {trigger: 'axis'},
+        legend: {data: ['销售额（元）', '销量（件）'], left: 'center', top: 4, icon: 'roundRect', itemWidth: 10, itemHeight: 10, itemGap: 18},
+        xAxis: {
+            type: 'category', data: monthly.map(function (i) { return i.month; }),
+            axisLine: {lineStyle: {color: '#e5e9f0'}}, axisTick: {show: false},
+            axisLabel: {color: '#7b8794', fontSize: 10.5, rotate: 30}
+        },
+        yAxis: [
+            {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 10.5}},
+            {type: 'value', splitLine: {show: false}, axisLabel: {color: '#7b8794', fontSize: 10.5}}
+        ],
+        series: [
+            {name: '销售额（元）', type: 'bar', data: monthly.map(function (i) { return Number(i.amount).toFixed(2); }),
+                barWidth: 16, itemStyle: {borderRadius: [4, 4, 0, 0], color: '#2563eb'}},
+            {name: '销量（件）', type: 'line', yAxisIndex: 1, smooth: true,
+                data: monthly.map(function (i) { return i.qty; }), symbol: 'circle', symbolSize: 4,
+                lineStyle: {width: 2, color: '#0f9d76'}, itemStyle: {color: '#0f9d76'}}
+        ]
+    });
+
+    App.chart('storeChart', {
+        grid: {left: 92, right: 64, top: 16, bottom: 24},
+        tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+        xAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 10.5}},
+        yAxis: {type: 'category', data: storeRank.map(function (i) { return i.name; }).reverse(),
+            axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: '#475569', fontSize: 11}},
+        series: [{
+            type: 'bar', data: storeRank.map(function (i) { return Number(i.amount).toFixed(2); }).reverse(),
+            barWidth: 14,
+            itemStyle: {borderRadius: [0, 4, 4, 0], color: '#38bdf8'},
+            label: {show: true, position: 'right', fontSize: 10.5, color: '#64748b',
+                formatter: function (p) { return (p.value / 10000).toFixed(1) + ' 万元'; }}
+        }]
+    });
+
+    App.chart('productChart', {
+        grid: {left: 110, right: 30, top: 12, bottom: 22},
+        tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}},
+        xAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 10.5}},
+        yAxis: {type: 'category', data: topProducts.map(function (i) { return i.name; }).reverse(),
+            axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: '#475569', fontSize: 11}},
+        series: [{
+            type: 'bar', data: topProducts.map(function (i) { return i.qty; }).reverse(), barWidth: 11,
+            itemStyle: {borderRadius: [0, 4, 4, 0],
+                color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                    {offset: 0, color: '#a5b4fc'}, {offset: 1, color: '#4f46e5'}])}
+        }]
+    });
+
+    App.chart('alertChart', {
+        grid: {left: 40, right: 16, top: 20, bottom: 28},
+        tooltip: {trigger: 'axis'},
+        xAxis: {type: 'category', data: alertDay.map(function (i) { return String(i.day).substring(5); }),
+            axisLine: {lineStyle: {color: '#e5e9f0'}}, axisTick: {show: false},
+            axisLabel: {color: '#7b8794', fontSize: 10.5, interval: 'auto'}},
+        yAxis: {type: 'value', splitLine: {lineStyle: {color: '#f1f5f9'}}, axisLabel: {color: '#7b8794', fontSize: 10.5}},
+        series: [{
+            type: 'line', smooth: true, symbol: 'none', data: alertDay.map(function (i) { return i.cnt; }),
+            lineStyle: {width: 2, color: '#f59e0b'},
+            areaStyle: {color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                {offset: 0, color: 'rgba(245,158,11,0.25)'}, {offset: 1, color: 'rgba(245,158,11,0.02)'}])}
+        }]
+    });
+
+    var txnName = {IN_PURCHASE: '采购入库', IN_RETURN: '退货入库', OUT_SALE: '收银出库', OUT_LOSS: '报损出库', ADJUST: '盘点调整'};
+    App.chart('txnChart', {
+        color: ['#2563eb', '#38bdf8', '#94a3b8', '#ef4444', '#f59e0b'],
+        tooltip: {trigger: 'item', formatter: '{b}：{c} 笔（{d}%）'},
+        legend: {orient: 'vertical', right: 10, top: 'middle', itemWidth: 9, itemHeight: 9,
+            textStyle: {fontSize: 11, color: '#475569'}},
+        series: [{
+            type: 'pie', radius: ['42%', '66%'], center: ['38%', '52%'],
+            itemStyle: {borderColor: '#fff', borderWidth: 2},
+            label: {show: false}, labelLine: {show: false},
+            data: txnType.map(function (i) { return {name: txnName[i.type] || i.type, value: i.cnt}; })
+        }]
+    });
+</script>
+</section>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7971e"/>
+      <stop offset="1" stop-color="#f2c94c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <circle cx="1030" cy="70" r="190" fill="#ffffff" opacity="0.10"/>
+  <circle cx="880" cy="330" r="150" fill="#ffffff" opacity="0.08"/>
+  <circle cx="120" cy="60" r="120" fill="#ffffff" opacity="0.06"/>
+  <text x="90" y="170" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="52"
+        font-weight="800" fill="#ffffff">省心囤货 · 满 300 减 30</text>
+  <text x="92" y="228" font-family="'Microsoft YaHei','PingFang SC',sans-serif" font-size="22"
+        fill="#ffffff" opacity="0.88">领券中心每日放券，先到先得</text>
+  <rect x="90" y="258" width="150" height="44" rx="22" fill="#ffffff" opacity="0.92"/>
+  <text x="165" y="287" font-family="'Microsoft YaHei',sans-serif" font-size="17"
+        font-weight="700" fill="#f2c94c" text-anchor="middle">立即选购</text>
+</svg>

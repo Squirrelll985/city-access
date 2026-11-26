@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080811">
+  <title>THE NULL — Night Index</title>
+  <link rel="stylesheet" href="styles.css?v=20261025">
+  <link rel="stylesheet" href="art-direction.css?v=20261025">
+  <link rel="stylesheet" href="night-index.css?v=20261017">
+<link rel="stylesheet" href="motion.css?v=20261018"></head>
+<body class="night-index-page">
+  <header class="wrap site-head">
+    <a class="brand" href="index.html" data-transition aria-label="The Null home"><span class="brand-mark">∅</span><span>THE NULL</span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="index.html" data-transition>threshold</a><a href="city.html" data-transition>city</a><a href="interiors-atlas.html" data-transition>interiors</a><a href="gallery.html" data-transition>gallery</a><a href="notes.html" data-transition>notes</a><a class="nav-play" href="city.html#census" data-transition aria-label="Play the Window Census">play</a></nav>
+    <div class="head-index">instrument no. 10</div>
+  </header>
+
+  <main>
+    <section class="ni-intro wrap">
+      <div class="ni-title-block">
+        <div class="eyebrow">a map drawn from afterimages</div>
+        <h1>The Night<br><i>Index.</i></h1>
+        <p>Not a map of where things are. A record of where the light went after it left.</p>
+      </div>
+      <div class="ni-side-note"><span>FIELD 10 — 05:58</span><span>NO NORTH / NO SCALE</span><span>THE CITY IS STILL TURNING</span></div>
+      <div class="ni-orbit-stamp" aria-hidden="true">∅<span>ROOMS<br>IN ORBIT</span></div>
+    </section>
+
+    <section class="ni-instrument wrap" aria-label="Interactive night index">
+      <div class="ni-stage" id="night-stage">
+        <div class="ni-stage-wash"></div>
+        <div class="ni-grain"></div>
+        <div class="ni-coordinate ni-coordinate-a">37° 44′ N<br>NO FIXED ADDRESS</div>
+        <div class="ni-coordinate ni-coordinate-b">THE LONG WAY<br>HOME / 05:58</div>
+        <svg class="ni-lines" id="route-lines" aria-hidden="true"><defs><filter id="route-glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="route-paths" filter="url(#route-glow)"></g></svg>
+        <svg class="ni-engraving" viewBox="0 0 1200 720" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="580" cy="360" rx="430" ry="275"/><ellipse cx="580" cy="360" rx="315" ry="200"/><ellipse cx="580" cy="360" rx="195" ry="125"/><path d="M70 360H1130M580 55V665M190 130 980 590M990 150 170 600"/><circle cx="580" cy="360" r="10"/><circle cx="580" cy="360" r="25"/></svg>
+        <div class="ni-crosshair" aria-hidden="true"><i></i><b>∅</b><i></i></div>
+
+        <button class="ni-node node-window" data-id="window" style="--x:18%;--y:25%" aria-pressed="false" aria-label="Visit the Window Census"><span class="node-orbit"></span><img src="assets/violet-city.svg" alt=""><span class="node-label"><b>01</b> WINDOW CENSUS</span></button>
+        <button class="ni-node node-blue" data-id="blue" style="--x:39%;--y:17%" aria-pressed="false" aria-label="Visit the First Room"><span class="node-orbit"></span><img src="assets/borrowed-light.svg" alt=""><span class="node-label"><b>02</b> THE FIRST ROOM</span></button>
+        <button class="ni-node node-red" data-id="red" style="--x:70%;--y:21%" aria-pressed="false" aria-label="Visit After Hours"><span class="node-orbit"></span><img src="assets/after-hours.svg" alt=""><span class="node-label"><b>03</b> AFTER HOURS</span></button>
+        <button class="ni-node node-gold" data-id="gold" style="--x:83%;--y:47%" aria-pressed="false" aria-label="Visit the Deco Residence"><span class="node-orbit"></span><img src="assets/deco-residence.svg" alt=""><span class="node-label"><b>04</b> DECO RESIDENCE</span></button>
+        <button class="ni-node node-elevator" data-id="elevator" style="--x:62%;--y:70%" aria-pressed="false" aria-label="Visit No Arrival"><span class="node-orbit"></span><img src="assets/no-arrival.svg" alt=""><span class="node-label"><b>05</b> NO ARRIVAL</span></button>
+        <button class="ni-node node-rain" data-id="rain" style="--x:34%;--y:76%" aria-pressed="false" aria-label="Visit the Archive of Rain"><span class="node-orbit"></span><img src="assets/archive-of-rain.svg" alt=""><span class="node-label"><b>06</b> ARCHIVE OF RAIN</span></button>
+        <button class="ni-node node-tide" data-id="tide" style="--x:13%;--y:57%" aria-pressed="false" aria-label="Visit the Tidal Room"><span class="node-orbit"></span><img src="assets/tidal-room.svg" alt=""><span class="node-label"><b>07</b> THE TIDAL ROOM</span></button>
+        <button class="ni-node node-star" data-id="star" style="--x:48%;--y:47%" aria-pressed="false" aria-label="Visit Observatory 00"><span class="node-orbit"></span><img src="assets/observatory-00.svg" alt=""><span class="node-label"><b>08</b> OBSERVATORY 00</span></button>
+
+        <aside class="ni-reading" id="reading" aria-live="polite">
+          <div class="ni-reading-head"><span id="reading-number">PLATE 00</span><span class="ni-status-dot"></span><span>UNFILED</span></div>
+          <img id="reading-image" src="assets/empty-figure.svg" alt="A distant figure beneath violet light">
+          <div class="ni-reading-copy"><span class="eyebrow" id="reading-kind">choose an afterimage</span><h2 id="reading-title">Nothing<br>is north.</h2><p id="reading-copy">Select a light. Then another. Connect three places that may never have shared a street.</p><a class="ni-enter" id="reading-link" href="interiors-atlas.html">enter this place ↗</a></div>
+          <div class="ni-reading-foot"><span id="reading-coordinate">— / —</span><span>LISTEN WITHOUT SOUND</span></div>
+        </aside>
+
+        <div class="ni-controls">
+          <div class="ni-route-display"><span class="ni-control-kicker">YOUR UNLIKELY ROUTE</span><b id="route-caption">a light, then somewhere else</b><span id="route-progress">0 / 5 traces</span></div>
+          <div class="ni-buttons"><button class="ni-button" id="undo-route" type="button" aria-label="Undo the last trace">undo ↶</button><button class="ni-button" id="clear-route" type="button">dissolve route</button><button class="ni-button ni-sound" id="sound-toggle" type="button" aria-pressed="false"><span class="sound-mark">◌</span> begin the hum</button></div>
+        </div>
+        <div class="ni-stage-mark">FIG. 10 <span>THE MEMORY OF A ROUTE</span></div>
+      </div>
+      <div class="ni-instructions"><span>SELECT / TO CONNECT</span><span>CLICK A LIT NODE AGAIN / TO UNMAKE IT</span><span>THE ROUTE EXISTS ONLY WHILE YOU LOOK</span></div>
+    </section>
+
+    <section class="ni-colophon wrap"><div><span class="eyebrow">an instrument with no destination</span><h2>Three points make<br>a <i>temporary place.</i></h2></div><p>Build an impossible walk between rooms, buildings, and one patch of water. The line is not a direction. It is the trace left by attention.</p><a class="ni-back" href="interiors-atlas.html" data-transition>return to the rooms <span>↗</span></a></section>
+  </main>
+  <footer class="wrap site-foot"><span>THE NULL / NIGHT INDEX</span><span>NO NORTH / NO SCALE / NO END</span></footer>
+  <script src="script.js?v=20261025c"></script>
+  <script src="night-index.js?v=20261025"></script>
+<script src="motion.js?v=20261018"></script></body>
+</html>

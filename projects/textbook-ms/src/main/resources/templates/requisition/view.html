@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('领用单明细')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('requisition')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('领用单明细')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <h2 th:text="${'领用单 ' + doc.req_no}">领用单</h2>
+                <div class="desc">
+                    <div><label>领用班级</label>
+                        <span th:text="${doc.class_name + '（' + doc.stu_count + '人）'}">班级</span></div>
+                    <div><label>所属院系</label><span th:text="${doc.dept_name}">院系</span></div>
+                    <div><label>使用学期</label><span th:text="${doc.term}">学期</span></div>
+                    <div><label>申请人</label><span th:text="${doc.applicant}">申请人</span></div>
+                    <div><label>申请日期</label>
+                        <span th:text="${#dates.format(doc.apply_date, 'yyyy-MM-dd')}">日期</span></div>
+                    <div><label>单据状态</label><span th:text="${doc.status}">状态</span></div>
+                    <div><label>审核人</label>
+                        <span th:text="${doc.auditor_name == null ? '—' : doc.auditor_name}">—</span></div>
+                    <div><label>发放人</label>
+                        <span th:text="${doc.issuer_name == null ? '—' : doc.issuer_name}">—</span></div>
+                    <div style="grid-column: span 2"><label>备注</label>
+                        <span th:text="${doc.remark}">备注</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>领用明细</h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th class="num">申请数量</th>
+                        <th class="num">实发数量</th>
+                        <th class="num">单价</th>
+                        <th class="num">金额</th>
+                        <th class="num">当前库存</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d, s : ${details}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${d.isbn}">ISBN</td>
+                        <td th:text="${d.book_name}">教材</td>
+                        <td class="num" th:text="${d.apply_qty}">0</td>
+                        <td class="num" th:text="${d.issue_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(d.price, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(d.amount, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${d.stock_qty}">0</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="3">合计</td>
+                        <td class="num" th:text="${doc.total_qty}">0</td>
+                        <td colspan="2"></td>
+                        <td class="num" th:text="${#numbers.formatDecimal(doc.total_amount, 1, 2)}">0.00</td>
+                        <td></td>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>单据处理</h2>
+                <form th:action="@{/requisition/audit}" method="post" style="display:inline"
+                      th:if="${doc.status == '待审核'}">
+                    <input type="hidden" name="reqId" th:value="${doc.req_id}"/>
+                    <button class="btn" type="submit" name="result" value="pass">审核通过</button>
+                    <button class="btn btn-danger" type="submit" name="result" value="reject">驳回申请</button>
+                </form>
+                <a class="btn" th:if="${doc.status == '已审核'}"
+                   th:href="@{/outbound/issue(reqId=${doc.req_id})}">去发放教材</a>
+                <a class="btn btn-plain" th:href="@{/requisition/list}">返回列表</a>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

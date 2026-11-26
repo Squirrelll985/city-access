@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程信息管理 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let state = { page: 1, size: 10, keyword: '' };
+    let editingId = null;
+
+    (async function () {
+        await boot('admin', 'course', '课程信息管理');
+        initLayout();
+        loadData();
+    })();
+
+    function initLayout() {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>课程信息管理</h2>
+                <p>维护学院开设的课程信息，包括学分、学时、任课教师与考核方式。</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input wide" id="kw" placeholder="输入课程编号 / 名称 / 教师查询">
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn btn-ghost" onclick="doReset()">重置</button>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="openForm()">+ 新增课程</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>课程编号</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>总学时</th>
+                            <th>任课教师</th>
+                            <th>考核方式</th>
+                            <th style="width:130px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    async function loadData() {
+        const params = new URLSearchParams({ page: state.page, size: state.size, keyword: state.keyword });
+        const result = await api('/api/admin/courses?' + params.toString());
+        const tbody = document.getElementById('tbody');
+        if (!result.list || result.list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8"><div class="empty">没有查询到课程信息</div></td></tr>`;
+        } else {
+            tbody.innerHTML = result.list.map((c, i) => `
+                <tr>
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td class="mono">${esc(c.courseNo)}</td>
+                    <td>${esc(c.courseName)}</td>
+                    <td class="mono">${c.credit}</td>
+                    <td class="mono">${c.hours}</td>
+                    <td>${esc(c.teacher || '—')}</td>
+                    <td><span class="badge ${c.examType === '考试' ? 'badge-blue' : 'badge-gray'}">${esc(c.examType)}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="openForm(${c.id})">编辑</button>
+                            <button class="btn btn-danger btn-sm" onclick="removeItem(${c.id}, '${esc(c.courseName)}')">删除</button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML = pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.page = 1;
+        loadData();
+    }
+
+    function doReset() {
+        document.getElementById('kw').value = '';
+        state = { page: 1, size: 10, keyword: '' };
+        loadData();
+    }
+
+    async function openForm(id) {
+        editingId = id || null;
+        let c = { credit: 3, hours: 48, examType: '考试' };
+        if (id) c = await api('/api/admin/courses/' + id);
+
+        const body = `
+            <form id="courseForm" autocomplete="off">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>课程编号<span class="req">*</span></label>
+                        <input class="input" name="courseNo" value="${esc(c.courseNo)}" placeholder="如 C009">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>课程名称<span class="req">*</span></label>
+                        <input class="input" name="courseName" value="${esc(c.courseName)}">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>学分<span class="req">*</span></label>
+                        <input class="input" type="number" step="0.5" min="0.5" max="10" name="credit" value="${c.credit}">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>总学时<span class="req">*</span></label>
+                        <input class="input" type="number" min="8" max="200" name="hours" value="${c.hours}">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>任课教师<span class="req">*</span></label>
+                        <input class="input" name="teacher" value="${esc(c.teacher)}">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>考核方式</label>
+                        <select class="select" name="examType">
+                            <option value="考试" ${c.examType === '考试' ? 'selected' : ''}>考试</option>
+                            <option value="考查" ${c.examType === '考查' ? 'selected' : ''}>考查</option>
+                        </select>
+                    </div>
+                </div>
+            </form>`;
+
+        const mask = openModal(id ? '编辑课程信息' : '新增课程信息', body,
+            `<button class="btn btn-ghost" onclick="closeModal()">取消</button>
+             <button class="btn btn-primary" id="saveBtn">保存</button>`);
+        mask.querySelector('#saveBtn').onclick = saveForm;
+    }
+
+    async function saveForm() {
+        const form = document.getElementById('courseForm');
+        clearFieldErrors(form);
+        const data = formData(form);
+        let valid = true;
+        if (!data.courseNo) {
+            showFieldError(form.querySelector('[name=courseNo]'), '请输入课程编号');
+            valid = false;
+        }
+        if (!data.courseName) {
+            showFieldError(form.querySelector('[name=courseName]'), '请输入课程名称');
+            valid = false;
+        }
+        if (!data.teacher) {
+            showFieldError(form.querySelector('[name=teacher]'), '请输入任课教师');
+            valid = false;
+        }
+        if (!(Number(data.credit) >= 0.5)) {
+            showFieldError(form.querySelector('[name=credit]'), '学分不能小于0.5');
+            valid = false;
+        }
+        if (!(Number(data.hours) >= 8)) {
+            showFieldError(form.querySelector('[name=hours]'), '学时不能少于8');
+            valid = false;
+        }
+        if (!valid) return;
+
+        data.credit = Number(data.credit);
+        data.hours = Number(data.hours);
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true;
+        try {
+            if (editingId) {
+                await api('/api/admin/courses/' + editingId, { method: 'PUT', body: data });
+                toast('课程信息修改成功', 'success');
+            } else {
+                await api('/api/admin/courses', { method: 'POST', body: data });
+                toast('课程添加成功', 'success');
+            }
+            closeModal();
+            loadData();
+        } catch (e) {
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function removeItem(id, name) {
+        const ok = await confirmDialog(`确定删除课程「${name}」吗？已录入成绩的课程不能删除。`);
+        if (!ok) return;
+        await api('/api/admin/courses/' + id, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadData();
+    }
+</script>
+</body>
+</html>

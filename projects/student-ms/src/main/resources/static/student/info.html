@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    (async function () {
+        await boot('student', 'info', '个人信息');
+        const s = await api('/api/my/info');
+        render(s);
+    })();
+
+    function render(s) {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>个人信息</h2>
+                <p>学号、姓名、班级等关键信息由管理员统一维护，如需修改请联系辅导员；联系电话、邮箱和住址可自行修改。</p>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head"><h3>档案信息（只读）</h3></div>
+                    <div class="card-body">
+                        <dl class="desc-grid">
+                            <dt>学　号</dt><dd class="mono">${esc(s.studentNo)}</dd>
+                            <dt>姓　名</dt><dd>${esc(s.name)}</dd>
+                            <dt>性　别</dt><dd>${esc(s.gender)}</dd>
+                            <dt>出生日期</dt><dd class="mono">${fmtDate(s.birthday)}</dd>
+                            <dt>班　级</dt><dd>${esc(s.className || '—')}</dd>
+                            <dt>入学日期</dt><dd class="mono">${fmtDate(s.enrollDate)}</dd>
+                            <dt>学籍状态</dt><dd>${statusBadge(s.status)}</dd>
+                            <dt>备　注</dt><dd>${esc(s.remark || '—')}</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>可修改信息</h3></div>
+                    <div class="card-body">
+                        <form id="infoForm" autocomplete="off">
+                            <div class="field">
+                                <label>联系电话</label>
+                                <input class="input" name="phone" value="${esc(s.phone)}" maxlength="11"
+                                       placeholder="11位手机号">
+                                <div class="err"></div>
+                            </div>
+                            <div class="field">
+                                <label>电子邮箱</label>
+                                <input class="input" name="email" value="${esc(s.email)}" maxlength="60">
+                                <div class="err"></div>
+                            </div>
+                            <div class="field">
+                                <label>家庭住址</label>
+                                <input class="input" name="address" value="${esc(s.address)}" maxlength="120">
+                            </div>
+                            <button class="btn btn-primary" type="submit">保存修改</button>
+                        </form>
+                    </div>
+                </div>
+            </div>`;
+
+        document.getElementById('infoForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            clearFieldErrors(this);
+            const data = formData(this);
+            let valid = true;
+            if (data.phone && !/^1[3-9]\d{9}$/.test(data.phone)) {
+                showFieldError(this.querySelector('[name=phone]'), '手机号格式不正确');
+                valid = false;
+            }
+            if (data.email && !/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(data.email)) {
+                showFieldError(this.querySelector('[name=email]'), '邮箱格式不正确');
+                valid = false;
+            }
+            if (!valid) return;
+            await api('/api/my/info', { method: 'PUT', body: data });
+            toast('个人信息修改成功', 'success');
+        });
+    }
+</script>
+</body>
+</html>

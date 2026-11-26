@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('补货建议', ~{::section})}">
+<head><title>补货建议</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>按预测日均销量与需求波动计算安全库存、再订货点与建议补货量</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="generate()">重新计算补货建议</button>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi">
+            <div class="kpi-label">待确认建议</div>
+            <div class="kpi-value"><span th:text="${summary.pendingCount}">0</span><small>单</small></div>
+            <div class="kpi-foot">确认后自动增加库存</div>
+        </div>
+        <div class="kpi accent">
+            <div class="kpi-label">预计进货金额</div>
+            <div class="kpi-value">
+                <span th:text="${summary.pendingAmount == null ? '0.00' : #numbers.formatDecimal(summary.pendingAmount,1,'COMMA',2,'POINT')}">0.00</span>
+                <small>元</small>
+            </div>
+            <div class="kpi-foot">按进货价与建议数量估算</div>
+        </div>
+        <div class="kpi warn">
+            <div class="kpi-label">补货提前期</div>
+            <div class="kpi-value"><span th:text="${summary.leadTimeDays != null ? 2 : 2}">2</span><small>天</small></div>
+            <div class="kpi-foot">与供应商约定的到货周期</div>
+        </div>
+        <div class="kpi danger">
+            <div class="kpi-label">库存预警</div>
+            <div class="kpi-value"><span th:text="${alertCount}">0</span><small>条</small></div>
+            <div class="kpi-foot">需人工确认处理</div>
+        </div>
+    </div>
+
+    <div class="card-panel">
+        <form class="filter-bar" th:action="@{/replenish}" method="get">
+            <select class="form-select" name="status">
+                <option value="">全部状态</option>
+                <option value="PENDING" th:selected="${status == 'PENDING'}">待确认</option>
+                <option value="CONFIRMED" th:selected="${status == 'CONFIRMED'}">已确认</option>
+                <option value="CANCELED" th:selected="${status == 'CANCELED'}">已取消</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">查询</button>
+            <a class="btn btn-light btn-sm" th:href="@{/replenish}">重置</a>
+        </form>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>商品</th>
+                    <th style="width:80px">当前库存</th>
+                    <th style="width:90px">日均销量</th>
+                    <th style="width:80px">安全库存</th>
+                    <th style="width:86px">再订货点</th>
+                    <th style="width:96px">建议补货量</th>
+                    <th style="width:84px">参考EOQ</th>
+                    <th style="width:104px">进货金额(元)</th>
+                    <th style="width:80px">状态</th>
+                    <th style="width:110px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${page.rows}">
+                    <td>
+                        <div class="name-cell" th:text="${p.productName}">商品</div>
+                        <small class="text-secondary" th:text="${p.spec}">规格</small>
+                    </td>
+                    <td class="num" th:text="${p.currentStock}">0</td>
+                    <td class="num" th:text="${p.avgDailySales}">0</td>
+                    <td class="num" th:text="${p.safetyStock}">0</td>
+                    <td class="num" th:text="${p.reorderPoint}">0</td>
+                    <td class="num"><strong class="text-primary" th:text="${p.suggestQty}">0</strong></td>
+                    <td class="num" th:text="${p.eoqQty}">0</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.orderAmount,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td>
+                        <span class="tag tag-amber" th:if="${p.status == 'PENDING'}">待确认</span>
+                        <span class="tag tag-green" th:if="${p.status == 'CONFIRMED'}">已确认</span>
+                        <span class="tag tag-gray" th:if="${p.status == 'CANCELED'}">已取消</span>
+                    </td>
+                    <td>
+                        <button class="link-btn" th:if="${p.status == 'PENDING'}" data-act="confirm"
+                                th:attr="data-id=${p.id}">确认</button>
+                        <button class="link-btn danger ms-2" th:if="${p.status == 'PENDING'}" data-act="cancel"
+                                th:attr="data-id=${p.id}">取消</button>
+                        <span class="text-secondary" th:if="${p.status != 'PENDING'}">—</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="10" class="empty">当前没有补货建议，请点击“重新计算补货建议”</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}"
+                   th:href="@{/replenish(page=${page.pageNum - 1}, size=${page.pageSize}, status=${status})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}"
+                   th:href="@{/replenish(page=${page.pageNum + 1}, size=${page.pageSize}, status=${status})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    function generate() {
+        App.post('/api/replenish/generate').then(function (r) {
+            if (r) {
+                App.toast('已生成 ' + r.data.planCount + ' 条补货建议，合计 ' + r.data.totalAmount + ' 元', 'ok');
+                setTimeout(function () { location.reload(); }, 700);
+            }
+        });
+    }
+
+    function confirmPlan(id) {
+        App.post('/api/replenish/confirm/' + id).then(function (r) {
+            if (r) {
+                App.toast('补货建议已确认，库存已增加', 'ok');
+                setTimeout(function () { location.reload(); }, 600);
+            }
+        });
+    }
+
+    function cancelPlan(id) {
+        App.post('/api/replenish/cancel/' + id).then(function (r) {
+            if (r) {
+                App.toast('已取消该补货建议', 'ok');
+                setTimeout(function () { location.reload(); }, 600);
+            }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) {
+            return;
+        }
+        if (btn.dataset.act === 'confirm') {
+            confirmPlan(btn.dataset.id);
+        } else if (btn.dataset.act === 'cancel') {
+            cancelPlan(btn.dataset.id);
+        }
+    });
+</script>
+</section>
+</body>
+</html>

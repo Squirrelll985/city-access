@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+{% block title %}商品管理{% endblock %}
+{% block page_title %}商品管理{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <form method="get" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input class="input input-search" type="text" name="keyword" value="{{ keyword }}" placeholder="搜索商品名称">
+      <select class="select" name="category" onchange="this.form.submit()">
+        <option value="">全部分类</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if cat == c.id|string }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-line" type="submit">筛选</button>
+    </form>
+    <span class="spacer"></span>
+    <span style="font-size:12.5px;color:var(--muted)">共 {{ total }} 件商品</span>
+    <a class="btn btn-primary" href="{{ url_for('admin.product_add') }}">+ 添加商品</a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th style="width:70px">图片</th>
+          <th>商品名称</th>
+          <th>分类</th>
+          <th>售价</th>
+          <th>库存</th>
+          <th>销量</th>
+          <th>标签</th>
+          <th>状态</th>
+          <th class="right">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><img class="t-img" src="{{ p.main_image }}" alt=""></td>
+          <td>
+            <div class="t-title">{{ p.title }}</div>
+            <div class="t-sub">{{ p.occasion }} · {{ p.size_desc }}</div>
+          </td>
+          <td class="t-sub">{{ p.category_name }}</td>
+          <td class="num">¥{{ p.price|money }}</td>
+          <td>
+            {% if p.stock < 20 %}<span class="badge badge-rose">{{ p.stock }}</span>
+            {% else %}<span class="num">{{ p.stock }}</span>{% endif %}
+          </td>
+          <td class="num">{{ p.sales }}</td>
+          <td>
+            {% if p.is_hot %}<span class="badge badge-rose">热销</span>{% endif %}
+            {% if p.is_new %}<span class="badge badge-green">新品</span>{% endif %}
+            {% if p.is_recommend %}<span class="badge badge-amber">推荐</span>{% endif %}
+          </td>
+          <td>
+            {% if p.status %}<span class="badge badge-green">在售</span>
+            {% else %}<span class="badge badge-gray">已下架</span>{% endif %}
+          </td>
+          <td class="right" style="white-space:nowrap">
+            <a class="btn btn-line btn-sm" href="{{ url_for('admin.product_edit', pid=p.id) }}">编辑</a>
+            {% if p.status %}
+            <form method="post" action="{{ url_for('admin.product_delete', pid=p.id) }}" style="display:inline" data-confirm="确定要下架这件商品吗？">
+              <button class="btn btn-danger btn-sm" type="submit">下架</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin.product_restore', pid=p.id) }}" style="display:inline">
+              <button class="btn btn-line btn-sm" type="submit">上架</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty-row">没有符合条件的商品</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pages > 1 %}
+  <div class="pager">
+    {% if page > 1 %}<a href="{{ url_for('admin.products', page=page-1, keyword=keyword, category=cat) }}">上一页</a>{% endif %}
+    {% for p in range(1, pages + 1) %}
+      {% if p == page %}<span class="is-on">{{ p }}</span>
+      {% else %}<a href="{{ url_for('admin.products', page=p, keyword=keyword, category=cat) }}">{{ p }}</a>{% endif %}
+    {% endfor %}
+    {% if page < pages %}<a href="{{ url_for('admin.products', page=page+1, keyword=keyword, category=cat) }}">下一页</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}登录 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-visual">
+    <img src="/static/img/banners/side-2.jpg" alt="花艺师工作室">
+    <div class="auth-visual-copy">
+      <h2>花开到最好的那天，<br>刚好有人想送。</h2>
+      <p>登录后可以查看订单进度、管理收货地址，也可以把喜欢的花先收藏起来。</p>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <form class="auth-form" method="post">
+      <p class="eyebrow">SIGN IN</p>
+      <h1>欢迎回来</h1>
+      <p class="sub">用你的账号登录花间集</p>
+
+      <div class="field">
+        <label>账号</label>
+        <input type="text" name="username" required placeholder="注册时使用的账号" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" name="password" required placeholder="至少 6 位" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">登 录</button>
+
+      <p class="auth-alt">还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a></p>
+      <p class="auth-hint">演示账号：zhaoxiaoyu / 本地设置的密码　　管理后台：/admin/login　　管理员：admin / 本地设置的密码</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

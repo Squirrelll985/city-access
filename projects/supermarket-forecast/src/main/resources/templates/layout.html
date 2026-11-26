@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageTitle, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' - 连锁超市销量预测与库存管理系统'">连锁超市销量预测与库存管理系统</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/vendor/echarts.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">S</div>
+            <div class="brand-text">
+                <strong>超市智营</strong>
+                <span>销量预测与库存管理</span>
+            </div>
+        </div>
+        <nav class="menu">
+            <div class="menu-group">经营看板</div>
+            <a th:href="@{/}" th:classappend="${activeMenu == 'dashboard'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg>
+                <span>经营总览</span>
+            </a>
+            <div class="menu-group">商品与库存</div>
+            <a th:href="@{/product}" th:classappend="${activeMenu == 'product'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4v10l8 4 8-4z"/><path d="M4 7l8 4 8-4M12 21V11"/></svg>
+                <span>商品管理</span>
+            </a>
+            <a th:href="@{/inventory}" th:classappend="${activeMenu == 'inventory'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 21V12h6v9"/></svg>
+                <span>库存管理</span>
+            </a>
+            <a th:href="@{/inventory/txn}" th:classappend="${activeMenu == 'txn'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M4 7h12l-3-3M20 17H8l3 3"/><path d="M4 7l4 4M20 17l-4-4"/></svg>
+                <span>出入库流水</span>
+            </a>
+            <div class="menu-group">销售与预测</div>
+            <a th:href="@{/sale}" th:classappend="${activeMenu == 'sale'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M9 12h6M9 16h6M9 8h2"/></svg>
+                <span>销售流水</span>
+            </a>
+            <a th:href="@{/forecast}" th:classappend="${activeMenu == 'forecast'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></svg>
+                <span>销量预测</span>
+            </a>
+            <a th:href="@{/replenish}" th:classappend="${activeMenu == 'replenish'} ? 'active'">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg>
+                <span>补货建议</span>
+                <em class="badge-dot" th:if="${pendingPlanCount > 0}" th:text="${pendingPlanCount}">3</em>
+            </a>
+            <a th:href="@{/alert}" th:classappend="${activeMenu == 'alert'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 016 6v4l2 3H4l2-3V9a6 6 0 016-6z"/><path d="M10 19a2 2 0 004 0"/></svg>
+                <span>预警中心</span>
+                <em class="badge-dot danger" th:if="${alertCount > 0}" th:text="${alertCount}">5</em>
+            </a>
+            <a th:href="@{/report}" th:classappend="${activeMenu == 'report'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                <span>报表分析</span>
+            </a>
+            <div class="menu-group" th:if="${currentUser != null and currentUser.admin}">系统管理</div>
+            <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/user}"
+               th:classappend="${activeMenu == 'user'} ? 'active'">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                <span>用户管理</span>
+            </a>
+            <a th:if="${currentUser != null and currentUser.admin}" th:href="@{/store}"
+               th:classappend="${activeMenu == 'store'} ? 'active'">
+                <svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+                <span>门店管理</span>
+            </a>
+        </nav>
+        <div class="sidebar-foot">
+            <span>数据截止</span>
+            <strong th:text="${today}">2026-11-23</strong>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="topbar">
+            <div class="topbar-title">
+                <span th:text="${currentStore != null ? currentStore.storeName : '全部门店'}">门店</span>
+                <span class="sep">/</span>
+                <span th:text="${pageTitle}">页面</span>
+            </div>
+            <div class="topbar-right">
+                <form class="store-switch" th:if="${currentUser != null and currentUser.admin}"
+                      th:action="@{/store/switch}" method="get">
+                    <select name="storeId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option th:each="s : ${stores}" th:value="${s.id}" th:text="${s.storeName}"
+                                th:selected="${currentStoreId != null and s.id == currentStoreId}">门店</option>
+                    </select>
+                </form>
+                <div class="store-chip" th:if="${currentUser != null and !currentUser.admin}">
+                    <span th:text="${currentUser.storeName}">门店</span>
+                </div>
+                <div class="dropdown">
+                    <button class="user-btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                        <span class="avatar" th:text="${currentUser != null ? #strings.substring(currentUser.realName,0,1) : 'U'}">张</span>
+                        <span class="user-name" th:text="${currentUser != null ? currentUser.realName : '用户'}">用户</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text small text-secondary"
+                                  th:text="${currentUser != null ? currentUser.role : ''}">管理员</span></li>
+                        <li><a class="dropdown-item" th:href="@{/profile}">个人中心</a></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}">退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-content" th:replace="${content}">内容</main>
+    </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+</body>
+</html>

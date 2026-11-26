@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化育 · 化学师范生教学诊断智能体</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">化</div>
+    <div class="brand-text">
+      <h1>化育<span class="ver">v1.2</span></h1>
+      <p>化学师范生教学诊断智能体</p>
+    </div>
+  </div>
+  <div class="topmeta">
+    <span class="pill" id="modePill">离线规则引擎</span>
+    <span class="pill ghost" id="kbPill">知识库 16 条</span>
+    <span class="sep"></span>
+    <span class="tip">材料只在本机处理</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel input-panel">
+    <div class="panel-head">
+      <h2>诊断材料</h2>
+      <span class="hint">教学设计 · 试讲逐字稿 · 说课稿</span>
+    </div>
+
+    <label class="field">
+      <span>课题</span>
+      <input id="topic" type="text" placeholder="例如：离子反应（第1课时）">
+    </label>
+
+    <div class="row2">
+      <label class="field">
+        <span>学段</span>
+        <select id="stage">
+          <option>高中必修</option>
+          <option>高中选择性必修</option>
+          <option>初中</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>文本类型</span>
+        <select id="docType">
+          <option>教学设计</option>
+          <option>试讲逐字稿</option>
+          <option>说课稿</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field grow">
+      <span>正文</span>
+      <textarea id="body" spellcheck="false" placeholder="把教学设计全文粘进来，保留环节标题和时间标注。&#10;&#10;至少 300 字；800 字以上结论更稳。"></textarea>
+    </label>
+
+    <div class="counter"><b id="charCount">0</b> 字<span class="dot">·</span>建议 800 字以上<span class="dot">·</span>约 5 段</div>
+
+    <div class="actions">
+      <button class="btn ghost" id="loadSample">载入示例</button>
+      <button class="btn primary" id="runBtn">开始诊断</button>
+    </div>
+
+    <div class="params">
+      <span>量表 v2026-11-12</span>
+      <span>提示词 v1.2</span>
+      <span>kb-c01–c16</span>
+      <span>维度 5</span>
+    </div>
+  </section>
+
+  <section class="panel result-panel" id="resultPanel">
+    <div class="empty" id="empty">
+      <div class="empty-mark"><span></span><span></span><span></span></div>
+      <h3>还没有诊断结果</h3>
+      <p>左侧粘贴材料后点“开始诊断”，大约一秒出报告。</p>
+      <ol class="steps">
+        <li><b>判类型</b><span>先分清教案、逐字稿还是说课稿，评价标准不一样</span></li>
+        <li><b>看表征</b><span>宏观现象、微观解释、符号表达有没有落在同一环节</span></li>
+        <li><b>给改法</b><span>每条问题配一处可执行的修改和一个课堂追问</span></li>
+      </ol>
+    </div>
+
+    <div class="preview hidden" id="preview">
+      <div class="pv-head">
+        <h3>材料概览</h3>
+        <span class="tag" id="pvType">教学设计</span>
+      </div>
+      <div class="pv-grid">
+        <div><b id="pvChars">0</b><span>字数</span></div>
+        <div><b id="pvParas">0</b><span>段落</span></div>
+        <div><b id="pvTime">0</b><span>处时间标注</span></div>
+        <div><b id="pvQ">0</b><span>个问句</span></div>
+      </div>
+      <div class="pv-flow">
+        <div class="pv-step"><i>01</i><b>类型判定</b><span>关键词 + 结构特征</span></div>
+        <div class="pv-step"><i>02</i><b>知识检索</b><span>课标与教材条目 top-4</span></div>
+        <div class="pv-step"><i>03</i><b>规则诊断</b><span>量表扣分，可复现</span></div>
+        <div class="pv-step"><i>04</i><b>生成报告</b><span>问题 + 追问 + 改法</span></div>
+      </div>
+      <p class="pv-note">点“开始诊断”后，知识库命中的条目会列在报告末尾，便于核对依据。</p>
+    </div>
+
+    <div class="report hidden" id="report"></div>
+  </section>
+</main>
+
+<div class="foot">化育 v1.2 · 本地部署 · 诊断结论需由使用者复核，不替代指导教师评价</div>
+<div class="toast hidden" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

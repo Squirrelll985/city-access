@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/rooms/rooms",
+    "pages/room/room",
+    "pages/reservations/reservations",
+    "pages/profile/profile",
+    "pages/login/login",
+    "pages/edit-profile/edit-profile",
+    "pages/feedback/feedback"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#f6f3ea",
+    "navigationBarTitleText": "静园自习",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f3ea"
+  },
+  "tabBar": {
+    "color": "#8b9289",
+    "selectedColor": "#234c3a",
+    "backgroundColor": "#fffdf8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/rooms/rooms",
+        "text": "选座",
+        "iconPath": "images/tab-seat.png",
+        "selectedIconPath": "images/tab-seat-active.png"
+      },
+      {
+        "pagePath": "pages/reservations/reservations",
+        "text": "预约",
+        "iconPath": "images/tab-calendar.png",
+        "selectedIconPath": "images/tab-calendar-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tab-user.png",
+        "selectedIconPath": "images/tab-user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

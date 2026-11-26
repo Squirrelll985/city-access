@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('门店管理', ~{::section})}">
+<head><title>门店管理</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>维护连锁门店的基础信息，门店是库存与销售数据的统计维度</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openCreate()">新增门店</button>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:88px">门店编码</th>
+                    <th>门店名称</th>
+                    <th style="width:96px">城市</th>
+                    <th>地址</th>
+                    <th style="width:80px">店长</th>
+                    <th style="width:120px">联系电话</th>
+                    <th style="width:96px">营业面积</th>
+                    <th style="width:110px">开业日期</th>
+                    <th style="width:70px">状态</th>
+                    <th style="width:60px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${list}">
+                    <td class="mono" th:text="${s.storeCode}">S001</td>
+                    <td class="name-cell" th:text="${s.storeName}">门店</td>
+                    <td th:text="${s.city}">城市</td>
+                    <td th:text="${s.address}">地址</td>
+                    <td th:text="${s.manager}">店长</td>
+                    <td th:text="${s.phone}">电话</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(s.area,1,'COMMA',0,'POINT')} + ' ㎡'">0 ㎡</td>
+                    <td th:text="${s.openDate}">日期</td>
+                    <td>
+                        <span class="tag tag-green" th:if="${s.status == 1}">营业中</span>
+                        <span class="tag tag-gray" th:if="${s.status != 1}">停业</span>
+                    </td>
+                    <td>
+                        <button class="link-btn" data-act="edit"
+                                th:attr="data-id=${s.id},data-code=${s.storeCode},data-name=${s.storeName},data-city=${s.city},data-address=${s.address},data-manager=${s.manager},data-phone=${s.phone},data-area=${s.area}">编辑</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="storeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="storeTitle">新增门店</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="return saveStore(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="sid">
+                        <input type="hidden" id="screate" value="true">
+                        <div class="row g-3">
+                            <div class="col-4">
+                                <label class="form-label">门店编码</label>
+                                <input class="form-control" id="scode" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">门店名称</label>
+                                <input class="form-control" id="sname" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">所在城市</label>
+                                <input class="form-control" id="scity" value="哈尔滨市">
+                            </div>
+                            <div class="col-8">
+                                <label class="form-label">门店地址</label>
+                                <input class="form-control" id="saddress">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">营业面积（㎡）</label>
+                                <input class="form-control" id="sarea" type="number" step="0.01" value="0">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">店长</label>
+                                <input class="form-control" id="smanager">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">联系电话</label>
+                                <input class="form-control" id="sphone">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">开业日期</label>
+                                <input class="form-control" id="sopen" type="date">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    function openCreate() {
+        document.getElementById('storeTitle').textContent = '新增门店';
+        document.getElementById('sid').value = '';
+        document.getElementById('screate').value = 'true';
+        document.getElementById('scode').value = '';
+        document.getElementById('sname').value = '';
+        document.getElementById('saddress').value = '';
+        new bootstrap.Modal(document.getElementById('storeModal')).show();
+    }
+
+    function openEdit(id, code, name, city, address, manager, phone, area) {
+        document.getElementById('storeTitle').textContent = '编辑门店';
+        document.getElementById('sid').value = id;
+        document.getElementById('screate').value = 'false';
+        document.getElementById('scode').value = code;
+        document.getElementById('sname').value = name;
+        document.getElementById('scity').value = city;
+        document.getElementById('saddress').value = address;
+        document.getElementById('smanager').value = manager;
+        document.getElementById('sphone').value = phone;
+        document.getElementById('sarea').value = area;
+        new bootstrap.Modal(document.getElementById('storeModal')).show();
+    }
+
+    function saveStore(e) {
+        e.preventDefault();
+        App.post('/api/store/save', {
+            id: document.getElementById('sid').value,
+            create: document.getElementById('screate').value,
+            storeCode: document.getElementById('scode').value,
+            storeName: document.getElementById('sname').value,
+            city: document.getElementById('scity').value,
+            address: document.getElementById('saddress').value,
+            manager: document.getElementById('smanager').value,
+            phone: document.getElementById('sphone').value,
+            area: document.getElementById('sarea').value,
+            openDate: document.getElementById('sopen').value || null
+        }).then(function (r) {
+            if (r) {
+                App.toast('保存成功', 'ok');
+                setTimeout(function () { location.reload(); }, 500);
+            }
+        });
+        return false;
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act="edit"]');
+        if (!btn) {
+            return;
+        }
+        openEdit(btn.dataset.id, btn.dataset.code, btn.dataset.name, btn.dataset.city,
+            btn.dataset.address, btn.dataset.manager, btn.dataset.phone, btn.dataset.area);
+    });
+</script>
+</section>
+</body>
+</html>

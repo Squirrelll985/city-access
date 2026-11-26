@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('用户管理', ~{::section})}">
+<head><title>用户管理</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>维护系统账号、角色与所属门店，初始密码为 123456</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openCreate()">新增用户</button>
+    </div>
+
+    <div class="card-panel">
+        <form class="filter-bar" th:action="@{/user}" method="get">
+            <input type="text" class="form-control" name="kw" th:value="${kw}" placeholder="账号 / 姓名">
+            <button class="btn btn-primary btn-sm" type="submit">查询</button>
+            <a class="btn btn-light btn-sm" th:href="@{/user}">重置</a>
+        </form>
+    </div>
+
+    <div class="card-panel flat">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:60px">编号</th>
+                    <th style="width:120px">账号</th>
+                    <th style="width:100px">姓名</th>
+                    <th style="width:100px">角色</th>
+                    <th style="width:120px">所属门店</th>
+                    <th style="width:130px">联系电话</th>
+                    <th style="width:150px">最近登录</th>
+                    <th style="width:70px">状态</th>
+                    <th style="width:170px">操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${page.rows}">
+                    <td class="num" th:text="${u.id}">1</td>
+                    <td class="mono" th:text="${u.username}">admin</td>
+                    <td class="name-cell" th:text="${u.realName}">姓名</td>
+                    <td>
+                        <span class="tag tag-blue" th:if="${u.role == 'ADMIN'}">管理员</span>
+                        <span class="tag tag-green" th:if="${u.role == 'MANAGER'}">店长</span>
+                        <span class="tag tag-gray" th:if="${u.role == 'CLERK'}">店员</span>
+                    </td>
+                    <td th:text="${u.storeId == null ? '全部门店' : (u.storeId == 1 ? '中央大街店' : (u.storeId == 2 ? '学府路店' : (u.storeId == 3 ? '松北万达店' : (u.storeId == 4 ? '群力远大店' : '平房友协店'))))}">门店</td>
+                    <td th:text="${u.phone}">电话</td>
+                    <td th:text="${u.lastLoginTime == null ? '—' : #strings.substring(u.lastLoginTime, 0, 16)}">时间</td>
+                    <td>
+                        <span class="tag tag-green" th:if="${u.status == 1}">启用</span>
+                        <span class="tag tag-red" th:if="${u.status != 1}">停用</span>
+                    </td>
+                    <td>
+                        <button class="link-btn" data-act="edit"
+                                th:attr="data-id=${u.id},data-username=${u.username},data-realname=${u.realName},data-role=${u.role},data-store=${u.storeId == null ? 0 : u.storeId},data-phone=${u.phone}">编辑</button>
+                        <button class="link-btn ms-2" data-act="reset" th:attr="data-id=${u.id}">重置密码</button>
+                        <button class="link-btn danger ms-2" data-act="toggle" th:attr="data-id=${u.id}"
+                                th:text="${u.status == 1 ? '停用' : '启用'}">停用</button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(page.rows)}">
+                    <td colspan="9" class="empty">没有符合条件的用户</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager" th:if="${page.total > 0}">
+            <div>共 <span th:text="${page.total}">0</span> 条，第 <span th:text="${page.pageNum}">1</span> /
+                <span th:text="${page.pages}">1</span> 页
+            </div>
+            <div class="pages">
+                <a th:if="${page.pageNum > 1}" th:href="@{/user(page=${page.pageNum - 1}, size=${page.pageSize}, kw=${kw})}">上一页</a>
+                <span class="disabled" th:unless="${page.pageNum > 1}">上一页</span>
+                <a th:if="${page.pageNum < page.pages}" th:href="@{/user(page=${page.pageNum + 1}, size=${page.pageSize}, kw=${kw})}">下一页</a>
+                <span class="disabled" th:unless="${page.pageNum < page.pages}">下一页</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userTitle">新增用户</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="return saveUser(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="uid">
+                        <input type="hidden" id="ucreate" value="true">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">账号</label>
+                                <input class="form-control" id="uusername" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">姓名</label>
+                                <input class="form-control" id="urealname" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">角色</label>
+                                <select class="form-select" id="urole">
+                                    <option value="ADMIN">管理员</option>
+                                    <option value="MANAGER">店长</option>
+                                    <option value="CLERK">店员</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">所属门店</label>
+                                <select class="form-select" id="ustore">
+                                    <option value="0">全部门店</option>
+                                    <option th:each="s : ${stores}" th:value="${s.id}" th:text="${s.storeName}">门店</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">联系电话</label>
+                                <input class="form-control" id="uphone">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
+                        <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+    function openCreate() {
+        document.getElementById('userTitle').textContent = '新增用户';
+        document.getElementById('uid').value = '';
+        document.getElementById('ucreate').value = 'true';
+        document.getElementById('uusername').value = '';
+        document.getElementById('urealname').value = '';
+        document.getElementById('uphone').value = '';
+        document.getElementById('urole').value = 'MANAGER';
+        document.getElementById('ustore').value = '0';
+        new bootstrap.Modal(document.getElementById('userModal')).show();
+    }
+
+    function openEdit(id, username, realName, role, storeId, phone) {
+        document.getElementById('userTitle').textContent = '编辑用户';
+        document.getElementById('uid').value = id;
+        document.getElementById('ucreate').value = 'false';
+        document.getElementById('uusername').value = username;
+        document.getElementById('urealname').value = realName;
+        document.getElementById('urole').value = role;
+        document.getElementById('ustore').value = storeId;
+        document.getElementById('uphone').value = phone;
+        new bootstrap.Modal(document.getElementById('userModal')).show();
+    }
+
+    function saveUser(e) {
+        e.preventDefault();
+        var storeId = document.getElementById('ustore').value;
+        App.post('/api/user/save', {
+            id: document.getElementById('uid').value,
+            create: document.getElementById('ucreate').value,
+            username: document.getElementById('uusername').value,
+            realName: document.getElementById('urealname').value,
+            role: document.getElementById('urole').value,
+            storeId: storeId === '0' ? '' : storeId,
+            phone: document.getElementById('uphone').value
+        }).then(function (r) {
+            if (r) {
+                App.toast('保存成功', 'ok');
+                setTimeout(function () { location.reload(); }, 500);
+            }
+        });
+        return false;
+    }
+
+    function resetPwd(id) {
+        App.post('/api/user/reset/' + id).then(function (r) {
+            if (r) {
+                App.toast('密码已重置为 123456', 'ok');
+            }
+        });
+    }
+
+    function toggle(id) {
+        App.post('/api/user/status/' + id).then(function (r) {
+            if (r) {
+                App.toast('状态已更新', 'ok');
+                setTimeout(function () { location.reload(); }, 400);
+            }
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) {
+            return;
+        }
+        if (btn.dataset.act === 'edit') {
+            openEdit(btn.dataset.id, btn.dataset.username, btn.dataset.realname,
+                btn.dataset.role, btn.dataset.store, btn.dataset.phone);
+        } else if (btn.dataset.act === 'reset') {
+            resetPwd(btn.dataset.id);
+        } else if (btn.dataset.act === 'toggle') {
+            toggle(btn.dataset.id);
+        }
+    });
+</script>
+</section>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block title %}轮播图管理{% endblock %}
+{% block page_title %}轮播图管理{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head"><div><h2>首页轮播图</h2><p class="sub">第一张作为首页大图，建议尺寸 1900×900</p></div></div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>预览</th><th>标题</th><th>副标题</th><th>链接</th><th>排序</th><th>状态</th><th class="right">操作</th></tr></thead>
+      <tbody>
+        {% for b in banners %}
+        <tr>
+          <td><img src="{{ b.image }}" style="width:120px;height:62px;object-fit:cover" alt=""></td>
+          <td>{{ b.title }}</td>
+          <td class="t-sub">{{ b.subtitle }}</td>
+          <td class="t-sub">{{ b.link }}</td>
+          <td class="num">{{ b.sort }}</td>
+          <td>{% if b.is_active %}<span class="badge badge-green">启用</span>{% else %}<span class="badge badge-gray">停用</span>{% endif %}</td>
+          <td class="right">
+            <form method="post" action="{{ url_for('admin.banner_delete', bid=b.id) }}" data-confirm="确定删除这张轮播图吗？" style="display:inline">
+              <button class="btn btn-danger btn-sm" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><div><h2>新增轮播图</h2></div></div>
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    <div class="field">
+      <label>标题</label>
+      <input type="text" name="title" placeholder="如：春日花事">
+    </div>
+    <div class="field">
+      <label>副标题</label>
+      <input type="text" name="subtitle" placeholder="如：当季花材上新">
+    </div>
+    <div class="field">
+      <label>跳转链接</label>
+      <input type="text" name="link" value="/product/list" placeholder="/product/list">
+    </div>
+    <div class="field">
+      <label>排序</label>
+      <input type="number" name="sort" value="9">
+    </div>
+    <div class="field full">
+      <label>图片 *</label>
+      <input type="file" name="image" accept="image/*" required>
+    </div>
+    <div class="full">
+      <button class="btn btn-primary" type="submit">上传并添加</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

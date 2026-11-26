@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('工作台')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('home')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('工作台')}"></header>
+        <section class="content">
+
+            <div class="stat-row">
+                <div class="stat-card">
+                    <div class="t">在册教材品种</div>
+                    <div class="v"><span th:text="${stat.bookKinds}">0</span><small>种</small></div>
+                </div>
+                <div class="stat-card">
+                    <div class="t">库存总册数</div>
+                    <div class="v"><span th:text="${stat.stockTotal}">0</span><small>册</small></div>
+                </div>
+                <div class="stat-card">
+                    <div class="t">库存金额</div>
+                    <div class="v" th:text="${'￥' + #numbers.formatDecimal(stat.stockAmount, 1, 2)}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="t">进行中的订购单</div>
+                    <div class="v"><span th:text="${stat.openPurchase}">0</span><small>张</small></div>
+                </div>
+                <div class="stat-card warn">
+                    <div class="t">库存预警品种</div>
+                    <div class="v"><span th:text="${stat.warningKinds}">0</span><small>种</small></div>
+                </div>
+            </div>
+
+            <div class="col-2">
+                <div class="card">
+                    <h2>待办事项
+                        <span class="hint">教材科当前需要处理的工作</span>
+                    </h2>
+                    <table class="grid">
+                        <tbody>
+                        <tr>
+                            <td>待审核的教材领用单</td>
+                            <td class="num"><b th:text="${stat.waitAudit}">0</b> 张</td>
+                            <td class="num"><a th:href="@{/requisition/list(status='待审核')}">去审核</a></td>
+                        </tr>
+                        <tr>
+                            <td>已审核待发放的领用单</td>
+                            <td class="num"><b th:text="${stat.waitIssue}">0</b> 张</td>
+                            <td class="num"><a th:href="@{/outbound/issue}">去发放</a></td>
+                        </tr>
+                        <tr>
+                            <td>累计入库册数</td>
+                            <td class="num"><b th:text="${stat.totalIn}">0</b> 册</td>
+                            <td class="num"><a th:href="@{/inbound/list}">入库单</a></td>
+                        </tr>
+                        <tr>
+                            <td>累计发放册数</td>
+                            <td class="num"><b th:text="${stat.totalOut}">0</b> 册</td>
+                            <td class="num"><a th:href="@{/outbound/list}">出库单</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2>库存预警
+                        <span class="hint">库存数量低于下限的教材</span>
+                    </h2>
+                    <table class="grid">
+                        <thead>
+                        <tr>
+                            <th>教材名称</th>
+                            <th class="num">库存</th>
+                            <th class="num">下限</th>
+                            <th class="center">状态</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="w : ${warnings}">
+                            <td th:text="${w.book_name}">教材</td>
+                            <td class="num" th:text="${w.stock_qty}">0</td>
+                            <td class="num" th:text="${w.min_qty}">0</td>
+                            <td class="center">
+                                <span class="badge badge-red" th:text="${w.stock_state}">缺货</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-2">
+                <div class="card">
+                    <h2>最近入库</h2>
+                    <table class="grid">
+                        <thead>
+                        <tr>
+                            <th>入库单号</th>
+                            <th>日期</th>
+                            <th>出版社</th>
+                            <th class="num">册数</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${recentIn}">
+                            <td th:text="${r.in_no}">RK</td>
+                            <td th:text="${#dates.format(r.in_date, 'yyyy-MM-dd')}">2025-01-01</td>
+                            <td th:text="${r.pub_name}">出版社</td>
+                            <td class="num" th:text="${r.total_qty}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2>最近发放</h2>
+                    <table class="grid">
+                        <thead>
+                        <tr>
+                            <th>出库单号</th>
+                            <th>日期</th>
+                            <th>领用班级</th>
+                            <th class="num">册数</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${recentOut}">
+                            <td th:text="${r.out_no}">CK</td>
+                            <td th:text="${#dates.format(r.out_date, 'yyyy-MM-dd')}">2025-01-01</td>
+                            <td th:text="${r.class_name}">班级</td>
+                            <td class="num" th:text="${r.total_qty}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>发放量前五的教材</h2>
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th>教材名称</th>
+                        <th class="num">累计发放册数</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${topBooks}">
+                        <td th:text="${b.book_name}">教材</td>
+                        <td class="num" th:text="${b.qty}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="page-foot">江苏海洋大学计算机工程学院 · 数据库原理课程设计</div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

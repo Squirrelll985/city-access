@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:labsafety;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema-h2.sql
+      encoding: UTF-8
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+
+app:
+  seed:
+    enabled: true
+  vector:
+    dir: ./data/demo-vector-index
+    similarity-threshold: 0.16
+    rebuild-on-start: true
+  security:
+    use-redis-blacklist: false
+
+logging:
+  level:
+    com.labsafety.qa: DEBUG

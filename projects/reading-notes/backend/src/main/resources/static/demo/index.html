@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>墨读 · 读书笔记管理系统</title>
+  <meta name="description" content="墨读——把读过的书，留成自己的句子。读书笔记浏览、记录、点赞与收藏。">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" data-view="feed" aria-label="回到首页">
+      <span class="brand-mark">墨</span>
+      <span class="brand-copy">
+        <strong>墨读</strong>
+        <small>READING NOTES</small>
+      </span>
+    </button>
+
+    <nav class="nav" aria-label="主导航">
+      <button class="nav-link active" data-view="feed">发现</button>
+      <button class="nav-link" data-view="favorites">收藏</button>
+      <button class="nav-link" data-view="mine">我的笔记</button>
+    </nav>
+
+    <div class="top-actions">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="searchInput" type="search" placeholder="搜索书名、作者或笔记" aria-label="搜索笔记">
+      </label>
+      <button class="user-btn" id="userBtn" aria-label="账号">
+        <span class="user-avatar" id="userAvatar">登</span>
+        <span class="user-name" id="userName">登录</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span>READING NOTES · 读书笔记管理系统</div>
+      <h1>把读过的书，<br><em>留成自己的句子。</em></h1>
+      <p class="hero-desc">摘抄打动你的段落，写下只属于你的感受。让每一次阅读，都有回声。</p>
+      <div class="hero-actions">
+        <button class="btn primary" data-action="new-note">开始写笔记<span class="arrow">→</span></button>
+        <button class="btn ghost" data-action="scroll-feed">看看大家在读什么</button>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-item"><strong id="statNotes">—</strong><span>篇公开笔记</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-item"><strong id="statCategories">—</strong><span>个阅读分类</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-item"><strong id="statLikes">—</strong><span>次共鸣</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="cover-stack">
+        <div class="stack-glow"></div>
+        <img class="stack-cover c1" src="/covers/bainian.jpg" alt="">
+        <img class="stack-cover c2" src="/covers/santi.jpg" alt="">
+        <img class="stack-cover c3" src="/covers/huozhe.jpg" alt="">
+        <div class="quote-chip">
+          <span class="quote-mark">“</span>
+          真正重要的东西，<br>用眼睛是看不见的。
+          <small>《小王子》</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="workspace" id="feedSection">
+    <aside class="filters">
+      <div class="filter-block">
+        <h3>浏览分类</h3>
+        <div class="category-list" id="categoryList"></div>
+      </div>
+      <div class="filter-block">
+        <h3>排序</h3>
+        <div class="sort-list" id="sortList">
+          <button class="sort-btn active" data-sort="latest">最新发布</button>
+          <button class="sort-btn" data-sort="hot">最多共鸣</button>
+          <button class="sort-btn" data-sort="views">最多阅读</button>
+        </div>
+      </div>
+      <div class="filter-quote">
+        <span>“</span>
+        <p>阅读是一座随身携带的避难所。</p>
+        <small>—— 毛姆</small>
+      </div>
+    </aside>
+
+    <div class="feed">
+      <div class="feed-head">
+        <div>
+          <p class="section-kicker" id="viewKicker">DISCOVER · 发现</p>
+          <h2 id="viewTitle">正在发生</h2>
+        </div>
+        <div class="feed-tools">
+          <span id="resultCount" class="result-count">—</span>
+          <button class="btn small primary" data-action="new-note">＋ 写笔记</button>
+        </div>
+      </div>
+
+      <div class="note-grid" id="noteGrid" aria-live="polite"></div>
+
+      <div class="empty hidden" id="emptyState">
+        <div class="empty-mark">书</div>
+        <h3 id="emptyTitle">这里还没有内容</h3>
+        <p id="emptyText">换个关键词，或者写下第一篇笔记吧。</p>
+        <button class="btn primary" data-action="new-note">写第一篇笔记</button>
+      </div>
+
+      <div class="pager" id="pager"></div>
+    </div>
+
+    <aside class="rail">
+      <div class="rail-card">
+        <div class="rail-head">
+          <h3>共鸣榜</h3>
+          <span>本周</span>
+        </div>
+        <ol class="hot-list" id="hotList"></ol>
+      </div>
+      <div class="rail-card soft">
+        <h3>关于墨读</h3>
+        <p>一个前后端分离的读书笔记系统。Spring Boot + MyBatis + MySQL 提供接口，鸿蒙 ArkTS 与 Web 双端呈现。</p>
+        <div class="tech-tags">
+          <span>Spring Boot</span><span>MyBatis</span><span>MySQL</span><span>ArkTS</span>
+        </div>
+      </div>
+      <div class="rail-card mini">
+        <span class="mini-label">今日一句</span>
+        <p>“我们读书，然后就不孤单。”</p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <span class="footer-mark">墨</span>
+    <span>墨读 · 读书笔记管理系统</span>
+  </div>
+  <p>HarmonyOS ArkTS × Spring Boot × MyBatis × MySQL</p>
+</footer>
+
+<!-- 登录 / 注册 -->
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div class="auth-head">
+      <span class="brand-mark large">墨</span>
+      <div>
+        <h2 id="authTitle">欢迎回到墨读</h2>
+        <p>把喜欢的句子，好好收起来。</p>
+      </div>
+    </div>
+    <div class="auth-tabs" id="authTabs">
+      <button class="active" data-auth-mode="login">登录</button>
+      <button data-auth-mode="register">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label class="field hidden" id="nicknameField">
+        <span>昵称（选填）</span>
+        <input id="authNickname" type="text" maxlength="20" placeholder="想让别人怎么称呼你" autocomplete="nickname">
+      </label>
+      <label class="field">
+        <span>账号</span>
+        <input id="authUsername" type="text" maxlength="20" placeholder="3-20 位字母、数字或下划线" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="authPassword" type="password" maxlength="20" placeholder="至少 6 位" autocomplete="current-password" required>
+      </label>
+      <label class="field hidden" id="confirmField">
+        <span>确认密码</span>
+        <input id="authConfirm" type="password" maxlength="20" placeholder="再输入一次密码" autocomplete="new-password">
+      </label>
+      <p class="form-error" id="authError"></p>
+      <button class="btn primary full" type="submit" id="authSubmit">登 录</button>
+    </form>
+    <button class="demo-link" id="demoFill">填入演示账号 demo / 123456</button>
+    <p class="auth-foot">登录即代表你愿意和墨读一起，认真读完下一本书。</p>
+  </div>
+</div>
+
+<!-- 笔记详情 -->
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel detail-panel" role="dialog" aria-modal="true">
+    <button class="modal-close light" data-close aria-label="关闭">×</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- 编辑器 -->
+<div class="modal" id="editorModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel editor-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div class="editor-head">
+      <p class="section-kicker">WRITE · 写笔记</p>
+      <h2 id="editorTitle">写一篇读书笔记</h2>
+    </div>
+    <form id="editorForm" novalidate>
+      <div class="editor-grid">
+        <div class="editor-side">
+          <div class="editor-cover" id="editorCoverPreview"></div>
+          <label class="field">
+            <span>封面地址（选填）</span>
+            <input id="editCover" type="text" placeholder="https://… 或 /covers/xxx.jpg">
+          </label>
+          <div class="cover-presets" id="coverPresets"></div>
+          <p class="hint">不选封面也没关系，会自动生成一张以书名首字为主题的封面。</p>
+        </div>
+        <div class="editor-fields">
+          <label class="field">
+            <span>标题</span>
+            <input id="editTitle" type="text" maxlength="100" placeholder="一句话概括这篇笔记" required>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>书名</span>
+              <input id="editBook" type="text" maxlength="100" placeholder="正在读哪一本书" required>
+            </label>
+            <label class="field">
+              <span>书籍作者</span>
+              <input id="editAuthor" type="text" maxlength="64" placeholder="作者姓名">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>分类</span>
+              <select id="editCategory"></select>
+            </label>
+            <div class="field">
+              <span>评分</span>
+              <div class="rating-input" id="ratingInput" role="radiogroup" aria-label="评分"></div>
+            </div>
+          </div>
+          <label class="field">
+            <span>标签（用逗号分隔）</span>
+            <input id="editTags" type="text" maxlength="100" placeholder="成长,孤独,重读">
+          </label>
+          <label class="field">
+            <span>摘要（选填，不填将自动截取正文）</span>
+            <textarea id="editSummary" maxlength="300" rows="2" placeholder="用一两句话留下初读的印象"></textarea>
+          </label>
+          <label class="field">
+            <span>正文</span>
+            <textarea id="editContent" class="content-area" maxlength="20000" rows="10" placeholder="摘抄、感想、疑问……都可以写在这里" required></textarea>
+          </label>
+          <label class="switch">
+            <input id="editPublic" type="checkbox" checked>
+            <span class="switch-track"><span></span></span>
+            <span class="switch-text">公开这篇笔记 <small>关闭后仅自己可见</small></span>
+          </label>
+          <p class="form-error" id="editorError"></p>
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button type="button" class="btn ghost" data-close>取消</button>
+        <button type="submit" class="btn primary" id="editorSubmit">发布笔记</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 个人中心 -->
+<div class="modal" id="profileModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel profile-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div id="profileBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

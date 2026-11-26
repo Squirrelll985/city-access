@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生信息管理 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    /* 页面状态：查询条件与分页信息 */
+    let state = { page: 1, size: 10, keyword: '', classId: '', gender: '', status: '' };
+    let classList = [];
+    let editingId = null;
+
+    (async function () {
+        await boot('admin', 'student', '学生信息管理');
+        classList = await api('/api/admin/classes/all');
+        initLayout();
+        loadData();
+    })();
+
+    /* ---------------- 页面骨架 ---------------- */
+    function initLayout() {
+        const classOptions = classList.map(c =>
+            `<option value="${c.id}">${esc(c.className)}</option>`).join('');
+
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>学生信息管理</h2>
+                <p>维护学生档案信息，支持按学号、姓名、班级等条件查询，可新增、修改、删除与导出。</p>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input wide" id="kw" placeholder="输入学号 / 姓名 / 电话查询">
+                        <select class="select" id="fClass">
+                            <option value="">全部班级</option>${classOptions}
+                        </select>
+                        <select class="select" id="fGender">
+                            <option value="">全部性别</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                        <select class="select" id="fStatus">
+                            <option value="">全部学籍状态</option>
+                            <option value="1">在读</option>
+                            <option value="2">休学</option>
+                            <option value="3">毕业</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn btn-ghost" onclick="doReset()">重置</button>
+                    </div>
+                </div>
+
+                <div class="card-head" style="border-top:1px solid var(--border)">
+                    <h3 style="font-size:14px">学生列表</h3>
+                    <div class="toolbar">
+                        <button class="btn btn-ghost btn-sm" onclick="exportCsv()">导出数据</button>
+                        <button class="btn btn-primary btn-sm" onclick="openForm()">+ 新增学生</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>性别</th>
+                            <th>班级</th>
+                            <th>联系电话</th>
+                            <th>入学日期</th>
+                            <th>学籍状态</th>
+                            <th style="width:130px">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    /* ---------------- 数据加载 ---------------- */
+    async function loadData() {
+        const params = new URLSearchParams({
+            page: state.page, size: state.size,
+            keyword: state.keyword, classId: state.classId,
+            gender: state.gender, status: state.status
+        });
+        const result = await api('/api/admin/students?' + params.toString());
+        const tbody = document.getElementById('tbody');
+        if (!result.list || result.list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9"><div class="empty">没有查询到学生信息</div></td></tr>`;
+        } else {
+            tbody.innerHTML = result.list.map((s, i) => `
+                <tr>
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td class="mono">${esc(s.studentNo)}</td>
+                    <td>${esc(s.name)}</td>
+                    <td>${esc(s.gender)}</td>
+                    <td>${esc(s.className || '—')}</td>
+                    <td class="mono">${esc(s.phone || '—')}</td>
+                    <td class="mono">${fmtDate(s.enrollDate)}</td>
+                    <td>${statusBadge(s.status)}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="openForm(${s.id})">编辑</button>
+                            <button class="btn btn-danger btn-sm" onclick="removeItem(${s.id}, '${esc(s.name)}')">删除</button>
+                        </div>
+                    </td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML =
+            pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.classId = document.getElementById('fClass').value;
+        state.gender = document.getElementById('fGender').value;
+        state.status = document.getElementById('fStatus').value;
+        state.page = 1;
+        loadData();
+    }
+
+    function doReset() {
+        document.getElementById('kw').value = '';
+        document.getElementById('fClass').value = '';
+        document.getElementById('fGender').value = '';
+        document.getElementById('fStatus').value = '';
+        state = { page: 1, size: 10, keyword: '', classId: '', gender: '', status: '' };
+        loadData();
+    }
+
+    /* ---------------- 新增 / 编辑表单 ---------------- */
+    async function openForm(id) {
+        editingId = id || null;
+        let s = { gender: '男', status: 1, classId: classList.length ? classList[0].id : '' };
+        if (id) {
+            s = await api('/api/admin/students/' + id);
+        }
+        const classOptions = classList.map(c =>
+            `<option value="${c.id}" ${s.classId === c.id ? 'selected' : ''}>${esc(c.className)}</option>`).join('');
+
+        const body = `
+            <form id="studentForm" autocomplete="off">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>学号<span class="req">*</span></label>
+                        <input class="input" name="studentNo" value="${esc(s.studentNo)}" maxlength="12"
+                               placeholder="8-12位数字">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>姓名<span class="req">*</span></label>
+                        <input class="input" name="name" value="${esc(s.name)}" maxlength="20">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>性别<span class="req">*</span></label>
+                        <select class="select" name="gender">
+                            <option value="男" ${s.gender === '男' ? 'selected' : ''}>男</option>
+                            <option value="女" ${s.gender === '女' ? 'selected' : ''}>女</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>出生日期</label>
+                        <input class="input" type="date" name="birthday" value="${fmtDate(s.birthday) === '—' ? '' : fmtDate(s.birthday)}">
+                    </div>
+                    <div class="field">
+                        <label>所属班级<span class="req">*</span></label>
+                        <select class="select" name="classId">${classOptions}</select>
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>学籍状态</label>
+                        <select class="select" name="status">
+                            <option value="1" ${s.status === 1 ? 'selected' : ''}>在读</option>
+                            <option value="2" ${s.status === 2 ? 'selected' : ''}>休学</option>
+                            <option value="3" ${s.status === 3 ? 'selected' : ''}>毕业</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>联系电话</label>
+                        <input class="input" name="phone" value="${esc(s.phone)}" maxlength="11"
+                               placeholder="11位手机号">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>电子邮箱</label>
+                        <input class="input" name="email" value="${esc(s.email)}" maxlength="60">
+                        <div class="err"></div>
+                    </div>
+                    <div class="field">
+                        <label>入学日期</label>
+                        <input class="input" type="date" name="enrollDate" value="${fmtDate(s.enrollDate) === '—' ? '' : fmtDate(s.enrollDate)}">
+                    </div>
+                    <div class="field">
+                        <label>家庭住址</label>
+                        <input class="input" name="address" value="${esc(s.address)}" maxlength="120">
+                    </div>
+                    <div class="field full">
+                        <label>备注</label>
+                        <textarea class="textarea" name="remark" maxlength="200"
+                                  style="min-height:64px">${esc(s.remark)}</textarea>
+                    </div>
+                </div>
+            </form>`;
+
+        const mask = openModal(id ? '编辑学生信息' : '新增学生信息', body,
+            `<button class="btn btn-ghost" onclick="closeModal()">取消</button>
+             <button class="btn btn-primary" id="saveBtn">保存</button>`);
+
+        mask.querySelector('#saveBtn').onclick = saveForm;
+    }
+
+    async function saveForm() {
+        const form = document.getElementById('studentForm');
+        clearFieldErrors(form);
+        const data = formData(form);
+
+        // 前端校验（服务端也会再次校验，双重保险）
+        let valid = true;
+        if (!/^[0-9]{8,12}$/.test(data.studentNo || '')) {
+            showFieldError(form.querySelector('[name=studentNo]'), '学号应为8-12位数字');
+            valid = false;
+        }
+        if (!data.name) {
+            showFieldError(form.querySelector('[name=name]'), '请输入姓名');
+            valid = false;
+        }
+        if (data.phone && !/^1[3-9]\d{9}$/.test(data.phone)) {
+            showFieldError(form.querySelector('[name=phone]'), '手机号格式不正确');
+            valid = false;
+        }
+        if (data.email && !/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(data.email)) {
+            showFieldError(form.querySelector('[name=email]'), '邮箱格式不正确');
+            valid = false;
+        }
+        if (!valid) return;
+
+        data.status = Number(data.status);
+        const btn = document.getElementById('saveBtn');
+        btn.disabled = true;
+        try {
+            if (editingId) {
+                data.id = editingId;
+                await api('/api/admin/students/' + editingId, { method: 'PUT', body: data });
+                toast('学生信息修改成功', 'success');
+            } else {
+                await api('/api/admin/students', { method: 'POST', body: data });
+                toast('学生信息添加成功，初始登录密码为 123456', 'success');
+            }
+            closeModal();
+            loadData();
+        } catch (e) {
+            /* 错误提示已在 api() 中统一处理 */
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    /* ---------------- 删除 ---------------- */
+    async function removeItem(id, name) {
+        const ok = await confirmDialog(`确定删除学生「${name}」吗？该学生的成绩记录与登录账号也会一并删除，且无法恢复。`);
+        if (!ok) return;
+        await api('/api/admin/students/' + id, { method: 'DELETE' });
+        toast('删除成功', 'success');
+        loadData();
+    }
+
+    /* ---------------- 导出 ---------------- */
+    function exportCsv() {
+        const params = new URLSearchParams({
+            keyword: state.keyword, classId: state.classId,
+            gender: state.gender, status: state.status
+        });
+        window.location.href = '/api/admin/export/students?' + params.toString();
+    }
+</script>
+</body>
+</html>

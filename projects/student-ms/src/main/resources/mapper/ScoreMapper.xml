@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 成绩信息 SQL 映射文件 -->
+<mapper namespace="com.example.sims.mapper.ScoreMapper">
+
+    <!-- 成绩列表需要同时显示学生、班级、课程信息，因此使用多表连接查询 -->
+    <sql id="joinSql">
+        FROM score sc
+        INNER JOIN student st ON sc.student_id = st.id
+        INNER JOIN class_info cl ON st.class_id = cl.id
+        INNER JOIN course co ON sc.course_id = co.id
+    </sql>
+
+    <sql id="queryFilter">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (st.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR st.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR co.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="classId != null">
+                AND st.class_id = #{classId}
+            </if>
+            <if test="courseId != null">
+                AND sc.course_id = #{courseId}
+            </if>
+            <if test="term != null and term != ''">
+                AND sc.term = #{term}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.example.sims.entity.Score">
+        SELECT sc.id, sc.student_id, sc.course_id, sc.term, sc.score, sc.exam_time, sc.remark, sc.create_time,
+               st.student_no, st.name AS student_name, cl.class_name,
+               co.course_no, co.course_name, co.credit, co.teacher
+        <include refid="joinSql"/>
+        <include refid="queryFilter"/>
+        ORDER BY sc.term DESC, st.student_no ASC, co.course_no ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*)
+        <include refid="joinSql"/>
+        <include refid="queryFilter"/>
+    </select>
+
+    <select id="findById" resultType="com.example.sims.entity.Score">
+        SELECT sc.id, sc.student_id, sc.course_id, sc.term, sc.score, sc.exam_time, sc.remark, sc.create_time,
+               st.student_no, st.name AS student_name, cl.class_name,
+               co.course_no, co.course_name, co.credit, co.teacher
+        <include refid="joinSql"/>
+        WHERE sc.id = #{id}
+    </select>
+
+    <select id="findByUnique" resultType="com.example.sims.entity.Score">
+        SELECT id, student_id, course_id, term, score, exam_time, remark, create_time
+        FROM score
+        WHERE student_id = #{studentId} AND course_id = #{courseId} AND term = #{term}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.example.sims.entity.Score"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO score (student_id, course_id, term, score, exam_time, remark, create_time)
+        VALUES (#{studentId}, #{courseId}, #{term}, #{score}, #{examTime}, #{remark}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.example.sims.entity.Score">
+        UPDATE score
+        SET student_id = #{studentId},
+            course_id = #{courseId},
+            term = #{term},
+            score = #{score},
+            exam_time = #{examTime},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM score WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByStudentId">
+        DELETE FROM score WHERE student_id = #{studentId}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM score
+    </select>
+
+    <select id="countByCourse" resultType="long">
+        SELECT COUNT(*) FROM score WHERE course_id = #{courseId}
+    </select>
+
+    <select id="findByStudentId" resultType="com.example.sims.entity.Score">
+        SELECT sc.id, sc.student_id, sc.course_id, sc.term, sc.score, sc.exam_time, sc.remark, sc.create_time,
+               co.course_no, co.course_name, co.credit, co.teacher
+        <include refid="joinSql"/>
+        WHERE sc.student_id = #{studentId}
+        <if test="term != null and term != ''">
+            AND sc.term = #{term}
+        </if>
+        ORDER BY sc.term DESC, co.course_no ASC
+    </select>
+
+    <select id="listTerms" resultType="string">
+        SELECT DISTINCT term FROM score ORDER BY term DESC
+    </select>
+
+    <!-- 各课程平均分，用于统计图表 -->
+    <select id="avgByCourse" resultType="java.util.Map">
+        SELECT co.course_name AS name,
+               ROUND(AVG(sc.score), 1) AS value,
+               COUNT(*) AS total
+        FROM score sc
+        INNER JOIN course co ON sc.course_id = co.id
+        GROUP BY co.id, co.course_name, co.course_no
+        ORDER BY co.course_no ASC
+    </select>
+
+    <!-- 成绩分数段分布，一次查询返回各分数段人数 -->
+    <select id="scoreDistribution" resultType="java.util.Map">
+        SELECT COUNT(*) AS total,
+               SUM(CASE WHEN score &lt; 60 THEN 1 ELSE 0 END) AS failCount,
+               SUM(CASE WHEN score &gt;= 60 AND score &lt; 70 THEN 1 ELSE 0 END) AS passCount,
+               SUM(CASE WHEN score &gt;= 70 AND score &lt; 80 THEN 1 ELSE 0 END) AS mediumCount,
+               SUM(CASE WHEN score &gt;= 80 AND score &lt; 90 THEN 1 ELSE 0 END) AS goodCount,
+               SUM(CASE WHEN score &gt;= 90 THEN 1 ELSE 0 END) AS excellentCount
+        FROM score
+    </select>
+
+    <select id="countFailByStudent" resultType="long">
+        SELECT COUNT(*) FROM score WHERE student_id = #{studentId} AND score &lt; 60
+    </select>
+
+    <select id="sumPassedCredit" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(co.credit), 0)
+        FROM score sc
+        INNER JOIN course co ON sc.course_id = co.id
+        WHERE sc.student_id = #{studentId} AND sc.score &gt;= 60
+    </select>
+
+    <select id="avgByStudent" resultType="java.math.BigDecimal">
+        SELECT COALESCE(ROUND(AVG(score), 1), 0) FROM score WHERE student_id = #{studentId}
+    </select>
+
+</mapper>

@@ -1,0 +1,82 @@
+<view class="page feedback-page">
+  <view class="head-note">
+    <view class="head-title">让自习室更好一点</view>
+    <view class="head-sub">设施损坏、环境问题或使用建议，都可以在这里告诉管理员。</view>
+  </view>
+
+  <view class="form-card card">
+    <view class="form-label">反馈类型</view>
+    <view class="category-row">
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        class="category {{category === item ? 'active' : ''}}"
+        data-value="{{item}}"
+        bindtap="chooseCategory"
+      >{{item}}</view>
+    </view>
+
+    <view class="form-label room-label">相关自习室</view>
+    <picker mode="selector" range="{{roomOptions}}" value="{{roomIndex}}" bindchange="changeRoom">
+      <view class="room-picker">
+        <text>{{roomOptions[roomIndex]}}</text>
+        <text class="picker-arrow">⌄</text>
+      </view>
+    </picker>
+
+    <view class="form-label content-label">问题描述</view>
+    <view class="textarea-wrap">
+      <textarea
+        class="content-input"
+        value="{{content}}"
+        maxlength="300"
+        placeholder="请描述具体情况，例如位置、设备状态，方便管理员处理。"
+        bindinput="handleContent"
+        auto-height="{{false}}"
+      ></textarea>
+      <view class="word-count">{{content.length}} / 300</view>
+    </view>
+
+    <view class="form-label">联系方式（选填）</view>
+    <input class="contact-input" value="{{contact}}" maxlength="30" placeholder="手机号或微信号，便于回复" bindinput="handleContact" />
+
+    <view wx:if="{{error}}" class="form-error">{{error}}</view>
+    <button class="btn btn-primary submit-btn" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">{{submitting ? '正在提交…' : '提交反馈'}}</button>
+  </view>
+
+  <view class="section-head">
+    <view>
+      <view class="title">我的反馈</view>
+      <view class="sub">管理员回复后状态会同步更新</view>
+    </view>
+    <view class="count-text">{{list.length}} 条</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card skeleton-card">
+    <view class="skeleton-line short"></view>
+    <view class="skeleton-line"></view>
+  </view>
+
+  <view wx:else class="feedback-list">
+    <view class="feedback-card card" wx:for="{{list}}" wx:key="id">
+      <view class="feedback-top">
+        <view class="feedback-category">{{item.category}}</view>
+        <view class="tag {{item.statusClass}}">{{item.statusText}}</view>
+      </view>
+      <view class="feedback-room">{{item.roomName}}</view>
+      <view class="feedback-content">{{item.content}}</view>
+      <view wx:if="{{item.reply}}" class="reply-box">
+        <view class="reply-title">管理员回复</view>
+        <view class="reply-text">{{item.reply}}</view>
+      </view>
+      <view class="feedback-foot">{{item.timeText}} 提交<text wx:if="{{item.replyTime}}"> · {{item.replyTime}} 回复</text></view>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="empty card">
+      <text class="empty-mark">言</text>
+      <text class="empty-title">还没有提交过反馈</text>
+      <text>发现自习室的问题时，可以在这里留言。</text>
+    </view>
+  </view>
+  <view class="safe-bottom"></view>
+</view>

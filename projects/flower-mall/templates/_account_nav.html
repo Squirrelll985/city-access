@@ -1,0 +1,12 @@
+<aside class="account-nav">
+  <div class="account-user">
+    <div class="account-avatar is-text">{{ (current_user.nickname or current_user.username)[0] }}</div>
+    <h3>{{ current_user.nickname or current_user.username }}</h3>
+    <p>{{ current_user.phone }}</p>
+  </div>
+  <a href="{{ url_for('shop.profile') }}" class="{{ 'is-on' if active == 'profile' }}">个人资料</a>
+  <a href="{{ url_for('shop.orders') }}" class="{{ 'is-on' if active == 'orders' }}">我的订单</a>
+  <a href="{{ url_for('shop.favorites') }}" class="{{ 'is-on' if active == 'favorites' }}">我的收藏</a>
+  <a href="{{ url_for('shop.address') }}" class="{{ 'is-on' if active == 'address' }}">收货地址</a>
+  <a href="{{ url_for('auth.logout') }}">退出登录</a>
+</aside>

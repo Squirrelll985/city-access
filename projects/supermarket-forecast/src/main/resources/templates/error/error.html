@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>操作提示</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="d-flex align-items-center justify-content-center" style="min-height:100vh">
+    <div class="card-panel text-center" style="max-width:420px;padding:36px 40px">
+        <div style="font-size:34px;color:#f59e0b;line-height:1">!</div>
+        <h2 style="font-size:16px;margin:16px 0 8px">操作未能完成</h2>
+        <p class="text-secondary" style="font-size:13px" th:text="${message}">系统繁忙，请稍后重试</p>
+        <a class="btn btn-primary btn-sm mt-2" th:href="@{/}">返回首页</a>
+    </div>
+</div>
+</body>
+</html>

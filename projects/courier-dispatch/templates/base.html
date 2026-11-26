@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}圆通快递配送信息系统{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <b>圆通配送信息系统</b>
+      <span>YTO DELIVERY MIS v1.0</span>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint=='dashboard' }}"><span class="ico">▤</span>运营看板</a>
+      <a href="{{ url_for('waybills') }}" class="{{ 'on' if request.endpoint in ['waybills','waybill_detail'] }}"><span class="ico">▦</span>运单管理</a>
+      <a href="{{ url_for('waybill_new') }}" class="{{ 'on' if request.endpoint=='waybill_new' }}"><span class="ico">＋</span>运单录入</a>
+      <a href="{{ url_for('tasks') }}" class="{{ 'on' if request.endpoint in ['tasks','task_detail'] }}"><span class="ico">⇄</span>配送调度</a>
+      <a href="{{ url_for('reports') }}" class="{{ 'on' if request.endpoint=='reports' }}"><span class="ico">◔</span>统计分析</a>
+      <a href="{{ url_for('m_tasks') }}" target="_blank"><span class="ico">▢</span>配送员 APP</a>
+    </nav>
+    <div class="side-foot">课程设计演示版<br>物流工程 2023 级</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <h1>{% block h1 %}{% endblock %}</h1>
+      <div class="who">
+        <span>{{ user.name }}（{{ '运营管理' if user.role in ['03','01'] else '配送员' }}）</span>
+        <span class="avatar">{{ user.name[:1] }}</span>
+        <a href="{{ url_for('logout') }}" class="muted">退出</a>
+      </div>
+    </header>
+    <div class="content">
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      {% block body %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

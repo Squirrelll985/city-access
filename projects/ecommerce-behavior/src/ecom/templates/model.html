@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block heading %}模型评估{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="panel">
+    <h3>购买预测多模型对比</h3>
+    <div class="hint">测试集指标，模型按 AUC 降序排列</div>
+    <img src="/static/fig_buy_model_comparison.png" alt="购买预测模型对比">
+  </div>
+  <div class="panel">
+    <h3>流失预测多模型对比</h3>
+    <div class="hint">类别不平衡明显时，Recall 与 AUC 更具参考意义</div>
+    <img src="/static/fig_churn_model_comparison.png" alt="流失预测模型对比">
+  </div>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>购买预测指标表</h3>
+    <table>
+      <tr><th>模型</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">AUC</th></tr>
+      {% for r in buy_metrics %}
+      <tr><td>{{ r['模型'] }}</td><td class="num">{{ r['Precision'] }}</td><td class="num">{{ r['Recall'] }}</td>
+          <td class="num">{{ r['F1'] }}</td><td class="num">{{ r['AUC'] }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h3>流失预测指标表</h3>
+    <table>
+      <tr><th>模型</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">AUC</th></tr>
+      {% for r in churn_metrics %}
+      <tr><td>{{ r['模型'] }}</td><td class="num">{{ r['Precision'] }}</td><td class="num">{{ r['Recall'] }}</td>
+          <td class="num">{{ r['F1'] }}</td><td class="num">{{ r['AUC'] }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="panel">
+  <h3>超参数搜索与不平衡处理</h3>
+  <div class="hint">网格搜索以五折交叉验证 AUC 为目标；不平衡策略在随机森林上对比</div>
+  <table>
+    <tr><th>策略</th><th class="num">CV_AUC</th><th class="num">CV_F1</th>
+        <th class="num">测试集AUC</th><th class="num">测试集F1</th><th class="num">测试集Recall</th></tr>
+    {% for r in imbalance %}
+    <tr><td>{{ r['策略'] }}</td><td class="num">{{ r['CV_AUC'] }}</td><td class="num">{{ r['CV_F1'] }}</td>
+        <td class="num">{{ r['测试集AUC'] }}</td><td class="num">{{ r['测试集F1'] }}</td>
+        <td class="num">{{ r['测试集Recall'] }}</td></tr>
+    {% endfor %}
+  </table>
+  <div class="kpi-note" style="margin-top:12px;">
+    购买预测最优参数：{{ buy.get('调参', {}).get('随机森林', {}).get('最优参数', {}) }}；
+    XGBoost：{{ buy.get('调参', {}).get('XGBoost', {}).get('最优参数', {}) }}。
+  </div>
+</div>
+{% endblock %}

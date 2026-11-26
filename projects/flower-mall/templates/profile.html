@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}个人资料 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="account-layout">
+    {% with active = 'profile' %}{% include "_account_nav.html" %}{% endwith %}
+
+    <section>
+      <div class="section-head" style="margin-bottom:26px">
+        <div><h2 style="font-size:25px">个人资料</h2></div>
+      </div>
+
+      <div class="account-stat">
+        <div class="stat-box"><strong>{{ stat.orders }}</strong><span>历史订单</span></div>
+        <div class="stat-box"><strong>{{ stat.favorites }}</strong><span>收藏花礼</span></div>
+        <div class="stat-box"><strong>{{ stat.reviews }}</strong><span>发表评价</span></div>
+      </div>
+
+      <div class="panel">
+        <form method="post" class="form-grid">
+          <div class="field">
+            <label>登录账号</label>
+            <input type="text" value="{{ current_user.username }}" disabled>
+          </div>
+          <div class="field">
+            <label>昵称</label>
+            <input type="text" name="nickname" value="{{ current_user.nickname or '' }}" placeholder="怎么称呼你">
+          </div>
+          <div class="field">
+            <label>手机号</label>
+            <input type="tel" name="phone" value="{{ current_user.phone or '' }}">
+          </div>
+          <div class="field">
+            <label>邮箱</label>
+            <input type="email" name="email" value="{{ current_user.email or '' }}">
+          </div>
+          <div class="field">
+            <label>性别</label>
+            <select name="gender">
+              {% for g in ['保密', '女', '男'] %}
+              <option value="{{ g }}" {{ 'selected' if current_user.gender == g }}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>注册时间</label>
+            <input type="text" value="{{ current_user.created_at|date }}" disabled>
+          </div>
+          <div class="full">
+            <button class="btn btn-primary" type="submit">保存修改</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>账号安全</span></div>
+        <p style="font-size:13px;color:var(--muted);line-height:2">
+          登录密码建议每半年更换一次。如需修改密码或注销账号，可联系客服 {{ shop_phone }} 处理。<br>
+          本账号下的订单记录、收货地址与收藏会一直保留。
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

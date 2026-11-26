@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="云栖山舍六间山居客房：山景大床房、庭院大床房、亲子套房与露台套房，查看面积、床型与房价。">
+  <title>山居客房｜云栖山舍</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    /* 客房页内部样式：头图取景与房型卡片间距 */
+    .page-hero__bg img { object-position: center 54%; }
+    .rooms-story { border-bottom: 1px solid var(--line); }
+    .room-list { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header site-header--solid" data-header>
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="云栖山舍首页">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1">
+            <path d="M3.5 23.5 12.5 8l6 10 4-6 6 11.5Z"/>
+            <path d="M3.5 27.5h25"/>
+            <circle cx="24" cy="7" r="2.2"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand__name">云栖山舍</span>
+          <span class="brand__sub">YUNQI RETREAT</span>
+        </span>
+      </a>
+      <nav class="main-nav" id="siteNav" data-nav aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="rooms.html" class="is-active" aria-current="page">客房</a>
+        <a href="dining.html">餐桌</a>
+        <a href="experiences.html">体验</a>
+        <a href="booking.html">预订</a>
+        <a href="contact.html">联系</a>
+      </nav>
+      <a class="nav-book" href="booking.html">即刻预订 <span aria-hidden="true">→</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="page-hero__bg">
+        <img src="assets/images/stay-cloud.jpg" alt="" fetchpriority="high">
+      </div>
+      <div class="wrap page-hero__inner">
+        <p class="page-hero__crumb"><a href="index.html">首页</a><span>/</span><span>客房</span></p>
+        <h1 class="page-hero__title">把山色，<br>住进<em>房间里</em>。</h1>
+        <p class="page-hero__desc">六间客房，六种朝向。有人为了清晨的云来，有人只想在浴缸里看一场雨。</p>
+      </div>
+      <span class="page-hero__line" aria-hidden="true"></span>
+      <span class="page-hero__num">02 <span>/ 06</span></span>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="page-intro">
+          <div class="page-intro__side reveal">
+            <p class="eyebrow">Stay / 山居客房</p>
+            <p class="page-intro__index">02 — 06</p>
+          </div>
+          <div class="page-intro__main reveal">
+            <h2 class="display">六间房，<br>不多不少。</h2>
+            <p class="lede">我们故意没有把房间做得更多。每减少一间房，就能多留一段走廊给风，多留一扇窗给山。所有房间都含双人早餐、山泉泡池与一次竹林晨走。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section section--tight section--white rooms-story">
+      <div class="wrap">
+        <div class="filter-bar reveal">
+          <div class="filter-tabs" role="group" aria-label="按房型筛选">
+            <button class="filter-tab is-active" type="button" data-filter="all" aria-pressed="true">全部 <span>04</span></button>
+            <button class="filter-tab" type="button" data-filter="mountain" aria-pressed="false">山景 <span>01</span></button>
+            <button class="filter-tab" type="button" data-filter="courtyard" aria-pressed="false">庭院 <span>01</span></button>
+            <button class="filter-tab" type="button" data-filter="family" aria-pressed="false">亲子 <span>01</span></button>
+            <button class="filter-tab" type="button" data-filter="terrace" aria-pressed="false">露台 <span>01</span></button>
+          </div>
+          <p class="filter-note" id="filterNote" aria-live="polite">共 4 间房型 · 点击筛选</p>
+        </div>
+        <div class="room-list" id="roomList">
+          <article class="stay-card" data-category="mountain">
+            <a class="stay-card__media media" href="booking.html?room=cloud" aria-label="预订云间山景大床房">
+              <img src="assets/images/stay-cloud.jpg" alt="云间山景大床房，深色木质床头与庭院落地窗" loading="lazy">
+              <span class="stay-card__badge">山景 · 42 m²</span>
+            </a>
+            <div class="stay-card__body">
+              <div class="stay-card__top">
+                <span class="stay-card__no">No. 01</span>
+                <span class="stay-card__price">¥1,280 <small>/ 晚</small></span>
+              </div>
+              <h3 class="stay-card__title"><a href="booking.html?room=cloud">云间 · 山景大床房</a></h3>
+              <p class="stay-card__meta">42 m² · 1.8 m 大床 · 2 人 · 山景浴缸 · 含双早</p>
+              <div class="stay-card__foot">
+                <span class="small">东向 · 适合看晨雾</span>
+                <a class="stay-card__link" href="booking.html?room=cloud">预订此房 <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+          <article class="stay-card" data-category="courtyard">
+            <a class="stay-card__media media" href="booking.html?room=bamboo" aria-label="预订听竹庭院大床房">
+              <img src="assets/images/stay-bamboo.jpg" alt="听竹庭院大床房，休息区与庭院落地窗" loading="lazy">
+              <span class="stay-card__badge">庭院 · 48 m²</span>
+            </a>
+            <div class="stay-card__body">
+              <div class="stay-card__top">
+                <span class="stay-card__no">No. 02</span>
+                <span class="stay-card__price">¥1,580 <small>/ 晚</small></span>
+              </div>
+              <h3 class="stay-card__title"><a href="booking.html?room=bamboo">听竹 · 庭院大床房</a></h3>
+              <p class="stay-card__meta">48 m² · 1.8 m 大床 · 2 人 · 独立小院 · 含双早</p>
+              <div class="stay-card__foot">
+                <span class="small">南向 · 可加婴儿床</span>
+                <a class="stay-card__link" href="booking.html?room=bamboo">预订此房 <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+          <article class="stay-card" data-category="family">
+            <a class="stay-card__media media" href="booking.html?room=family" aria-label="预订栖霞亲子套房">
+              <img src="assets/images/stay-family.jpg" alt="栖霞亲子套房，木质大床与通向花园的落地窗" loading="lazy">
+              <span class="stay-card__badge">亲子 · 65 m²</span>
+            </a>
+            <div class="stay-card__body">
+              <div class="stay-card__top">
+                <span class="stay-card__no">No. 03</span>
+                <span class="stay-card__price">¥1,980 <small>/ 晚</small></span>
+              </div>
+              <h3 class="stay-card__title"><a href="booking.html?room=family">栖霞 · 亲子套房</a></h3>
+              <p class="stay-card__meta">65 m² · 大床 + 榻榻米 · 3 人 · 儿童帐篷 · 含三早</p>
+              <div class="stay-card__foot">
+                <span class="small">西向 · 适合家庭入住</span>
+                <a class="stay-card__link" href="booking.html?room=family">预订此房 <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+          <article class="stay-card" data-category="terrace">
+            <a class="stay-card__media media" href="booking.html?room=terrace" aria-label="预订望星露台套房">
+              <img src="assets/images/stay-terrace.jpg" alt="望星露台套房，私人露台上的躺椅与远山" loading="lazy">
+              <span class="stay-card__badge">露台 · 72 m²</span>
+            </a>
+            <div class="stay-card__body">
+              <div class="stay-card__top">
+                <span class="stay-card__no">No. 04</span>
+                <span class="stay-card__price">¥2,480 <small>/ 晚</small></span>
+              </div>
+              <h3 class="stay-card__title"><a href="booking.html?room=terrace">望星 · 露台套房</a></h3>
+              <p class="stay-card__meta">72 m² · 2.0 m 大床 · 2 人 · 私人露台 · 星空天窗</p>
+              <div class="stay-card__foot">
+                <span class="small">顶层 · 可观银河</span>
+                <a class="stay-card__link" href="booking.html?room=terrace">预订此房 <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Rates / 房型一览</p>
+            <h2 class="display display--sm">把细节，<br>先替你看一遍。</h2>
+          </div>
+          <p class="section-head__side">房价为平日价，周五、周六及节假日加价 200 元。以上价格均含双人早餐与山居体验活动。</p>
+        </div>
+        <div class="table-wrap reveal">
+          <table class="room-table">
+            <caption>云栖山舍房型与价格 · 2026 年</caption>
+            <thead>
+              <tr>
+                <th scope="col">房型</th>
+                <th scope="col">面积</th>
+                <th scope="col">床型</th>
+                <th scope="col">入住人数</th>
+                <th scope="col">平日价格</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>云间 · 山景大床房</td>
+                <td>42 m²</td>
+                <td>1.8 m 大床</td>
+                <td>2 人</td>
+                <td>¥1,280 / 晚</td>
+              </tr>
+              <tr>
+                <td>听竹 · 庭院大床房</td>
+                <td>48 m²</td>
+                <td>1.8 m 大床</td>
+                <td>2 人</td>
+                <td>¥1,580 / 晚</td>
+              </tr>
+              <tr>
+                <td>栖霞 · 亲子套房</td>
+                <td>65 m²</td>
+                <td>大床 + 榻榻米</td>
+                <td>3 人</td>
+                <td>¥1,980 / 晚</td>
+              </tr>
+              <tr>
+                <td>望星 · 露台套房</td>
+                <td>72 m²</td>
+                <td>2.0 m 大床</td>
+                <td>2 人</td>
+                <td>¥2,480 / 晚</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="menu-note">注：加床 200 元 / 晚；宠物仅限听竹庭院房，需提前告知。入住时间 15:00，退房时间 12:00。</p>
+        <div class="amenities reveal">
+          <div class="amenity">
+            <span class="amenity__no">01</span>
+            <h3>山泉泡池</h3>
+            <p>每间房均引入山泉水，泡一场不赶时间的澡。</p>
+          </div>
+          <div class="amenity">
+            <span class="amenity__no">02</span>
+            <h3>四季早餐</h3>
+            <p>现熬米粥、土鸡蛋与当天出炉的面包，送到餐桌。</p>
+          </div>
+          <div class="amenity">
+            <span class="amenity__no">03</span>
+            <h3>竹林步道</h3>
+            <p>从后院直接进入 2.4 公里竹林环线，清晨有向导。</p>
+          </div>
+          <div class="amenity">
+            <span class="amenity__no">04</span>
+            <h3>免费接驳</h3>
+            <p>德清站往返接驳 120 元 / 次，住两晚以上免费。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="pager" aria-label="上下页导航">
+    <div class="wrap pager__inner">
+      <a class="pager__link pager__link--prev" href="index.html">
+        <span class="pager__label"><i aria-hidden="true">←</i> 上一页</span>
+        <span class="pager__title">山居首页</span>
+      </a>
+      <p class="pager__count"><strong>02</strong> / 06</p>
+      <a class="pager__link pager__link--next" href="dining.html">
+        <span class="pager__label">下一页 <i aria-hidden="true">→</i></span>
+        <span class="pager__title">山野餐桌</span>
+      </a>
+    </div>
+  </nav>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <p class="footer-brand__name">云栖山舍</p>
+          <p>莫干山北麓的六间山居。推窗是竹海，低头是溪谷，餐桌上是刚刚从地里摘下的四季。</p>
+          <div class="footer-social">
+            <a href="contact.html">微信咨询</a>
+            <a href="contact.html">抵达路线</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h3>探索</h3>
+          <ul>
+            <li><a href="rooms.html">山居客房</a></li>
+            <li><a href="dining.html">山野餐桌</a></li>
+            <li><a href="experiences.html">山间体验</a></li>
+            <li><a href="booking.html">在线预订</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>联系</h3>
+          <p class="footer-strong"><a href="tel:00000000000">0572 - 888 6688</a></p>
+          <p><a href="mailto:contact@example.invalid">contact@example.invalid</a></p>
+          <p>浙江省湖州市德清县<br>莫干山镇劳岭村 18 号</p>
+        </div>
+        <div class="footer-col">
+          <h3>抵达</h3>
+          <p>高铁德清站打车约 35 分钟；自驾从杭州出发约 1.5 小时。接驳服务请提前一天预约。</p>
+          <p><a href="contact.html">查看详细路线 →</a></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> 云栖山舍 YUNQI RETREAT · 课程设计作品</span>
+        <span>影像素材来自 <a href="https://unsplash.com/" target="_blank" rel="noopener">Unsplash</a>，仅作学习演示</span>
+      </div>
+      <p class="footer-wordmark" aria-hidden="true">YUNQI</p>
+    </div>
+  </footer>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/rooms.js" defer></script>
+</body>
+</html>

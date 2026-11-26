@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}购物车 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <div class="crumb"><a href="{{ url_for('shop.index') }}">首页</a><span>/</span>购物车</div>
+    <h1>购物车</h1>
+    <p>{% if items %}共 {{ items|length }} 种花礼，满 {{ free_shipping|money }} 元免配送费。{% else %}还没有选好的花。{% endif %}</p>
+  </div>
+</section>
+
+<div class="container">
+  {% if items %}
+  <div class="cart-layout">
+    <section>
+      <div class="cart-head">
+        <span>商品</span><span>单价</span><span>数量</span><span>小计</span><span></span>
+      </div>
+      {% for item in items %}
+      <div class="cart-row" data-cart-row="{{ item.product.id }}">
+        <div class="cart-product">
+          <a href="{{ url_for('shop.product_detail', pid=item.product.id) }}">
+            <img src="{{ item.product.main_image }}" alt="{{ item.product.title }}">
+          </a>
+          <div>
+            <h3><a href="{{ url_for('shop.product_detail', pid=item.product.id) }}">{{ item.product.title }}</a></h3>
+            <p>{{ item.product.subtitle }}</p>
+            <p style="margin-top:6px">{{ item.product.occasion }}</p>
+          </div>
+        </div>
+        <div class="cart-price">¥{{ item.product.price|money }}</div>
+        <div class="qty" style="height:38px">
+          <button type="button" data-step="down">−</button>
+          <input type="number" name="quantity" value="{{ item.qty }}" min="1" max="{{ item.product.stock }}">
+          <button type="button" data-step="up">+</button>
+        </div>
+        <div class="cart-subtotal" data-subtotal>¥{{ item.subtotal|money }}</div>
+        <button class="cart-del" type="button">删除</button>
+      </div>
+      {% endfor %}
+
+      <div style="display:flex;justify-content:space-between;margin-top:26px">
+        <a class="link-more" href="{{ url_for('shop.product_list') }}">← 继续挑选</a>
+        <span style="font-size:12.5px;color:var(--muted)">价格已含包装与卡片，不额外收费</span>
+      </div>
+    </section>
+
+    <aside class="cart-summary">
+      <h3>订单摘要</h3>
+      <div class="sum-row"><span>商品金额</span><strong data-cart-total>¥{{ total|money }}</strong></div>
+      <div class="sum-row"><span>配送费</span><strong data-cart-shipping>{{ '免运费' if shipping == 0 else '¥' ~ shipping|money }}</strong></div>
+      <div class="sum-row total"><span>应付合计</span><strong data-cart-payable>¥{{ payable|money }}</strong></div>
+      <p class="sum-tip">满 {{ free_shipping|money }} 元免配送费；同城 18:00 前下单当日送达。</p>
+      <a class="btn btn-primary btn-block" href="{{ url_for('shop.checkout') }}">去结算</a>
+      <div style="margin-top:16px;font-size:11.5px;color:var(--muted);line-height:1.9">
+        支持花呗、微信、银行卡与货到付款。<br>需要指定送达时间请在结算页备注。
+      </div>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:110px 0">
+    <h3>购物车还是空的</h3>
+    <p>今天的花市到了新的郁金香，要不要看看？</p>
+    <a class="btn btn-primary" href="{{ url_for('shop.product_list') }}">去挑一束花</a>
+  </div>
+
+  <section style="padding-bottom:90px">
+    <div class="section-head">
+      <div><p class="eyebrow">BEST SELLERS</p><h2>大家都在买</h2></div>
+    </div>
+    <div class="product-grid">
+      {% for product in recommend %}{% include "_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

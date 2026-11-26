@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}统计分析 · 圆通配送信息系统{% endblock %}
+{% block h1 %}统计分析{% endblock %}
+{% block body %}
+<div class="grid4" style="margin-bottom:16px">
+  <div class="kpi"><div class="t">总运单量</div><div class="v">{{ total }}<small>票</small></div><div class="d">全部状态累计</div></div>
+  <div class="kpi"><div class="t">妥投率</div><div class="v">{{ rate }}<small>%</small></div><div class="d">已签收 {{ signed }} 票</div></div>
+  <div class="kpi"><div class="t">平均全程时效</div><div class="v">{{ ontime or '—' }}<small>小时</small></div><div class="d">下单至签收的平均时长</div></div>
+  <div class="kpi"><div class="t">运费收入</div><div class="v">{{ '%.0f'|format(fee_sum[0] or 0) }}<small>元</small></div>
+        <div class="d">代收货款 {{ '%.0f'|format(fee_sum[1] or 0) }} 元</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-h"><h3>分目的网点运量</h3><span class="muted">按票数降序</span></div>
+    <table>
+      <thead><tr><th>目的网点</th><th>运单量</th><th>平均运费(元)</th><th>占比</th></tr></thead>
+      <tbody>
+      {% for b in by_branch %}
+        <tr>
+          <td>{{ b.branch_name }}</td>
+          <td>{{ b.c }}</td>
+          <td>{{ '%.2f'|format(b.avg_fee or 0) }}</td>
+          <td class="muted">{{ (b.c * 100 / total)|round(1) }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>状态构成</h3></div>
+    <div class="card-b">
+      {% for d in by_status %}
+      <div class="bar-row">
+        <span class="n">{{ STATUS[d.status_code] }}</span>
+        <span class="bar"><i style="width: {{ (d.c * 100 / total)|round(0,'floor') }}%"></i></span>
+        <span class="c">{{ d.c }}</span>
+      </div>
+      {% endfor %}
+      <div style="margin-top:18px;padding-top:14px;border-top:1px dashed #e3e8ef">
+        <div class="muted" style="margin-bottom:8px">异常件构成</div>
+        {% for e in exc %}
+          <div class="bar-row"><span class="n">{{ EXC_TYPE[e.exc_type] }}</span>
+            <span class="bar"><i style="width: {{ (e.c * 100 / (exc|length * 2))|round(0,'floor') }}%"></i></span>
+            <span class="c">{{ e.c }}</span></div>
+        {% else %}
+          <p class="muted">暂无异常记录</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

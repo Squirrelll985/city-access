@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('库存查询')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('stock')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('教材库存查询')}"></header>
+        <section class="content">
+            <div class="card">
+                <form class="toolbar" th:action="@{/stock/list}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="教材名称 / 书号" th:value="${kw}"/>
+                        <select name="state" class="w-sm">
+                            <option value="">全部状态</option>
+                            <option value="正常" th:selected="${state == '正常'}">正常</option>
+                            <option value="偏低" th:selected="${state == '偏低'}">偏低</option>
+                            <option value="缺货" th:selected="${state == '缺货'}">缺货</option>
+                        </select>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/stock/list}">重置</a>
+                    </div>
+                    <div class="page-foot" style="margin:0">
+                        数据来源：视图 v_book_stock（教材 + 出版社 + 教材类型连接）
+                    </div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">序号</th>
+                        <th>书号</th>
+                        <th>教材名称</th>
+                        <th>出版社</th>
+                        <th>类型</th>
+                        <th class="num">单价</th>
+                        <th class="num">库存数量</th>
+                        <th class="num">库存下限</th>
+                        <th class="num">库存金额</th>
+                        <th class="center">库存状态</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b, s : ${list}">
+                        <td class="center" th:text="${s.count}">1</td>
+                        <td th:text="${b.isbn}">ISBN</td>
+                        <td th:text="${b.book_name}">教材</td>
+                        <td th:text="${b.pub_name}">出版社</td>
+                        <td th:text="${b.type_name}">类型</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(b.price, 1, 2)}">0.00</td>
+                        <td class="num" th:text="${b.stock_qty}">0</td>
+                        <td class="num" th:text="${b.min_qty}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(b.stock_amount, 1, 2)}">0.00</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${b.stock_state == '正常' ? 'badge-green' : (b.stock_state == '偏低' ? 'badge-orange' : 'badge-red')}"
+                                  th:text="${b.stock_state}">正常</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

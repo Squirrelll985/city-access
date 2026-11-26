@@ -1,0 +1,1 @@
+package com.campus.pharmacy.repo; import com.campus.pharmacy.model.OperationLog; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface OperationLogRepository extends JpaRepository<OperationLog,Long>{List<OperationLog> findByUsernameOrderByCreatedAtDesc(String username);}

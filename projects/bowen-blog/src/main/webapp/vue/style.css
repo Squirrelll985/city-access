@@ -1,0 +1,360 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    background: #f4f6fa;
+    color: #2b3a4a;
+    font-size: 15px;
+}
+
+[v-cloak] {
+    display: none;
+}
+
+.vue-header {
+    background: #1b2a3f;
+    color: #fff;
+}
+
+.vue-header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.vue-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.vue-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #2f6feb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.vue-brand strong {
+    display: block;
+    font-size: 17px;
+    letter-spacing: 0.5px;
+}
+
+.vue-brand small {
+    color: #8fa3bd;
+    font-size: 12px;
+}
+
+.vue-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    color: #c8d5e5;
+}
+
+.vue-link {
+    color: #c8d5e5;
+    font-size: 13.5px;
+    text-decoration: none;
+}
+
+.vue-link:hover {
+    color: #fff;
+}
+
+.vue-main {
+    max-width: 1180px;
+    margin: 26px auto 40px;
+    padding: 0 20px;
+}
+
+.vue-card {
+    background: #fff;
+    border: 1px solid #e3e9f2;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(27, 42, 63, 0.04);
+}
+
+.vue-login {
+    max-width: 460px;
+    margin: 40px auto;
+}
+
+.vue-login h1 {
+    font-size: 23px;
+    margin: 0 0 6px;
+    color: #1b2a3f;
+}
+
+.vue-sub {
+    color: #6b7a8d;
+    font-size: 13.5px;
+    margin: 0 0 18px;
+    line-height: 1.8;
+}
+
+.vue-login label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 14px 0 6px;
+    color: #1b2a3f;
+}
+
+.vue-login input,
+.vue-form input,
+.vue-form select,
+.vue-toolbar input {
+    width: 100%;
+    border: 1px solid #e3e9f2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+}
+
+.vue-login input:focus,
+.vue-form input:focus,
+.vue-form select:focus,
+.vue-toolbar input:focus {
+    border-color: #2f6feb;
+    box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.12);
+}
+
+.vue-captcha {
+    display: flex;
+    gap: 10px;
+}
+
+.vue-captcha img {
+    width: 110px;
+    height: 42px;
+    border: 1px solid #e3e9f2;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.vue-btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    background: #f4f6fa;
+    color: #2b3a4a;
+}
+
+.vue-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.vue-btn-primary {
+    background: #2f6feb;
+    color: #fff;
+    width: 100%;
+    margin-top: 18px;
+}
+
+.vue-btn-primary:hover {
+    background: #1f57c4;
+}
+
+.vue-btn-outline {
+    border-color: #d7e0ec;
+    background: #fff;
+    color: #1b2a3f;
+}
+
+.vue-btn-ghost {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #e6edf7;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+
+.vue-btn-sm {
+    padding: 5px 11px;
+    font-size: 12.5px;
+}
+
+.vue-tip {
+    color: #8a97a8;
+    font-size: 12.5px;
+    margin-top: 14px;
+}
+
+.vue-error {
+    color: #d64545;
+    font-size: 13px;
+    margin: 10px 0 0;
+}
+
+.vue-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.vue-stats {
+    color: #6b7a8d;
+    font-size: 13.5px;
+}
+
+.vue-stats strong {
+    color: #1b2a3f;
+    font-size: 18px;
+}
+
+.vue-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.vue-actions input {
+    width: 220px;
+}
+
+.vue-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.vue-table th {
+    text-align: left;
+    background: #f7f9fd;
+    color: #6b7a8d;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e3e9f2;
+    white-space: nowrap;
+}
+
+.vue-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #eef2f8;
+}
+
+.vue-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.vue-muted {
+    color: #6b7a8d;
+    font-size: 12.5px;
+}
+
+.vue-badge {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #eef3fd;
+    color: #2f6feb;
+}
+
+.vue-badge.is-admin {
+    background: #fff3e0;
+    color: #b7791f;
+}
+
+.vue-badge.is-on {
+    background: #eaf7f0;
+    color: #1f9d63;
+}
+
+.vue-badge.is-off {
+    background: #fdeeee;
+    color: #d64545;
+}
+
+.vue-empty {
+    text-align: center;
+    color: #8a97a8;
+    padding: 30px 0 !important;
+}
+
+.vue-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    color: #6b7a8d;
+    font-size: 13px;
+}
+
+.vue-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
+}
+
+.vue-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #1b2a3f;
+}
+
+.vue-full {
+    grid-column: 1 / -1;
+}
+
+.vue-form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.vue-form-actions .vue-btn-primary {
+    width: auto;
+    margin-top: 0;
+}
+
+.vue-actions .vue-btn-primary {
+    width: auto;
+    margin-top: 0;
+}
+
+.vue-footer {
+    text-align: center;
+    color: #8a97a8;
+    font-size: 12.5px;
+    padding: 20px;
+}
+
+@media (max-width: 760px) {
+    .vue-form {
+        grid-template-columns: 1fr;
+    }
+
+    .vue-table {
+        display: block;
+        overflow-x: auto;
+    }
+}

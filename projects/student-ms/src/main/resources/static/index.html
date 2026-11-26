@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>学生信息管理系统</title>
+    <script>
+        // 首页只做跳转：已登录进入对应首页，未登录进入登录页
+        fetch('/api/auth/current', { credentials: 'same-origin' })
+            .then(r => r.json())
+            .then(res => {
+                if (res.code === 200 && res.data) {
+                    window.location.replace(res.data.role === 'admin' ? '/admin/dashboard.html' : '/student/home.html');
+                } else {
+                    window.location.replace('/login.html');
+                }
+            })
+            .catch(() => window.location.replace('/login.html'));
+    </script>
+</head>
+<body>
+<p style="font-family:sans-serif;padding:20px;color:#666">正在进入学生信息管理系统...</p>
+</body>
+</html>

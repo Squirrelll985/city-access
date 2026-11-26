@@ -1,0 +1,1 @@
+package com.caijinxian.homeservice.entity;import com.baomidou.mybatisplus.annotation.*;import lombok.Data;import java.math.BigDecimal;import java.time.*;@Data @TableName("review") public class Review{@TableId(type=IdType.AUTO)Long id;Long orderId,userId,providerId;Integer skillScore,attitudeScore,punctualityScore;String content;LocalDateTime createdAt;}

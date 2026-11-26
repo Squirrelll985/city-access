@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05060b">
+<title>THE NULL — An Art-Deco Study in Emptiness</title>
+<meta name="description" content="THE NULL is an interactive art-deco city: a lobby with no guests, a bar with no last call, an elevator that only goes up. Twelve windows are still warm. No answers, only architecture.">
+<meta property="og:title" content="THE NULL — An Art-Deco Study in Emptiness">
+<meta property="og:description" content="A city can be full of light and still leave a person in the dark.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="deco.css?v=20261102a">
+<script>document.documentElement.classList.remove('no-js');</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305060b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23c9a15a'/%3E%3Cpath d='M9 23 23 9' stroke='%23c9a15a'/%3E%3C/svg%3E">
+</head>
+<body class="page-lobby">
+<a class="skip" href="#rooms">Skip to the rooms</a>
+
+<header class="site-head" data-head>
+  <div class="shell head-inner">
+    <a class="brand" href="index.html" aria-label="The Null, home">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <span class="brand-word">THE NULL</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="club.html"><i>01</i><span>Club</span></a>
+      <a href="ascent.html"><i>02</i><span>Ascent</span></a>
+      <a href="windows.html"><i>03</i><span>Windows</span></a>
+      <a href="film.html"><i>04</i><span>Film</span></a>
+      <a href="atlas.html"><i>05</i><span>Atlas</span></a>
+    </nav>
+    <div class="head-tools">
+      <button class="sound-btn" type="button" data-sound aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-label">Sound off</span>
+      </button>
+      <button class="menu-btn" type="button" data-menu aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" data-menu-panel hidden>
+  <div class="menu-inner shell">
+    <p class="kicker">THE NULL / INDEX</p>
+    <nav aria-label="Menu">
+      <a href="index.html" class="is-current"><i>00</i>Lobby</a>
+      <a href="club.html"><i>01</i>Last Call</a>
+      <a href="ascent.html"><i>02</i>The Ascent</a>
+      <a href="windows.html"><i>03</i>Twelve Windows</a>
+      <a href="film.html"><i>04</i>No Arrival</a>
+      <a href="atlas.html"><i>05</i>The Night Atlas</a>
+    </nav>
+    <p class="menu-note">No map. No answer. Only distance.<br><span>越繁华的城市，越安静地空着。</span></p>
+  </div>
+</div>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-scene" data-parallax aria-hidden="true">
+      <img src="assets/deco/lobby.svg" alt="" fetchpriority="high">
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-grain grain" aria-hidden="true"></div>
+
+    <div class="hero-inner shell">
+      <p class="kicker hero-kicker" data-reveal>Art-deco noir · a virtual city · est. 2026</p>
+      <h1 id="hero-title" class="hero-title" data-reveal>
+        <span class="the">The</span>
+        <span class="null">Null</span>
+      </h1>
+      <p class="hero-cn" data-reveal>越华丽的城市，越安静地空着。</p>
+      <p class="hero-lead" data-reveal>A hotel with no guests. A bar with no last call.<br>Twelve windows are still warm. Nothing here needs you —<br>that is the arrangement.</p>
+      <div class="hero-actions" data-reveal>
+        <a class="btn btn-solid" href="#rooms">Enter the lobby <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-ghost" href="film.html"><span class="play-dot" aria-hidden="true"></span>Watch the film <em>48 sec</em></a>
+      </div>
+      <p class="hero-note" data-hero-note aria-live="polite">The chandelier is on. Somebody paid for the electricity.</p>
+    </div>
+
+    <div class="hero-controls" data-reveal>
+      <button type="button" class="control" data-dim aria-pressed="false">
+        <span class="control-key">Light</span>
+        <span class="control-val">dim the chandelier</span>
+      </button>
+      <button type="button" class="control" data-ring>
+        <span class="control-key">Desk</span>
+        <span class="control-val">ring for service</span>
+      </button>
+    </div>
+
+    <div class="hero-rail" aria-hidden="true">
+      <span>31°13′ N / 121°28′ E</span>
+      <span>Megacity 07 — no fixed address</span>
+    </div>
+    <div class="hero-foot shell">
+      <span>Threshold / 00</span>
+      <a href="#statement" class="scroll-cue"><i aria-hidden="true"></i>Scroll to descend</a>
+      <span>Silence is recommended</span>
+    </div>
+  </section>
+
+  <section class="statement" id="statement">
+    <div class="shell statement-grid">
+      <div class="statement-copy" data-reveal>
+        <p class="kicker">The premise</p>
+        <h2 class="display">Everything here<br>is <em>beautiful.</em><br>That is the problem.</h2>
+        <p class="body-copy">The glass is clean. The room is empty. The view has been arranged for you. This is a city built to be looked at, not lived in — a surface polished until it reflects nothing back.</p>
+        <p class="body-copy">You can walk through the rooms, mix a drink, ride the elevator, count the windows. There is no score, no timer, no ending to reach. The city does not need you to understand it. It only needs you to keep looking.</p>
+        <p class="cn-line">我们被教导要向往这样的夜景，却很少有人问：灯亮着的时候，人在哪里。</p>
+      </div>
+      <aside class="statement-figures" data-reveal>
+        <div class="figure-row"><span class="fig-no">88</span><span class="fig-label">Floors above the street</span></div>
+        <div class="figure-row"><span class="fig-no">00</span><span class="fig-label">Occupants after midnight</span></div>
+        <div class="figure-row"><span class="fig-no">12</span><span class="fig-label">Windows still warm</span></div>
+        <div class="figure-row"><span class="fig-no">01</span><span class="fig-label">Absent resident</span></div>
+        <p class="fig-note">Figures are decorative.<br>So is most of the city.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="rooms" id="rooms" aria-labelledby="rooms-title">
+    <div class="shell section-head">
+      <p class="kicker" data-reveal>The rooms / 01—04</p>
+      <h2 id="rooms-title" class="display" data-reveal>Four doors.<br><em>No one</em> behind them.</h2>
+      <p class="section-note" data-reveal>Each room is a small machine for noticing something. Stay as long as you like. The city will not ask you to leave.</p>
+    </div>
+
+    <div class="doors shell">
+      <a class="door" href="club.html" style="--accent:#ff2438;--accent-dim:#7a0c1a;--hue:-18deg;--door-bg:url('assets/deco/club.svg');--door-pos:50% 46%;--door-size:cover;--door-bright:.9" data-reveal>
+        <span class="door-no">01</span>
+        <span class="door-visual" aria-hidden="true"><span class="door-arch"></span><span class="door-glow"></span></span>
+        <span class="door-body">
+          <span class="door-kicker">The Club · 01:47 a.m.</span>
+          <span class="door-title">Last Call</span>
+          <span class="door-copy">Five guests. Five perfect drinks. No one stays long enough to finish one.</span>
+          <span class="door-meta"><i>Playable</i><i>≈ 3 min</i></span>
+        </span>
+        <span class="door-arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="door" href="ascent.html" style="--accent:#4d7dff;--accent-dim:#0b2a6b;--hue:170deg;--door-bg:url('assets/deco/skyline.svg');--door-pos:50% 100%;--door-size:260% auto;--door-bright:.8" data-reveal>
+        <span class="door-no">02</span>
+        <span class="door-visual" aria-hidden="true"><span class="door-arch"></span><span class="door-glow"></span></span>
+        <span class="door-body">
+          <span class="door-kicker">The Shaft · service elevator</span>
+          <span class="door-title">The Ascent</span>
+          <span class="door-copy">Eighty-eight floors. The higher you go, the fewer people are left to meet you.</span>
+          <span class="door-meta"><i>Playable</i><i>≈ 2 min</i></span>
+        </span>
+        <span class="door-arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="door" href="windows.html" style="--accent:#ffb35c;--accent-dim:#5b3a12;--hue:330deg;--door-bg:url('assets/deco/lobby.svg');--door-pos:62% 42%;--door-size:150%;--door-bright:.8" data-reveal>
+        <span class="door-no">03</span>
+        <span class="door-visual" aria-hidden="true"><span class="door-arch"></span><span class="door-glow"></span></span>
+        <span class="door-body">
+          <span class="door-kicker">The Facade · 03:12 a.m.</span>
+          <span class="door-title">Twelve Windows</span>
+          <span class="door-copy">The city is bright and almost no one is home. Find the windows that are still warm.</span>
+          <span class="door-meta"><i>Playable</i><i>≈ 4 min</i></span>
+        </span>
+        <span class="door-arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="door" href="film.html" style="--accent:#f0d3a0;--accent-dim:#4a3a1c;--hue:60deg;--door-bg:url('assets/deco/lobby.svg');--door-pos:82% 16%;--door-size:240%;--door-bright:.95" data-reveal>
+        <span class="door-no">04</span>
+        <span class="door-visual" aria-hidden="true"><span class="door-arch"></span><span class="door-glow"></span></span>
+        <span class="door-body">
+          <span class="door-kicker">The Projection Room · 48 sec</span>
+          <span class="door-title">No Arrival</span>
+          <span class="door-copy">A title sequence for a film that was never made, playing to a cinema with no seats.</span>
+          <span class="door-meta"><i>Moving image</i><i>≈ 48 sec</i></span>
+        </span>
+        <span class="door-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="shell">
+      <a class="atlas-band" href="atlas.html" data-reveal aria-label="Open the Night Atlas">
+        <span class="atlas-band-copy">
+          <span class="kicker">The map / 05</span>
+          <span class="atlas-band-title">The Night <em>Atlas</em></span>
+          <span class="atlas-band-text">Hundreds of structures. Twenty-four districts. Twelve windows still warm. Drag the city and find the ones who are awake.</span>
+          <span class="link-arrow">Open the atlas <b aria-hidden="true">↗</b></span>
+        </span>
+        <span class="atlas-band-art" aria-hidden="true">
+          <i class="atlas-band-grid"></i>
+          <i class="atlas-band-glow"></i>
+          <i class="atlas-band-mark">12</i>
+        </span>
+        <span class="atlas-band-meta" aria-hidden="true">Drag · Zoom · Listen</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="teaser" id="teaser" aria-labelledby="teaser-title">
+    <div class="teaser-scene" aria-hidden="true"></div>
+    <div class="teaser-scrim" aria-hidden="true"></div>
+    <div class="shell teaser-inner">
+      <p class="kicker" data-reveal>The moving image / 04</p>
+      <h2 id="teaser-title" class="display teaser-title" data-reveal>No <em>Arrival</em></h2>
+      <p class="teaser-copy" data-reveal>Eight shots. One city. Nobody gets out of the car.<br>A film for no one, screened at 2.39:1.</p>
+      <a class="btn btn-solid" href="film.html" data-reveal><span class="play-dot" aria-hidden="true"></span>Screen the film <em>48 sec</em></a>
+    </div>
+    <div class="teaser-meta" aria-hidden="true"><span>REEL 01</span><span>NO SOUND REQUIRED</span><span>2.39 : 1</span></div>
+  </section>
+
+  <section class="rules" id="rules" aria-labelledby="rules-title">
+    <div class="shell">
+      <div class="section-head">
+        <p class="kicker" data-reveal>House rules</p>
+        <h2 id="rules-title" class="display" data-reveal>Please <em>enjoy</em><br>the view.</h2>
+      </div>
+      <ol class="rules-list">
+        <li data-reveal>
+          <span class="rule-no">I</span>
+          <h3>No score. No timer.</h3>
+          <p>Nothing you do here is measured. The drinks are not judged. The elevator does not care how high you get. You cannot win, and you cannot lose.</p>
+        </li>
+        <li data-reveal>
+          <span class="rule-no">II</span>
+          <h3>Leave whenever you like.</h3>
+          <p>The doors are open. The coat check is empty. The city will not notice your absence, and it will not hold it against you.</p>
+        </li>
+        <li data-reveal>
+          <span class="rule-no">III</span>
+          <h3>Beauty is not a solution.</h3>
+          <p>The chandelier is real crystal. The marble is real marble. None of it has ever asked a single person how they were feeling.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panorama" id="panorama" aria-labelledby="pano-title">
+    <div class="pano-scene" aria-hidden="true"></div>
+    <div class="pano-scrim" aria-hidden="true"></div>
+    <div class="shell pano-inner">
+      <p class="kicker" data-reveal>Last window / 05</p>
+      <h2 id="pano-title" class="pano-quote" data-reveal>“The more beautiful the city becomes,<br>the more carefully it hides<br>its <em>empty rooms.</em>”</h2>
+      <div class="pano-foot" data-reveal>
+        <p>THE NULL is an independent web artwork about the distance between a bright city and a tired body. It does not diagnose you. It only keeps the lights on.</p>
+        <a class="btn btn-ghost" href="film.html">Watch it get dark <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="shell foot-top">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true">∅</span>
+      <p>THE NULL<br><span>A VIRTUAL CITY, BUILT TO BE LOOKED AT AND NOT LIVED IN.</span></p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <div>
+        <b>Rooms</b>
+        <a href="club.html">Last Call</a>
+        <a href="ascent.html">The Ascent</a>
+        <a href="windows.html">Twelve Windows</a>
+        <a href="film.html">No Arrival</a>
+        <a href="atlas.html">Night Atlas</a>
+      </div>
+      <div>
+        <b>Elsewhere</b>
+        <a href="violet-dream.html">First draft / Violet Dream</a>
+        <a href="city.html">Window census / 2026</a>
+        <a href="notes.html">Field notes</a>
+      </div>
+      <div>
+        <b>Colophon</b>
+        <span>Type — Bodoni, Century Gothic, Bahnschrift</span>
+        <span>Artwork — original SVG plates</span>
+        <span>Sound — generated in browser</span>
+      </div>
+    </nav>
+  </div>
+  <div class="shell foot-bottom">
+    <span>© MMXXVI / THE NULL</span>
+    <span>No answers. Only architecture.</span>
+    <button type="button" data-sound class="foot-sound">Sound off</button>
+  </div>
+</footer>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<script src="deco.js?v=20261102a" defer></script>
+</body>
+</html>

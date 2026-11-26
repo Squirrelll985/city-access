@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('个人中心', ~{::section})}">
+<head><title>个人中心</title></head>
+<body>
+<section>
+    <div class="page-head">
+        <div>
+            <p>查看账号信息并修改登录密码</p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card-panel">
+            <div class="panel-head"><h2>账号信息</h2></div>
+            <table class="data-table">
+                <tbody>
+                <tr>
+                    <td style="width:120px" class="text-secondary">登录账号</td>
+                    <td th:text="${user.username}">admin</td>
+                </tr>
+                <tr>
+                    <td class="text-secondary">姓名</td>
+                    <td th:text="${user.realName}">姓名</td>
+                </tr>
+                <tr>
+                    <td class="text-secondary">角色</td>
+                    <td>
+                        <span class="tag tag-blue" th:if="${user.role == 'ADMIN'}">管理员</span>
+                        <span class="tag tag-green" th:if="${user.role == 'MANAGER'}">店长</span>
+                        <span class="tag tag-gray" th:if="${user.role == 'CLERK'}">店员</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-secondary">所属门店</td>
+                    <td th:text="${user.storeName == null or user.storeName == '' ? '全部门店' : user.storeName}">门店</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-panel">
+            <div class="panel-head"><h2>修改密码</h2></div>
+            <form onsubmit="return changePwd(event)">
+                <div class="mb-3">
+                    <label class="form-label">原密码</label>
+                    <input type="password" class="form-control" id="oldPwd" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">新密码</label>
+                    <input type="password" class="form-control" id="newPwd" minlength="6" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">确认新密码</label>
+                    <input type="password" class="form-control" id="newPwd2" minlength="6" required>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">保存修改</button>
+            </form>
+        </div>
+    </div>
+
+
+<script>
+    function changePwd(e) {
+        e.preventDefault();
+        var p1 = document.getElementById('newPwd').value;
+        var p2 = document.getElementById('newPwd2').value;
+        if (p1 !== p2) {
+            App.toast('两次输入的新密码不一致', 'err');
+            return false;
+        }
+        App.post('/api/user/password', {
+            oldPassword: document.getElementById('oldPwd').value,
+            newPassword: p1
+        }).then(function (r) {
+            if (r) {
+                App.toast('密码修改成功，请重新登录', 'ok');
+                setTimeout(function () { location.href = '/logout'; }, 900);
+            }
+        });
+        return false;
+    }
+</script>
+</section>
+</body>
+</html>

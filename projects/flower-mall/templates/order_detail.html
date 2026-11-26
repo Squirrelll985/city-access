@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}订单详情 · {{ shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="crumb" style="padding-top:26px">
+    <a href="{{ url_for('shop.orders') }}">我的订单</a><span>/</span>订单详情
+  </div>
+
+  <div class="order-detail-grid">
+    <section>
+      <div class="panel" style="margin-bottom:24px">
+        <div class="panel-title">
+          <span>订单 {{ order.order_no }}</span>
+          <span style="font-size:13px;color:var(--rose);letter-spacing:.08em">{{ order.status|status_text }}</span>
+        </div>
+        <div class="mini-list">
+          {% for it in items %}
+          <div class="mini-item">
+            <img src="{{ it.image }}" alt="{{ it.title }}">
+            <div>
+              <h4><a href="{{ url_for('shop.product_detail', pid=it.product_id) }}">{{ it.title }}</a></h4>
+              <p>单价 ¥{{ it.price|money }} · 数量 {{ it.quantity }}</p>
+            </div>
+            <span class="price">¥{{ it.subtotal|money }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="sum-row total" style="border-top:none;margin-top:16px">
+          <span>合计（{{ '免配送费' if order.shipping_fee == 0 else '含配送费 ¥' ~ order.shipping_fee|money }}）</span>
+          <strong>¥{{ order.total_amount|money }}</strong>
+        </div>
+      </div>
+
+      <div class="panel" id="review">
+        <div class="panel-title"><span>订单评价</span></div>
+        {% if order.status != 3 %}
+        <p style="font-size:13px;color:var(--muted)">订单完成后可以评价，评价会显示在商品详情页。</p>
+        {% else %}
+          {% for it in items %}
+          <div style="border-bottom:1px solid var(--line);padding:16px 0">
+            <p style="font-size:13.5px;margin-bottom:12px">{{ it.title }}</p>
+            {% if review_map.get(it.product_id) %}
+            <p style="font-size:12.5px;color:var(--muted)">已评价，感谢你的反馈。</p>
+            {% else %}
+            <form method="post" action="{{ url_for('shop.order_review', order_no=order.order_no) }}">
+              <input type="hidden" name="product_id" value="{{ it.product_id }}">
+              <input type="hidden" name="rating" value="5">
+              <div style="font-size:20px;color:var(--rose);letter-spacing:.2em;margin-bottom:10px">
+                <span data-star="1">★</span><span data-star="2">★</span><span data-star="3">★</span><span data-star="4">★</span><span data-star="5">★</span>
+              </div>
+              <div class="field">
+                <textarea name="content" placeholder="花的新鲜度、包装、配送速度，都可以说说。" required></textarea>
+              </div>
+              <button class="btn btn-line btn-sm" type="submit" style="margin-top:12px">提交评价</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <div class="panel-title"><span>收货与物流</span></div>
+        <ul class="info-rows">
+          <li><span class="k">收货人</span><span>{{ order.receiver }} {{ order.phone }}</span></li>
+          <li><span class="k">地址</span><span>{{ order.province }} {{ order.city }} {{ order.district }} {{ order.detail }}</span></li>
+          <li><span class="k">支付方式</span><span>{{ order.pay_method }}</span></li>
+          <li><span class="k">备注</span><span>{{ order.remark or '无' }}</span></li>
+          <li><span class="k">下单时间</span><span>{{ order.created_at|date('%Y-%m-%d %H:%M') }}</span></li>
+        </ul>
+
+        <ul class="timeline">
+          <li class="done">提交订单<span>{{ order.created_at|date('%m-%d %H:%M') }}</span></li>
+          <li class="{{ 'done' if order.pay_time }}">完成支付<span>{{ order.pay_time|date('%m-%d %H:%M') if order.pay_time else '' }}</span></li>
+          <li class="{{ 'done' if order.ship_time }}">花艺师已发货<span>{{ order.ship_time|date('%m-%d %H:%M') if order.ship_time else '' }}</span></li>
+          <li class="{{ 'done' if order.finish_time }}">确认收货<span>{{ order.finish_time|date('%m-%d %H:%M') if order.finish_time else '' }}</span></li>
+        </ul>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+        {% if order.status == 0 %}
+        <a class="btn btn-primary btn-block" href="{{ url_for('shop.pay', order_no=order.order_no) }}">去支付</a>
+        <form method="post" action="{{ url_for('shop.order_cancel', order_no=order.order_no) }}">
+          <button class="btn btn-line btn-block" type="submit">取消订单</button>
+        </form>
+        {% elif order.status == 2 %}
+        <form method="post" action="{{ url_for('shop.order_confirm', order_no=order.order_no) }}">
+          <button class="btn btn-primary btn-block" type="submit">确认收货</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-line btn-block" href="{{ url_for('shop.orders') }}">返回订单列表</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

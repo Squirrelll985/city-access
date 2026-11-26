@@ -1,0 +1,108 @@
+<view class="page reservations-page">
+  <view class="page-head">
+    <view class="page-title">我的预约</view>
+    <view class="page-sub">签到、暂离与取消都在这里完成。</view>
+  </view>
+
+  <view wx:if="{{blacklist}}" class="blacklist-tip">
+    <text class="tip-title">预约功能暂停中</text>
+    <text class="tip-desc">{{blacklist.reason}}，{{blacklist.until}} 后自动恢复。</text>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'active' ? 'active' : ''}}" data-tab="active" bindtap="switchTab">
+      进行中<text class="tab-count">{{activeCount}}</text>
+    </view>
+    <view class="tab {{tab === 'history' ? 'active' : ''}}" data-tab="history" bindtap="switchTab">
+      历史记录
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="records">
+    <view class="card skeleton-card" wx:for="{{[1,2]}}" wx:key="*this">
+      <view class="skeleton-line short"></view>
+      <view class="skeleton-line"></view>
+      <view class="skeleton-line"></view>
+    </view>
+  </view>
+
+  <block wx:elif="{{tab === 'active'}}">
+    <view class="records">
+      <view class="record-card card" wx:for="{{active}}" wx:key="id">
+        <view class="record-top">
+          <view class="record-time-block">
+            <view class="record-date">{{item.dateLabel}}</view>
+            <view class="record-time">{{item.startTime}} — {{item.endTime}}</view>
+          </view>
+          <view class="tag {{item.statusClass}}">{{item.statusText}}</view>
+        </view>
+        <view class="record-main" data-room="{{item.roomId}}" bindtap="goRoom">
+          <view class="record-room">{{item.roomName}}</view>
+          <view class="record-meta">{{item.building}} {{item.floor}} 层 · {{item.seatNo}} 号座</view>
+        </view>
+
+        <view wx:if="{{item.canReturn}}" class="leave-running">
+          <view>
+            <text class="leave-title">暂离中</text>
+            <text class="leave-sub">请在倒计时结束前返回座位</text>
+          </view>
+          <text class="leave-count">{{item.leaveCountdown}}</text>
+        </view>
+        <view wx:elif="{{item.checkedInText}}" class="checked-line">
+          已于 {{item.checkedInText}} 签到 · 本单预计 {{item.durationText}}
+        </view>
+        <view wx:else class="deadline-line">{{item.cancelHint}}</view>
+
+        <view class="record-actions">
+          <block wx:if="{{item.status === 'reserved'}}">
+            <button class="action-btn ghost" data-id="{{item.id}}" bindtap="cancel" disabled="{{!item.canCancel}}">取消预约</button>
+            <button class="action-btn primary" data-id="{{item.id}}" bindtap="checkIn" disabled="{{!item.canCheckIn}}">
+              {{item.canCheckIn ? '签到入座' : '开场后可签到'}}
+            </button>
+          </block>
+          <block wx:if="{{item.status === 'checked_in'}}">
+            <button wx:if="{{item.canLeave}}" class="action-btn ghost" data-id="{{item.id}}" bindtap="leave">暂时离开</button>
+            <button wx:if="{{item.canReturn}}" class="action-btn primary" data-id="{{item.id}}" bindtap="back">返回座位</button>
+            <button class="action-btn danger" data-id="{{item.id}}" bindtap="checkOut">结束学习</button>
+          </block>
+        </view>
+        <view class="record-order mono">{{item.orderNo}}</view>
+      </view>
+
+      <view wx:if="{{!active.length}}" class="empty card">
+        <text class="empty-mark">静</text>
+        <text class="empty-title">没有进行中的预约</text>
+        <text>选一个空闲座位，开始今天的学习。</text>
+        <button class="btn btn-primary empty-btn" bindtap="goRooms">去选座</button>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="records history-list">
+      <view class="history-card card" wx:for="{{history}}" wx:key="id">
+        <view class="history-left">
+          <view class="history-date">{{item.dateLabel}}</view>
+          <view class="history-time">{{item.startTime}} — {{item.endTime}}</view>
+        </view>
+        <view class="history-main">
+          <view class="history-room">{{item.roomName}} · {{item.seatNo}}</view>
+          <view class="history-meta">
+            <text wx:if="{{item.status === 'completed'}}">自习 {{item.actualText}}</text>
+            <text wx:elif="{{item.status === 'no_show'}}">未在签到时限内到馆</text>
+            <text wx:elif="{{item.status === 'leave_timeout'}}">暂离超时，座位已释放</text>
+            <text wx:else>预约已取消</text>
+          </view>
+        </view>
+        <view class="tag {{item.statusClass}}">{{item.statusText}}</view>
+      </view>
+
+      <view wx:if="{{!history.length}}" class="empty card">
+        <text class="empty-mark">页</text>
+        <text class="empty-title">还没有历史记录</text>
+        <text>完成的自习与取消的预约会保存在这里。</text>
+      </view>
+    </view>
+  </block>
+  <view class="safe-bottom"></view>
+</view>

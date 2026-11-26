@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通知公告 - 学生信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<script src="/js/common.js"></script>
+<script>
+    let list = [];
+    let state = { page: 1, size: 10, keyword: '' };
+
+    (async function () {
+        await boot('student', 'notice', '通知公告');
+        initLayout();
+        loadData();
+    })();
+
+    function initLayout() {
+        document.getElementById('page').innerHTML = `
+            <div class="page-head">
+                <h2>通知公告</h2>
+                <p>查看教务处、学院发布的最新通知，点击标题可查看通知详情。</p>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div class="filters">
+                        <input class="input wide" id="kw" placeholder="输入标题关键字搜索">
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th>通知标题</th>
+                            <th style="width:110px">发布人</th>
+                            <th style="width:160px">发布时间</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+                <div id="pagerBox"></div>
+            </div>`;
+    }
+
+    async function loadData() {
+        const params = new URLSearchParams({ page: state.page, size: state.size, keyword: state.keyword });
+        const result = await api('/api/notices?' + params.toString());
+        list = result.list || [];
+        const tbody = document.getElementById('tbody');
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4"><div class="empty">暂无通知公告</div></td></tr>`;
+        } else {
+            tbody.innerHTML = list.map((n, i) => `
+                <tr style="cursor:pointer" onclick="showDetail(${i})">
+                    <td class="mono">${(result.page - 1) * result.size + i + 1}</td>
+                    <td>${esc(n.title)}</td>
+                    <td>${esc(n.publisher || '—')}</td>
+                    <td class="mono">${esc(n.publishTime || '—')}</td>
+                </tr>`).join('');
+        }
+        document.getElementById('pagerBox').innerHTML = pagerHtml(result.total, result.page, result.size, 'goPage');
+    }
+
+    function goPage(p) {
+        state.page = p;
+        loadData();
+    }
+
+    function doSearch() {
+        state.keyword = document.getElementById('kw').value.trim();
+        state.page = 1;
+        loadData();
+    }
+
+    function showDetail(index) {
+        const n = list[index];
+        openModal(n.title,
+            `<div style="font-size:12px;color:#9aa4b2;margin-bottom:14px">
+                发布人：${esc(n.publisher || '—')}　　发布时间：${esc(n.publishTime || '—')}
+             </div>
+             <div style="font-size:13px;line-height:2;color:#374151;white-space:pre-wrap">${esc(n.content)}</div>`,
+            `<button class="btn btn-primary" onclick="closeModal()">关闭</button>`);
+    }
+</script>
+</body>
+</html>

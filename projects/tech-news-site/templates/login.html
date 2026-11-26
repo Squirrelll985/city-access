@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}用户登录 - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="wrap auth-wrap">
+    <div class="auth-card">
+        <div class="auth-side">
+            <h2>新闻网站<br>用户登录</h2>
+            <p>登录后可参与留言互动、维护个人资料，管理员与编辑人员可进入后台发布新闻。</p>
+            <ul>
+                <li>账号密码采用加盐哈希存储</li>
+                <li>连续5次输错将临时锁定</li>
+                <li>登录状态基于服务器会话管理</li>
+            </ul>
+        </div>
+        <div class="auth-form">
+            <h1>欢迎回来</h1>
+            <p class="sub">请使用您的账号登录本站</p>
+            <form method="post" action="{{ url_for('auth.login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" required autofocus placeholder="请输入用户名">
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required placeholder="请输入密码">
+                </div>
+                <button type="submit" class="btn btn-block">登录</button>
+            </form>
+            <p class="form-tip">还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a>
+                <span style="color:#c6ced8;"> | </span>
+                <a href="{{ url_for('admin.login') }}">管理入口</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

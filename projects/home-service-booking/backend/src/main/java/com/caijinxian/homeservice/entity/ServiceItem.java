@@ -1,0 +1,1 @@
+package com.caijinxian.homeservice.entity;import com.baomidou.mybatisplus.annotation.*;import lombok.Data;import java.math.BigDecimal;import java.time.*;@Data @TableName("service_item") public class ServiceItem{@TableId(type=IdType.AUTO)Long id;String name,category,description;BigDecimal price;Integer durationMinutes,status;LocalDateTime createdAt;}

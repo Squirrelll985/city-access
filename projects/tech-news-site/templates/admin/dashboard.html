@@ -1,0 +1,118 @@
+{% extends 'admin/base.html' %}
+{% block title %}控制台{% endblock %}
+{% block crumb %}后台管理 / <b>控制台</b>{% endblock %}
+
+{% block content %}
+<div class="stat-row">
+    <div class="stat">
+        <span>已发布新闻</span>
+        <b>{{ stats.news }}</b>
+        <i>草稿 {{ stats.draft }} 篇</i>
+    </div>
+    <div class="stat">
+        <span>注册用户</span>
+        <b>{{ stats.users }}</b>
+        <i>含管理员与编辑</i>
+    </div>
+    <div class="stat">
+        <span>留言总数</span>
+        <b>{{ stats.messages }}</b>
+        <i>待审核 {{ stats.pending }} 条</i>
+    </div>
+    <div class="stat">
+        <span>累计浏览量</span>
+        <b>{{ stats.views }}</b>
+        <i>全部新闻合计</i>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start;">
+    <div>
+        <section class="card">
+            <div class="card-head">
+                <h2>最新发布</h2>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.news_list') }}">全部新闻</a>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr><th>标题</th><th>栏目</th><th>浏览</th><th>发布时间</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for n in recent_news %}
+                        <tr>
+                            <td class="title-cell">
+                                <a href="{{ url_for('admin.news_edit', nid=n.id) }}">{{ n.title }}</a>
+                                {% if n.status == 0 %}<span class="badge badge-gray">草稿</span>{% endif %}
+                            </td>
+                            <td>{{ n.category_name }}</td>
+                            <td class="muted">{{ n.views }}</td>
+                            <td class="muted">{{ n.created_at|dt }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>栏目发布量</h2></div>
+            <div class="card-body">
+                {% for row in categories %}
+                    <div style="margin-bottom:14px;">
+                        <div style="display:flex;justify-content:space-between;font-size:13px;color:#4a5766;margin-bottom:6px;">
+                            <span>{{ row.name }}</span><span>{{ row.total }} 篇</span>
+                        </div>
+                        <div style="height:8px;background:#eef2f7;border-radius:4px;overflow:hidden;">
+                            <div style="height:8px;width:{{ (row.total / max_count * 100)|round(0, 'floor') }}%;background:#2f7ac0;border-radius:4px;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <div>
+        <section class="card">
+            <div class="card-head">
+                <h2>最新留言</h2>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.messages') }}">留言管理</a>
+            </div>
+            <div class="card-body" style="padding:6px 22px 14px;">
+                {% for m in recent_messages %}
+                    <div style="padding:12px 0;border-bottom:1px dashed #eef1f5;">
+                        <div style="display:flex;justify-content:space-between;font-size:13px;color:#4a5766;">
+                            <b style="color:#10263f;">{{ m.nickname }}</b>
+                            <span class="muted">{{ m.created_at|date }}</span>
+                        </div>
+                        <div style="font-size:13px;color:#7b8794;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            {{ m.content }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>热门新闻</h2></div>
+            <div class="card-body" style="padding:8px 22px 16px;">
+                {% for n in top_news %}
+                    <div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:13.5px;">
+                        <span style="color:#4a5766;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ n.title }}</span>
+                        <span class="muted" style="white-space:nowrap;">{{ n.views }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>快捷操作</h2></div>
+            <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;">
+                <a class="btn btn-sm" href="{{ url_for('admin.news_create') }}">发布新闻</a>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.categories') }}">新增栏目</a>
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.messages', status=0) }}">审核留言</a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

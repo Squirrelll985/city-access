@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}配送调度 · 圆通配送信息系统{% endblock %}
+{% block h1 %}配送调度{% endblock %}
+{% block body %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-b" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <div>
+      <div class="muted">待派件运单（状态：到达末端网点）</div>
+      <div style="font-size:26px;font-weight:600;margin-top:6px">{{ pending }} <small style="font-size:13px;color:#6b7785">票</small></div>
+    </div>
+    <div class="muted" style="flex:1;line-height:1.9">
+      算法：按目的网点与街道聚类成片区 → 计算片区总重、总体积与承诺时效 →
+      超出车辆额定载重（300 kg / 2.5 m³）则拆分为多个批次 →
+      选择当日负载最小的配送员 → 生成任务单并推送至 PDA。
+    </div>
+    <form method="post" action="{{ url_for('tasks_generate') }}">
+      <button class="btn" type="submit" {{ 'disabled' if not pending }}>一键生成今日派件任务</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><h3>今日派件任务</h3><span class="muted">共 {{ rows|length }} 个批次</span></div>
+  <table>
+    <thead><tr><th>任务号</th><th>网点</th><th>片区</th><th>配送员</th><th>车辆</th>
+      <th>件数</th><th>总重(kg)</th><th>派送顺序</th><th>状态</th><th></th></tr></thead>
+    <tbody>
+    {% for t in rows %}
+      <tr>
+        <td class="mono"><a href="{{ url_for('task_detail', no=t.task_no) }}">{{ t.task_no }}</a></td>
+        <td class="muted">{{ t.branch_name or t.branch_code }}</td>
+        <td>{{ t.area_code }}</td>
+        <td>{{ t.emp_name or t.courier_id }}</td>
+        <td class="muted">{{ t.vehicle_no }}</td>
+        <td>{{ t.items }}</td>
+        <td>{{ '%.2f'|format(t.total_weight) }}</td>
+        <td class="muted" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.plan_route }}</td>
+        <td>{{ {'0':'待执行','1':'执行中','2':'已完成'}[t.status] }}</td>
+        <td class="right"><a class="muted" href="{{ url_for('task_detail', no=t.task_no) }}">查看</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">今日暂无任务，点击上方按钮生成。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

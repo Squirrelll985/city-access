@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import side_news %}
+
+{% block title %}{{ news.title }} - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="wrap" style="padding-top:18px;font-size:13px;color:#7b8794;">
+    <a href="{{ url_for('front.index') }}">首页</a> /
+    <a href="{{ url_for('front.category', slug=news.category_slug) }}">{{ news.category_name }}</a> /
+    正文
+</div>
+
+<div class="wrap article-layout">
+    <article class="article">
+        <h1>{{ news.title }}</h1>
+        <div class="meta">
+            <span>发布：{{ news.created_at|dt }}</span>
+            <span>来源：{{ news.source or '学院办公室' }}</span>
+            <span>作者：{{ news.author or '管理员' }}</span>
+            <span>浏览：{{ news.views }}</span>
+        </div>
+        {% if news.summary %}
+            <div class="summary">{{ news.summary }}</div>
+        {% endif %}
+        <div class="content">{{ news.content|safe }}</div>
+
+        <div class="article-nav">
+            {% if prev_news %}
+                <a href="{{ url_for('front.detail', nid=prev_news.id) }}">上一篇：{{ prev_news.title }}</a>
+            {% else %}
+                <span>已经是第一篇</span>
+            {% endif %}
+            {% if next_news %}
+                <a href="{{ url_for('front.detail', nid=next_news.id) }}">下一篇：{{ next_news.title }}</a>
+            {% else %}
+                <span>已经是最后一篇</span>
+            {% endif %}
+        </div>
+    </article>
+
+    <aside>
+        {{ side_news('热门新闻', hot, None) }}
+        {{ side_news('相关推荐', related, None) }}
+        <section class="panel">
+            <div class="panel-head"><h3>返回栏目</h3></div>
+            <div class="quick-links">
+                <a href="{{ url_for('front.category', slug=news.category_slug) }}">{{ news.category_name }}</a>
+                <a href="{{ url_for('front.index') }}">网站首页</a>
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

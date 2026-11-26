@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('用户管理')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments :: sidebar('user')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments :: topbar('用户与权限管理')}"></header>
+        <section class="content">
+            <div th:replace="~{fragments :: notice}"></div>
+
+            <div class="card">
+                <form class="toolbar" th:action="@{/user/list}" method="get">
+                    <div class="filters">
+                        <input type="text" name="kw" class="w-md" placeholder="账号 / 姓名" th:value="${kw}"/>
+                        <button class="btn" type="submit">查询</button>
+                        <a class="btn btn-plain" th:href="@{/user/list}">重置</a>
+                    </div>
+                </form>
+
+                <table class="grid">
+                    <thead>
+                    <tr>
+                        <th class="center">编号</th>
+                        <th>登录账号</th>
+                        <th>姓名</th>
+                        <th>角色</th>
+                        <th>联系电话</th>
+                        <th class="center">状态</th>
+                        <th>创建时间</th>
+                        <th class="center">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${list}">
+                        <td class="center" th:text="${u.user_id}">1</td>
+                        <td th:text="${u.user_name}">账号</td>
+                        <td th:text="${u.real_name}">姓名</td>
+                        <td th:text="${u.role_name}">角色</td>
+                        <td th:text="${u.phone}">电话</td>
+                        <td class="center">
+                            <span class="badge"
+                                  th:classappend="${u.status == 1 ? 'badge-green' : 'badge-gray'}"
+                                  th:text="${u.status == 1 ? '正常' : '停用'}">正常</span>
+                        </td>
+                        <td th:text="${u.create_time_str}">时间</td>
+                        <td class="center">
+                            <a class="btn btn-plain btn-sm" th:href="@{/user/reset/{id}(id=${u.user_id})}"
+                               onclick="return confirm('确定将密码重置为 123456 吗？')">重置密码</a>
+                            <a class="btn btn-plain btn-sm"
+                               th:href="@{/user/status(userId=${u.user_id},status=${u.status == 1 ? 0 : 1})}"
+                               th:text="${u.status == 1 ? '停用' : '启用'}">停用</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>新增 / 修改用户</h2>
+                <form th:action="@{/user/save}" method="post">
+                    <div class="form-row">
+                        <div class="field">
+                            <label>用户编号（修改时填写）</label>
+                            <input type="number" name="userId" class="w-sm"/>
+                        </div>
+                        <div class="field">
+                            <label><i>*</i>登录账号</label>
+                            <input type="text" name="userName" class="w-md" required/>
+                        </div>
+                        <div class="field">
+                            <label><i>*</i>姓名</label>
+                            <input type="text" name="realName" class="w-sm" required/>
+                        </div>
+                        <div class="field">
+                            <label><i>*</i>角色</label>
+                            <select name="roleId" class="w-md" required>
+                                <option th:each="r : ${roles}" th:value="${r.role_id}"
+                                        th:text="${r.role_name}"></option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>联系电话</label>
+                            <input type="text" name="phone" class="w-md"/>
+                        </div>
+                        <div class="field">
+                            <label>状态</label>
+                            <select name="status" class="w-sm">
+                                <option value="1">正常</option>
+                                <option value="0">停用</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>&nbsp;</label>
+                            <button class="btn" type="submit">保存</button>
+                        </div>
+                    </div>
+                    <div class="page-foot" style="text-align:left">新增用户初始密码为 123456，由用户登录后自行修改。</div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import pager_nav, side_news %}
+
+{% block title %}{{ current.name if current else '站内搜索' }} - {{ site.SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div class="wrap">
+        <div class="crumb">
+            <a href="{{ url_for('front.index') }}">首页</a> / {{ current.name if current else '站内搜索' }}
+        </div>
+        <h1>{{ current.name if current else '站内搜索' }}</h1>
+        <p>
+            {% if current %}
+                {{ current.description }}
+            {% elif keyword %}
+                关键词“{{ keyword }}”的检索结果，共 {{ pager.total }} 条
+            {% else %}
+                请输入关键词后检索站内新闻
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="wrap list-layout">
+    <div>
+        {% for n in items %}
+            <article class="list-item">
+                <a class="thumb" href="{{ url_for('front.detail', nid=n.id) }}">
+                    <img src="{{ url_for('static', filename=n.cover) }}" alt="{{ n.title }}">
+                </a>
+                <div>
+                    <h3><a href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a></h3>
+                    <p>{{ n.summary }}</p>
+                    <div class="meta">
+                        <a href="{{ url_for('front.category', slug=n.category_slug) }}">{{ n.category_name }}</a>
+                        <span>{{ n.created_at|dt }}</span>
+                        <span>浏览 {{ n.views }} 次</span>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+
+        {% if not items %}
+            <div class="panel" style="padding:70px 20px;text-align:center;color:#7b8794;">
+                暂无相关内容，请尝试其他关键词或返回首页浏览。
+            </div>
+        {% endif %}
+
+        {% if pager.pages > 1 %}{{ pager_nav(pager, page_url) }}{% endif %}
+    </div>
+
+    <aside>
+        {{ side_news('热门新闻', hot, None) }}
+        <section class="panel">
+            <div class="panel-head"><h3>栏目导航</h3></div>
+            <div class="quick-links">
+                {% for cat in nav_categories %}
+                    <a href="{{ url_for('front.category', slug=cat.slug) }}">{{ cat.name }}</a>
+                {% endfor %}
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

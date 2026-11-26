@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block heading %}用户群体划分{% endblock %}
+{% block content %}
+<div class="panel">
+  <h3>聚类数与群体画像</h3>
+  <div class="hint">k 由轮廓系数确定，当前 k = {{ k }}，轮廓系数 {{ sil }}；左图为 PCA 二维投影，右图为标准化特征画像</div>
+  <img src="/static/fig_10_cluster_profile.png" alt="聚类结果">
+</div>
+<div class="cards">
+  <div class="card"><div class="label">聚类数 k</div><div class="value">{{ k }}</div></div>
+  <div class="card"><div class="label">轮廓系数</div><div class="value">{{ sil }}</div></div>
+  <div class="card"><div class="label">分层数</div><div class="value">{{ profile|length }}</div></div>
+  <div class="card"><div class="label">对照算法</div><div class="value" style="font-size:18px;">K-Means / 层次 / DBSCAN</div></div>
+</div>
+<div class="grid2">
+  <div class="panel">
+    <h3>k 值选择</h3>
+    <div class="hint">肘部法则与轮廓系数共同确定分群数量</div>
+    <img src="/static/fig_09_cluster_k.png" alt="k 值选择">
+  </div>
+  <div class="panel">
+    <h3>算法效果对照</h3>
+    <div class="hint">同一特征空间下三种算法的聚类质量</div>
+    <table>
+      <tr><th>算法</th><th class="num">簇数</th><th class="num">轮廓系数</th>
+          <th class="num">噪声占比</th><th class="num">CH指数</th><th class="num">DB指数</th></tr>
+      {% for r in compare %}
+      <tr><td>{{ r['算法'] }}</td><td class="num">{{ r['簇数'] }}</td>
+          <td class="num">{{ r['轮廓系数'] }}</td>
+          <td class="num">{{ '{:.2%}'.format(r['噪声占比']) }}</td>
+          <td class="num">{{ r['CH指数'] }}</td><td class="num">{{ r['DB指数'] }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+<div class="panel">
+  <h3>各群体特征均值</h3>
+  <div class="hint">用于为不同群体匹配差异化营销策略</div>
+  <table>
+    <tr><th>群体</th><th class="num">用户数</th><th class="num">用户占比</th><th class="num">金额占比</th>
+        <th class="num">平均R</th><th class="num">平均F</th><th class="num">平均M</th>
+        <th class="num">品类数</th><th class="num">客单价</th><th class="num">复购率</th><th class="num">活跃月数</th></tr>
+    {% for r in profile %}
+    <tr><td><span class="tag">{{ r.get('群体命名', r['cluster']) }}</span></td>
+        <td class="num">{{ '{:,}'.format(r['用户数']) }}</td>
+        <td class="num">{{ '{:.2%}'.format(r['用户占比']) }}</td>
+        <td class="num">{{ '{:.2%}'.format(r['金额占比']) }}</td>
+        <td class="num">{{ '%.0f'|format(r['平均R']) }}</td>
+        <td class="num">{{ '%.1f'|format(r['平均F']) }}</td>
+        <td class="num">{{ '{:,.0f}'.format(r['平均M']) }}</td>
+        <td class="num">{{ '%.1f'|format(r.get('平均品类数', r.get('品均品类数', 0))) }}</td>
+        <td class="num">{{ '%.1f'|format(r['平均客单价']) }}</td>
+        <td class="num">{{ '%.2f'|format(r['复购率']) }}</td>
+        <td class="num">{{ '%.1f'|format(r['活跃月数']) }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
