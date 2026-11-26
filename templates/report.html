@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ analysis.community.name }} · 生活圈可达性诊断报告</title>
+  <style>
+    :root {
+      --ink:#1d2b24; --muted:#767568; --line:#ddd1bd; --green:#1d513d; --green2:#2f7a5d;
+      --clay:#c26a3f; --paper:#f3efe6; --soft:#f6f1e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #e9e3d7; color: var(--ink);
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 12px; line-height: 1.65; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-bar {
+      position: fixed; right: 25px; top: 20px; z-index: 20; display: flex; gap: 8px;
+    }
+    .print-bar button, .print-bar a {
+      border: 1px solid #d3c7b4; background: #fffdf8; color: #35473b;
+      border-radius: 8px; padding: 8px 14px; font-size: 11px; cursor: pointer; text-decoration: none;
+      box-shadow: 0 4px 14px #493a2418;
+    }
+    .print-bar button.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .page {
+      width: 840px; max-width: calc(100% - 30px); margin: 34px auto 48px;
+      background: #fffdf8; box-shadow: 0 18px 50px #3f321f22; padding: 46px 52px 42px;
+    }
+    .report-head { display: flex; justify-content: space-between; gap: 30px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; }
+    .eyebrow { font-size: 9px; letter-spacing: .2em; color: var(--green2); font-weight: 700; }
+    h1 { font-size: 27px; letter-spacing: .04em; margin: 5px 0 2px; font-weight: 700; }
+    .subtitle { font-size: 10px; color: var(--muted); letter-spacing: .05em; }
+    .report-stamp { text-align: right; flex: 0 0 auto; }
+    .stamp-grade {
+      width: 62px; height: 62px; border-radius: 50%; border: 1.5px solid var(--green);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--green); margin-left: auto;
+    }
+    .stamp-grade b { font-family: Georgia, serif; font-size: 24px; line-height: 1; }
+    .stamp-grade span { font-size: 7px; letter-spacing: .1em; }
+    .stamp-date { font-size: 8px; color: var(--muted); margin-top: 5px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 17px 0 21px; border: 1px solid var(--line); background: var(--soft); }
+    .meta-cell { padding: 9px 11px; border-left: 1px solid var(--line); }
+    .meta-cell:first-child { border-left: 0; }
+    .meta-cell span { display: block; font-size: 7.5px; color: #8a8375; letter-spacing: .06em; }
+    .meta-cell b { font-size: 11px; font-weight: 600; }
+    .summary { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+    .summary h2, .section h2 { font-size: 13px; letter-spacing: .04em; margin: 0 0 8px; display: flex; align-items: center; gap: 7px; }
+    .summary h2::before, .section h2::before { content: ""; width: 3px; height: 12px; background: var(--green2); border-radius: 2px; }
+    .lead { font-size: 10.5px; line-height: 1.85; color: #555f56; margin: 0; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .kpi { background: var(--soft); border: 1px solid #e5dccb; padding: 9px 10px; }
+    .kpi span { display: block; font-size: 7.5px; color: #8b8476; }
+    .kpi b { font-family: Georgia, "Bahnschrift", serif; font-size: 21px; font-weight: 600; color: var(--ink); }
+    .kpi small { font-size: 8px; color: var(--muted); }
+    .section { margin-top: 22px; }
+    .report-map { border: 1px solid #d8cdbb; background: #f6f2e9; margin-top: 9px; }
+    .report-map svg { width: 100%; height: auto; display: block; }
+    .map-caption { display: flex; justify-content: space-between; gap: 14px; font-size: 8px; color: #8c8577; padding: 5px 7px; background: #f7f3ea; border-top: 1px solid #e3d9c9; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+    th { background: var(--green); color: #f4f3e9; font-weight: 500; text-align: left; padding: 7px 8px; font-size: 8.5px; letter-spacing: .03em; }
+    td { padding: 7px 8px; border-bottom: 1px solid #e7dfd0; vertical-align: top; }
+    tr:nth-child(even) td { background: #fcfaf5; }
+    .bar-cell { width: 110px; }
+    .bar-bg { height: 5px; background: #e9e1d3; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .num { font-family: "Bahnschrift", Georgia, serif; font-size: 10px; white-space: nowrap; }
+    .muted { color: #8c8577; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .gap-box { border-left: 3px solid var(--clay); background: #fcf6ef; padding: 9px 11px; margin-bottom: 7px; }
+    .gap-box b { font-size: 10px; }
+    .gap-box p { margin: 2px 0 0; font-size: 9px; line-height: 1.6; color: #7c7467; }
+    .rec-box { border: 1px solid #d7e0d3; background: #f0f5ec; padding: 10px 12px; margin-bottom: 7px; }
+    .rec-box b { font-size: 10px; color: var(--green); }
+    .rec-box p { margin: 2px 0 0; font-size: 9px; line-height: 1.6; color: #59665a; }
+    .policy { margin-top: 23px; background: #173e30; color: #d4e1d6; padding: 13px 16px; position: relative; overflow: hidden; }
+    .policy::after { content: "15"; position: absolute; right: 3px; bottom: -32px; font-family: Georgia, serif; font-size: 104px; color: #ffffff08; line-height: 1; }
+    .policy b { color: #e8c38c; font-size: 9px; letter-spacing: .12em; }
+    .policy p { margin: 3px 0 0; font-size: 9px; line-height: 1.7; color: #bfd1c2; position: relative; z-index: 1; }
+    .foot { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 10px; color: #9a9385; font-size: 7.5px; line-height: 1.55; }
+    @media print {
+      body { background: #fff; }
+      .print-bar { display: none; }
+      .page { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; background: #fff; }
+      @page { size: A4; margin: 13mm 14mm; }
+      .section { break-inside: avoid; }
+    }
+    @media (max-width: 700px) {
+      .page { padding: 28px 20px; }
+      .summary, .two-col { grid-template-columns: 1fr; }
+      .meta-grid { grid-template-columns: 1fr 1fr; }
+      .meta-cell:nth-child(3) { border-left: 0; }
+      .report-head { flex-direction: column; }
+      .report-stamp { text-align: left; }
+      .stamp-grade { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <a href="/?community={{ analysis.community.id }}">← 返回系统</a>
+    <button class="primary" onclick="window.print()">打印 / 保存为 PDF</button>
+  </div>
+
+  <main class="page">
+    <header class="report-head">
+      <div>
+        <div class="eyebrow">URBAN LIFE CIRCLE · ACCESSIBILITY REPORT</div>
+        <h1>社区生活圈可达性诊断报告</h1>
+        <div class="subtitle">{{ meta.district_name }} · 步行 15 分钟生活圈专项评估</div>
+      </div>
+      <div class="report-stamp">
+        <div class="stamp-grade"><b>{{ analysis.grade }}</b><span>GRADE</span></div>
+        <div class="stamp-date">{{ now }}</div>
+      </div>
+    </header>
+
+    <div class="meta-grid">
+      <div class="meta-cell"><span>分析社区</span><b>{{ analysis.community.name }}</b></div>
+      <div class="meta-cell"><span>常住人口</span><b>{{ "{:,}".format(analysis.community.population) }} 人</b></div>
+      <div class="meta-cell"><span>社区面积</span><b>{{ "%.2f"|format(analysis.community.area_m2 / 10000) }} 公顷</b></div>
+      <div class="meta-cell"><span>分析时间</span><b>{{ analysis.generated_at }}</b></div>
+    </div>
+
+    <section class="summary">
+      <div>
+        <h2>诊断摘要</h2>
+        <p class="lead">{{ analysis.narrative }}</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span>综合可达指数</span><b>{{ "%.1f"|format(analysis.score) }}</b><small> / 100</small></div>
+        <div class="kpi"><span>15 分钟四类设施覆盖率</span><b>{{ "%.1f"|format(analysis.coverage.all) }}</b><small> %</small></div>
+        <div class="kpi"><span>15 分钟可达设施</span><b>{{ analysis.walk15_count }}</b><small> 处</small></div>
+        <div class="kpi"><span>平均最近步行用时</span><b>{{ "%.1f"|format(analysis.mean_nearest_minutes) }}</b><small> 分钟</small></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>步行等时圈与设施分布</h2>
+      <div class="report-map">{{ svg }}</div>
+      <div class="map-caption">
+        <span>深色圆点为社区分析中心；绿色范围为 5—10—15 分钟步行等时圈；彩色点位为 15 分钟内可达设施。</span>
+        <span>示意性矢量底图 · 非实际测绘成果</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>分类设施可达性</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:70px">设施类型</th>
+            <th>15 分钟人口覆盖率</th>
+            <th class="bar-cell">覆盖水平</th>
+            <th style="width:56px">5 分钟</th>
+            <th style="width:56px">10 分钟</th>
+            <th>最近设施 / 步行用时</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for key in order %}
+          {% set c = analysis.categories[key] %}
+          <tr>
+            <td><b>{{ c.name }}</b></td>
+            <td class="num">{{ "%.1f"|format(c.coverage) }}%</td>
+            <td>
+              <div class="bar-bg"><div class="bar-fill" style="width:{{ c.coverage }}%;background:{{ c.color }}"></div></div>
+            </td>
+            <td class="num">{{ "%.1f"|format(c.coverage_bands['300']) }}%</td>
+            <td class="num">{{ "%.1f"|format(c.coverage_bands['600']) }}%</td>
+            <td>
+              {% if c.nearest %}
+              {{ c.nearest.name }} <span class="muted">/ {{ "%.1f"|format(c.nearest.time_min) }} 分钟</span>
+              {% else %}
+              <span class="muted">15 分钟以外</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section two-col">
+      <div>
+        <h2>空间短板</h2>
+        {% if analysis.gaps %}
+          {% for g in analysis.gaps[:3] %}
+          <div class="gap-box">
+            <b>{{ g.name }} · 覆盖率 {{ "%.1f"|format(g.coverage) }}%</b>
+            <p>{{ g.advice }}</p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="rec-box"><b>四类设施均达到覆盖目标</b><p>现状无明显设施类型短板，建议将工作重点转向步行环境品质与无障碍接驳。</p></div>
+        {% endif %}
+      </div>
+      <div>
+        <h2>更新建议</h2>
+        {% for r in analysis.recommendations %}
+        <div class="rec-box">
+          <b>{{ loop.index }}. {{ r.title }}</b>
+          <p>{{ r.text }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="policy">
+      <b>政策衔接 · 城市更新与完整社区</b>
+      <p>报告以 5—10—15 分钟步行圈为基本标尺，将设施覆盖缺口转化为可执行的城市更新项目线索。建议结合社区嵌入式服务设施建设、口袋公园、普惠托育与便民商业补短板，优先回应“一老一小”和日常高频生活需求。</p>
+    </div>
+
+    <footer class="foot">
+      <span>{{ meta.data_note }}。分析采用步行网络最短路径与 55 米网格人口加权方法，步行速度 {{ meta.walk_speed }} m/s，15 分钟对应约 990 米网络距离。</span>
+      <span style="white-space:nowrap">城市社区生活圈可达性分析系统 · {{ now }}</span>
+    </footer>
+  </main>
+</body>
+</html>

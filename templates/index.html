@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>城市社区生活圈可达性分析系统</title>
+  <meta name="description" content="基于步行网络与 Web GIS 的 15 分钟社区生活圈可达性分析、空间查询与设施选址模拟系统">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23173e30'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='14' fill='%23e7c28c' font-family='Georgia'%3E15%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5L12 12 3.5 7.5 12 3Z"/><path d="m4 12 8 4.3 8-4.3"/><path d="m4 16.5 8 4.3 8-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 0 1 4.5.7c0 1.8-2.3 2-2.3 3.6"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 19h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-market" viewBox="0 0 24 24"><path d="M4 9.5 5.8 4h12.4L20 9.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M4 9.5c0 1.4 1.2 2.5 2.7 2.5S9.4 10.9 9.4 9.5c0 1.4 1.2 2.5 2.6 2.5s2.7-1.1 2.7-2.5c0 1.4 1.2 2.5 2.7 2.5S20 10.9 20 9.5"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+  <symbol id="i-pharmacy" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-park" viewBox="0 0 24 24"><path d="m12 3 4.8 6.6h-2.3L19 16H5l4.5-6.4H7.2L12 3Z"/><path d="M12 16v5M8.5 21h7"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="m3 9.2 9-5 9 5-9 5-9-5Z"/><path d="M7 12v5.2c1.5 1.3 8.5 1.3 10 0V12M21 9.2v6"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="m11 8 3 3 2.5-.8M11 8l-1.5 5 3 2 1 5M9.5 13 7 18M13 15l-3 3.5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M16 5.2a3 3 0 0 1 0 5.6M17 14.8c2.2.5 3.5 2.3 3.5 5.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m18.5 16 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-polygon" viewBox="0 0 24 24"><path d="m5 4 11 2 3 9-8 5-7-7 1-9Z"/><circle cx="5" cy="4" r="1.4"/><circle cx="16" cy="6" r="1.4"/><circle cx="19" cy="15" r="1.4"/><circle cx="11" cy="20" r="1.4"/><circle cx="4" cy="13" r="1.4"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12h8" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V7l8-4v18M12 21h8V11h-8M7 9h2M7 13h2M7 17h2M15 14h2M15 17h2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="M19 15v13h9"/><path d="M33 17.5v9.5"/><circle cx="33" cy="31" r="1.7"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-eyebrow">URBAN LIFE CIRCLE · 空间诊断平台</div>
+        <h1>城市社区生活圈可达性分析系统</h1>
+      </div>
+    </div>
+
+    <div class="topbar-meta">
+      <div class="top-meta-item">
+        <span class="top-meta-label">示范片区</span>
+        <span class="top-meta-value" id="meta-district">{{ meta.district_name }}</span>
+      </div>
+      <div class="top-meta-item">
+        <span class="top-meta-label">研究范围</span>
+        <span class="top-meta-value"><b id="meta-area">{{ "%.2f"|format(meta.area_km2) }}</b> km²</span>
+      </div>
+      <div class="top-meta-item">
+        <span class="top-meta-label">常住人口</span>
+        <span class="top-meta-value"><b id="meta-pop">{{ "{:,}".format(meta.population) }}</b> 人</span>
+      </div>
+      <div class="top-meta-item">
+        <span class="top-meta-label">步行速度</span>
+        <span class="top-meta-value"><b>{{ meta.walk_speed }}</b> m/s</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="demo-badge"><i></i> 离线演示数据</span>
+      <button class="icon-btn ghost-light" id="btn-help" title="使用说明" aria-label="使用说明">
+        <svg class="icon"><use href="#i-help"/></svg>
+      </button>
+      <button class="primary-btn ochre" id="btn-report">
+        <svg class="icon"><use href="#i-report"/></svg>
+        <span>生成诊断报告</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="search-box" id="search-box">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="search-input" type="text" placeholder="搜索社区 / 菜场 / 药店 / 公园 / 学校" autocomplete="off" aria-label="搜索社区或设施">
+          <kbd>⌘ K</kbd>
+          <div class="search-results" id="search-results" hidden></div>
+        </div>
+
+        <nav class="mode-tabs" aria-label="分析工作台">
+          <button class="mode-tab active" data-mode="community">
+            <svg class="icon"><use href="#i-pin"/></svg><span>社区诊断</span>
+          </button>
+          <button class="mode-tab" data-mode="coverage">
+            <svg class="icon"><use href="#i-grid"/></svg><span>全域体检</span>
+          </button>
+          <button class="mode-tab" data-mode="query">
+            <svg class="icon"><use href="#i-polygon"/></svg><span>空间查询</span>
+          </button>
+          <button class="mode-tab" data-mode="simulate">
+            <svg class="icon"><use href="#i-spark"/></svg><span>选址模拟</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="panel-scroll" id="panel-scroll">
+        <!-- ================= 社区诊断 ================= -->
+        <section class="panel active" id="panel-community">
+          <div class="object-head">
+            <div>
+              <div class="eyebrow">当前分析对象</div>
+              <button class="object-name" id="community-switch">
+                <span id="current-community">东湖社区</span>
+                <svg class="icon"><use href="#i-chevron"/></svg>
+              </button>
+            </div>
+            <button class="soft-btn" id="btn-pick-point" title="在地图上自由选点">
+              <svg class="icon"><use href="#i-target"/></svg> 地图选点
+            </button>
+          </div>
+
+          <div class="community-hero" id="community-hero">
+            <div class="hero-main">
+              <div class="score-wrap">
+                <div class="score-ring" id="score-ring">
+                  <svg viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="49"/>
+                    <circle class="ring-value" id="score-ring-value" cx="60" cy="60" r="49"/>
+                  </svg>
+                  <div class="score-center">
+                    <span class="score-number" id="kpi-score">--</span>
+                    <span class="score-unit">综合指数</span>
+                  </div>
+                </div>
+              </div>
+              <div class="hero-copy">
+                <div class="hero-title-row">
+                  <span class="grade-badge" id="kpi-grade">--</span>
+                  <span class="hero-status" id="hero-status">分析中</span>
+                </div>
+                <p class="hero-desc" id="hero-desc">正在加载社区步行可达性…</p>
+              </div>
+            </div>
+            <div class="hero-metrics">
+              <div class="hero-metric">
+                <span class="hm-value" id="kpi-coverage">--</span><span class="hm-unit">%</span>
+                <span class="hm-label" id="kpi-coverage-label">四类设施 15 分钟覆盖率</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hm-value" id="kpi-facilities">--</span><span class="hm-unit">处</span>
+                <span class="hm-label">15 分钟可达设施</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hm-value" id="kpi-nearest">--</span><span class="hm-unit">min</span>
+                <span class="hm-label">平均最近步行用时</span>
+              </div>
+            </div>
+            <div class="hero-foot">
+              <span id="hero-population">--</span>
+              <span class="dot-sep"></span>
+              <span id="hero-all-cats">--</span>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>分类设施可达性</h2>
+            <span class="section-note">按 15 分钟人口覆盖率排序</span>
+          </div>
+          <div class="category-list" id="category-list"></div>
+
+          <div class="section-head">
+            <h2>空间短板诊断</h2>
+            <span class="section-note" id="gap-count">--</span>
+          </div>
+          <div class="gap-list" id="gap-list"></div>
+
+          <div class="insight-card" id="community-insight">
+            <div class="insight-icon"><svg class="icon"><use href="#i-spark"/></svg></div>
+            <div>
+              <div class="insight-title">规划建议</div>
+              <p id="community-advice">正在生成诊断建议…</p>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button class="primary-btn" id="btn-report-2">
+              <svg class="icon"><use href="#i-report"/></svg> 查看完整报告
+            </button>
+            <button class="soft-btn" id="btn-export">
+              <svg class="icon"><use href="#i-download"/></svg> 导出数据
+            </button>
+          </div>
+          <div class="export-popover" id="export-popover" hidden>
+            <a id="export-geojson" href="#">导出等时圈 GeoJSON</a>
+            <a id="export-csv" href="#">导出设施清单 CSV</a>
+          </div>
+        </section>
+
+        <!-- ================= 全域体检 ================= -->
+        <section class="panel" id="panel-coverage">
+          <div class="panel-title">
+            <div>
+              <div class="eyebrow">DISTRICT DIAGNOSIS</div>
+              <h2>全域覆盖体检</h2>
+            </div>
+            <div class="grade-orb" id="overview-grade">--</div>
+          </div>
+          <p class="panel-lead">以 55 米网格模拟人口分布，计算步行 5 / 10 / 15 分钟内的设施覆盖情况。</p>
+
+          <div class="stat-strip">
+            <div class="stat-cell">
+              <span class="stat-label">15 分钟综合覆盖率</span>
+              <div><b id="ov-composite">--</b><small>%</small></div>
+              <span class="stat-hint">四类设施同时可达</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">分类平均覆盖率</span>
+              <div><b id="ov-catmean">--</b><small>%</small></div>
+              <span class="stat-hint">菜场 / 药店 / 公园 / 学校</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">识别服务盲区</span>
+              <div><b id="ov-gaps">--</b><small>处</small></div>
+              <span class="stat-hint">社区—设施类型短板</span>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>步行覆盖衰减</h2>
+            <span class="section-note">人口加权覆盖率</span>
+          </div>
+          <div class="coverage-chart" id="coverage-chart"></div>
+
+          <div class="section-head">
+            <h2>社区可达性排名</h2>
+            <button class="link-btn" id="btn-show-heatmap">查看覆盖热力 <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="ranking-list" id="ranking-list"></div>
+
+          <div class="section-head">
+            <h2>重点服务盲区</h2>
+            <span class="section-note">按未覆盖人口排序</span>
+          </div>
+          <div class="gap-list compact" id="overview-gaps"></div>
+
+          <div class="policy-card">
+            <div class="policy-label">政策衔接 · 城市更新</div>
+            <p>以“完整社区”和“15 分钟生活圈”为标尺，将设施缺口转化为城市更新项目清单，优先补齐养老、托育、菜场、绿地等民生短板。</p>
+          </div>
+        </section>
+
+        <!-- ================= 空间查询 ================= -->
+        <section class="panel" id="panel-query">
+          <div class="panel-title">
+            <div>
+              <div class="eyebrow">SPATIAL QUERY</div>
+              <h2>空间查询与量算</h2>
+            </div>
+            <span class="mini-tag">Web GIS</span>
+          </div>
+          <p class="panel-lead">框选、绘制多边形或设置圆形缓冲，查询范围内设施、人口与社区，支持结果导出。</p>
+
+          <div class="tool-grid">
+            <button class="tool-card" data-tool="rect">
+              <svg class="icon"><use href="#i-rect"/></svg>
+              <span>矩形框选</span><small>拖拽绘制</small>
+            </button>
+            <button class="tool-card" data-tool="polygon">
+              <svg class="icon"><use href="#i-polygon"/></svg>
+              <span>多边形</span><small>逐点绘制</small>
+            </button>
+            <button class="tool-card" data-tool="circle">
+              <svg class="icon"><use href="#i-circle"/></svg>
+              <span>圆形缓冲</span><small>点选圆心</small>
+            </button>
+          </div>
+
+          <div class="field-row" id="radius-row" hidden>
+            <label for="radius-slider">缓冲半径 <b id="radius-value">300</b> m</label>
+            <input id="radius-slider" type="range" min="100" max="800" step="50" value="300">
+          </div>
+
+          <div class="query-hint" id="query-hint">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <span>选择上方工具，在地图上绘制查询范围。双击或点击“完成绘制”结束多边形。</span>
+          </div>
+          <div class="query-actions">
+            <button class="primary-btn" id="btn-query-finish" disabled>完成绘制</button>
+            <button class="soft-btn" id="btn-query-clear"><svg class="icon"><use href="#i-trash"/></svg> 清除</button>
+          </div>
+
+          <div class="section-head">
+            <h2>查询条件</h2>
+            <span class="section-note">设施类型</span>
+          </div>
+          <div class="filter-chips" id="query-categories">
+            <button class="filter-chip active" data-cat="market"><i style="--c:#C96A3D"></i>菜场</button>
+            <button class="filter-chip active" data-cat="pharmacy"><i style="--c:#3E7CB1"></i>药店</button>
+            <button class="filter-chip active" data-cat="park"><i style="--c:#4E8C5A"></i>公园</button>
+            <button class="filter-chip active" data-cat="school"><i style="--c:#8A6AAE"></i>学校</button>
+          </div>
+
+          <div id="query-empty" class="empty-state">
+            <div class="empty-illustration">
+              <svg viewBox="0 0 180 120"><path d="M30 84 62 44l30 27 22-38 38 51" fill="none" stroke="#cabfa9" stroke-width="2" stroke-dasharray="4 5"/><rect x="48" y="55" width="84" height="46" rx="3" fill="#f5efe2" stroke="#b9ad95" stroke-width="2"/><circle cx="118" cy="42" r="5" fill="#C96A3D"/><circle cx="72" cy="70" r="5" fill="#4E8C5A"/><path d="M48 55h84" stroke="#b9ad95"/></svg>
+            </div>
+            <b>尚未绘制查询范围</b>
+            <span>查询结果将在这里以清单和统计形式呈现</span>
+          </div>
+
+          <div id="query-result" hidden>
+            <div class="query-summary">
+              <div><span>范围面积</span><b id="q-area">--</b><small>ha</small></div>
+              <div><span>涉及人口</span><b id="q-pop">--</b><small>人</small></div>
+              <div><span>设施数量</span><b id="q-total">--</b><small>处</small></div>
+            </div>
+            <div class="query-cat-row" id="q-cat-row"></div>
+            <div class="section-head">
+              <h2>设施清单</h2>
+              <span class="section-note" id="q-from">--</span>
+            </div>
+            <div class="result-list" id="query-list"></div>
+            <div class="action-grid">
+              <button class="soft-btn" id="btn-query-export"><svg class="icon"><use href="#i-download"/></svg> 导出查询结果</button>
+              <button class="soft-btn" id="btn-query-reset">重新选择</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 选址模拟 ================= -->
+        <section class="panel" id="panel-simulate">
+          <div class="panel-title">
+            <div>
+              <div class="eyebrow">SCENARIO TEST</div>
+              <h2>设施选址模拟</h2>
+            </div>
+            <button class="mini-tag action" id="btn-suggest-site"><svg class="icon"><use href="#i-spark"/></svg> 智能推荐</button>
+          </div>
+          <p class="panel-lead">选择设施类型，在地图上落点，系统将沿步行网络重新计算新增覆盖人口与覆盖率提升。</p>
+
+          <div class="section-head">
+            <h2>补齐哪类设施？</h2>
+            <span class="section-note">四选一</span>
+          </div>
+          <div class="sim-categories" id="sim-categories">
+            <button class="sim-cat active" data-cat="market"><span class="sim-icon" style="--c:#C96A3D"><svg class="icon"><use href="#i-market"/></svg></span><b>菜场</b><small>生鲜购物</small></button>
+            <button class="sim-cat" data-cat="pharmacy"><span class="sim-icon" style="--c:#3E7CB1"><svg class="icon"><use href="#i-pharmacy"/></svg></span><b>药店</b><small>日常用药</small></button>
+            <button class="sim-cat" data-cat="park"><span class="sim-icon" style="--c:#4E8C5A"><svg class="icon"><use href="#i-park"/></svg></span><b>公园</b><small>休闲绿地</small></button>
+            <button class="sim-cat" data-cat="school"><span class="sim-icon" style="--c:#8A6AAE"><svg class="icon"><use href="#i-school"/></svg></span><b>学校</b><small>基础教育</small></button>
+          </div>
+
+          <div class="sim-pick-card" id="sim-pick-card">
+            <div class="pick-pulse"><svg class="icon"><use href="#i-pin"/></svg></div>
+            <div>
+              <b>在地图上点击拟选址位置</b>
+              <span>系统将自动评估新增设施的步行覆盖效益</span>
+            </div>
+          </div>
+
+          <div id="sim-result" hidden>
+            <div class="sim-location" id="sim-location">
+              <svg class="icon"><use href="#i-pin"/></svg>
+              <span>--</span>
+              <button id="btn-sim-repick">重新选点</button>
+            </div>
+            <div class="sim-impact">
+              <div class="impact-before">
+                <span>现状覆盖率</span>
+                <b id="sim-before">--</b><small>%</small>
+              </div>
+              <div class="impact-arrow">→</div>
+              <div class="impact-after">
+                <span>模拟覆盖率</span>
+                <b id="sim-after">--</b><small>%</small>
+              </div>
+              <div class="impact-delta" id="sim-delta">+0.0 pp</div>
+            </div>
+            <div class="sim-stats">
+              <div><svg class="icon"><use href="#i-people"/></svg><span>新增覆盖人口</span><b id="sim-newpop">--</b></div>
+              <div><svg class="icon"><use href="#i-grid"/></svg><span>新增覆盖网格</span><b id="sim-newcells">--</b></div>
+              <div><svg class="icon"><use href="#i-building"/></svg><span>设施总数</span><b id="sim-count">--</b></div>
+            </div>
+            <div class="section-head">
+              <h2>受益社区</h2>
+              <span class="section-note">按新增覆盖人口</span>
+            </div>
+            <div class="affected-list" id="sim-affected"></div>
+            <div class="sim-note">
+              <svg class="icon"><use href="#i-info"/></svg>
+              <p>模拟仅按步行网络距离测算，未考虑用地权属、建筑条件与设施运营。可用于城市更新项目前期比选。</p>
+            </div>
+          </div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <span class="data-dot"></span>
+          {{ meta.data_note }}
+          <button id="btn-about-data">数据说明</button>
+        </footer>
+      </div>
+    </aside>
+
+    <section class="map-area" id="map-area">
+      <div id="map" class="map" tabindex="0" aria-label="生活圈可达性地图">
+        <svg id="map-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="hatch-park" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#91ab76" stroke-width="1" stroke-opacity=".22"/>
+            </pattern>
+            <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#3a3225" flood-opacity=".16"/>
+            </filter>
+            <filter id="district-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#4a3d2b" flood-opacity=".13"/>
+            </filter>
+          </defs>
+          <g id="world">
+            <g id="layer-district">
+              <path id="district-shadow" class="district-shadow" d=""/>
+              <path id="district-shape" class="district-shape" d=""/>
+            </g>
+            <g id="layer-blocks"></g>
+            <g id="layer-buildings"></g>
+            <g id="layer-parks"></g>
+            <g id="layer-water"></g>
+            <g id="layer-heatmap"></g>
+            <g id="layer-service"></g>
+            <g id="layer-isochrone"></g>
+            <g id="layer-roads-casing"></g>
+            <g id="layer-roads"></g>
+            <g id="layer-paths"></g>
+            <g id="layer-communities"></g>
+            <g id="layer-query"></g>
+            <g id="layer-sim"></g>
+          </g>
+        </svg>
+        <div class="marker-layer" id="marker-layer"></div>
+        <div class="label-layer" id="label-layer"></div>
+
+        <div class="map-hud">
+          <div class="hud-place">
+            <span class="pulse-dot"></span>
+            <span>{{ meta.district_name }}</span>
+            <span class="hud-tag">15 分钟生活圈</span>
+          </div>
+          <div class="hud-cats" id="hud-cats">
+            <button class="hud-cat active" data-cat="market"><i style="--c:#C96A3D"></i><svg class="icon"><use href="#i-market"/></svg>菜场</button>
+            <button class="hud-cat active" data-cat="pharmacy"><i style="--c:#3E7CB1"></i><svg class="icon"><use href="#i-pharmacy"/></svg>药店</button>
+            <button class="hud-cat active" data-cat="park"><i style="--c:#4E8C5A"></i><svg class="icon"><use href="#i-park"/></svg>公园</button>
+            <button class="hud-cat active" data-cat="school"><i style="--c:#8A6AAE"></i><svg class="icon"><use href="#i-school"/></svg>学校</button>
+          </div>
+        </div>
+
+        <div class="map-actions">
+          <button class="map-round-btn" id="btn-layers" title="图层控制" aria-label="图层控制">
+            <svg class="icon"><use href="#i-layers"/></svg>
+          </button>
+          <div class="layer-popover" id="layer-popover" hidden>
+            <div class="layer-head"><b>地图图层</b><span>LAYERS</span></div>
+            <label class="switch-row"><span><i class="legend-swatch facility"></i>设施点位</span><input type="checkbox" data-layer="facilities" checked><em></em></label>
+            <label class="switch-row"><span><i class="legend-swatch community"></i>社区边界</span><input type="checkbox" data-layer="communities" checked><em></em></label>
+            <label class="switch-row"><span><i class="legend-swatch iso"></i>步行等时圈</span><input type="checkbox" data-layer="isochrone" checked><em></em></label>
+            <label class="switch-row"><span><i class="legend-swatch service"></i>设施服务范围</span><input type="checkbox" data-layer="service"><em></em></label>
+            <label class="switch-row"><span><i class="legend-swatch heat"></i>覆盖热力图</span><input type="checkbox" data-layer="heatmap"><em></em></label>
+            <label class="switch-row"><span><i class="legend-swatch building"></i>建筑肌理</span><input type="checkbox" data-layer="buildings" checked><em></em></label>
+            <label class="switch-row"><span><i class="legend-swatch road"></i>道路标注</span><input type="checkbox" data-layer="labels" checked><em></em></label>
+          </div>
+          <button class="map-round-btn" id="btn-fullscreen" title="全屏地图" aria-label="全屏地图">
+            <svg class="icon"><use href="#i-expand"/></svg>
+          </button>
+        </div>
+
+        <div class="map-toolrail" id="map-toolrail" hidden>
+          <button data-tool="rect" title="矩形框选"><svg class="icon"><use href="#i-rect"/></svg></button>
+          <button data-tool="polygon" title="多边形绘制"><svg class="icon"><use href="#i-polygon"/></svg></button>
+          <button data-tool="circle" title="圆形缓冲"><svg class="icon"><use href="#i-circle"/></svg></button>
+          <span class="rail-sep"></span>
+          <button data-action="clear" title="清除范围"><svg class="icon"><use href="#i-trash"/></svg></button>
+        </div>
+
+        <div class="map-hint-pill" id="map-hint-pill" hidden>
+          <svg class="icon"><use href="#i-target"/></svg>
+          <span>点击地图选择分析位置</span>
+          <button id="hint-cancel">取消</button>
+        </div>
+
+        <div class="place-card" id="place-card" hidden>
+          <button class="place-close" id="place-close"><svg class="icon"><use href="#i-close"/></svg></button>
+          <div class="place-head">
+            <span class="place-icon" id="place-icon"><svg class="icon"><use href="#i-market"/></svg></span>
+            <div>
+              <span class="place-cat" id="place-cat">菜场</span>
+              <h3 id="place-name">--</h3>
+            </div>
+          </div>
+          <p class="place-address" id="place-address">--</p>
+          <div class="place-meta" id="place-meta"></div>
+          <div class="place-actions">
+            <button class="soft-btn" id="place-analyze"><svg class="icon"><use href="#i-target"/></svg> 从此处分析</button>
+            <a class="soft-btn" id="place-export" href="#" target="_blank">查看社区</a>
+          </div>
+        </div>
+
+        <div class="map-legend" id="map-legend">
+          <div class="legend-head"><b>图例</b><span>LEGEND</span></div>
+          <div class="legend-isos" id="legend-isos">
+            <span><i style="background:#2F7A5D33;border:1px solid #2F7A5D66"></i>5 分钟</span>
+            <span><i style="background:#2F7A5D1f;border:1px solid #2F7A5D44"></i>10 分钟</span>
+            <span><i style="background:#2F7A5D10;border:1px solid #2F7A5D33"></i>15 分钟</span>
+          </div>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="--c:#C96A3D"></i>菜场</span>
+            <span><i class="legend-dot" style="--c:#3E7CB1"></i>药店</span>
+            <span><i class="legend-dot" style="--c:#4E8C5A"></i>公园</span>
+            <span><i class="legend-dot" style="--c:#8A6AAE"></i>学校</span>
+          </div>
+          <div class="legend-scale">
+            <div class="scale-bar"><span id="scale-line"></span></div>
+            <span id="scale-label">200 m</span>
+          </div>
+        </div>
+
+        <div class="map-zoom" id="map-zoom">
+          <button id="zoom-in" title="放大"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button id="zoom-out" title="缩小"><svg class="icon"><use href="#i-minus"/></svg></button>
+          <button id="zoom-fit" title="适应范围"><svg class="icon"><use href="#i-fit"/></svg></button>
+          <button id="zoom-locate" title="定位当前社区"><svg class="icon"><use href="#i-compass"/></svg></button>
+        </div>
+
+        <div class="map-foot">
+          <span id="map-coord">104.0835°E, 30.6420°N</span>
+          <span class="foot-sep"></span>
+          <span>步行网络 · 1.10 m/s</span>
+          <span class="foot-sep"></span>
+          <span>示意数据</span>
+        </div>
+        <div class="map-loading" id="map-loading">
+          <div class="spinner"></div>
+          <span>正在构建步行网络与底图…</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<div class="modal-backdrop" id="help-modal" hidden>
+  <div class="modal">
+    <button class="modal-close" data-close="help-modal"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="modal-eyebrow">QUICK START</div>
+    <h2>三步完成一次生活圈诊断</h2>
+    <div class="help-steps">
+      <div class="help-step"><span>01</span><div><b>选择社区或地图选点</b><p>从左侧搜索社区，或点击“地图选点”在任意位置生成 5—10—15 分钟步行圈。</p></div></div>
+      <div class="help-step"><span>02</span><div><b>查看覆盖与短板</b><p>结合分类覆盖率、最近设施用时与空间短板，识别菜场、药店、公园、学校的配置缺口。</p></div></div>
+      <div class="help-step"><span>03</span><div><b>查询、模拟与导出</b><p>绘制范围做空间查询；在“选址模拟”中评估新增设施效益；生成 A4 诊断报告或导出 GeoJSON / CSV。</p></div></div>
+    </div>
+    <div class="help-note">
+      <svg class="icon"><use href="#i-info"/></svg>
+      <span>系统内置程序化示范城区数据，可完全离线运行；底图为示意性矢量地图，不作为实际测绘依据。</span>
+    </div>
+    <button class="primary-btn" data-close="help-modal">开始分析</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="data-modal" hidden>
+  <div class="modal narrow">
+    <button class="modal-close" data-close="data-modal"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="modal-eyebrow">DATA NOTES</div>
+    <h2>关于本演示数据</h2>
+    <p class="modal-p">系统采用“程序化示范城区 + 真实空间分析算法”的方式构建，便于在任何电脑离线演示。片区、道路、社区边界、设施点位与人口均为模拟数据，不指向真实地点。</p>
+    <ul class="data-list">
+      <li><b>步行网络</b><span>约 {{ meta.network_nodes }} 个节点 / {{ meta.network_edges }} 条边，按 1.10 m/s 计算。</span></li>
+      <li><b>覆盖率</b><span>55 m 网格人口加权，5 / 10 / 15 分钟分别对应 330 / 660 / 990 m 步行距离。</span></li>
+      <li><b>分析方法</b><span>Shapely 几何运算 + Dijkstra 最短路径 + 等时圈网络缓冲。</span></li>
+      <li><b>政策参考</b><span>完整社区建设、15 分钟生活圈、城市更新行动相关要求。</span></li>
+    </ul>
+    <button class="primary-btn" data-close="data-modal">我知道了</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/map.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
