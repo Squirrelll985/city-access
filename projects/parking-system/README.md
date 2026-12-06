@@ -2,6 +2,16 @@
 
 10 月归档的网站项目教学版。
 
+## 系统截图
+
+**停车场管理**
+
+![停车场管理](docs/screenshots/lots.jpg)
+
+**车位管理**
+
+![车位管理](docs/screenshots/spaces.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

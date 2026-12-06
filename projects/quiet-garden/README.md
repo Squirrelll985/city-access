@@ -2,6 +2,20 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**后台数据概览**
+
+![后台数据概览](docs/screenshots/dashboard.jpg)
+
+**自习室管理**
+
+![自习室管理](docs/screenshots/rooms.jpg)
+
+**后台座位管理**
+
+![后台座位管理](docs/screenshots/seats.jpg)
+
 ## 本地运行
 
 ~~~powershell

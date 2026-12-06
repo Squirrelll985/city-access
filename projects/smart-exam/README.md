@@ -2,6 +2,20 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**考试分析**
+
+![考试分析](docs/screenshots/analysis.jpg)
+
+**题库管理**
+
+![题库管理](docs/screenshots/questions.jpg)
+
+**AI 题目生成**
+
+![AI 题目生成](docs/screenshots/ai-generate.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

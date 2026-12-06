@@ -2,6 +2,20 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**热门景点地图**
+
+![热门景点地图](docs/screenshots/map.jpg)
+
+**出游天气视图**
+
+![出游天气视图](docs/screenshots/weather.jpg)
+
+**模型表现与分析**
+
+![模型表现与分析](docs/screenshots/model.jpg)
+
 ## Python 环境与运行
 
 ~~~powershell

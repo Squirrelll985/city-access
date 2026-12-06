@@ -2,6 +2,20 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**志愿填报系统首页**
+
+![志愿填报系统首页](docs/screenshots/home.jpg)
+
+**高校信息查询**
+
+![高校信息查询](docs/screenshots/colleges.jpg)
+
+**专业列表**
+
+![专业列表](docs/screenshots/majors.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

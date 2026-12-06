@@ -2,6 +2,12 @@
 
 10 月归档的网站项目教学版。
 
+## 系统截图
+
+**成绩统计**
+
+![成绩统计](docs/screenshots/score-statistics.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

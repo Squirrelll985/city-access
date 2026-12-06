@@ -2,6 +2,20 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**行为分析总览**
+
+![行为分析总览](docs/screenshots/overview.jpg)
+
+**用户分群结果**
+
+![用户分群结果](docs/screenshots/clusters.jpg)
+
+**模型指标评估**
+
+![模型指标评估](docs/screenshots/models.jpg)
+
 ## Python 环境与运行
 
 ~~~powershell
