@@ -2,6 +2,20 @@
 
 10 月归档的网站项目教学版。
 
+## 系统截图
+
+**社区生活圈总览**
+
+![社区生活圈总览](docs/screenshots/city-access-dashboard.jpg)
+
+**步行范围与服务覆盖**
+
+![步行范围与服务覆盖](docs/screenshots/city-access-coverage.jpg)
+
+**设施选址模拟**
+
+![设施选址模拟](docs/screenshots/city-access-simulation.jpg)
+
 ## Python 环境与运行
 
 ~~~powershell
