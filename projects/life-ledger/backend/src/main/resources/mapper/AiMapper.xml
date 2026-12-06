@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.lifeaccounting.mapper.AiMapper">
+    <insert id="insertParseLog">
+        INSERT INTO ai_parse_logs (user_id, input_type, input_content, parsed_result)
+        VALUES (#{userId}, #{inputType}, #{inputContent}, CAST(#{parsedResult} AS JSON))
+    </insert>
+    <insert id="insertRecommendation" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO recommendations (user_id, title, content, status)
+        VALUES (#{userId}, #{title}, #{content}, #{status})
+    </insert>
+    <select id="findRecommendations" resultType="Recommendation">
+        SELECT * FROM recommendations WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+    <insert id="insertChatMessage">
+        INSERT INTO chat_messages (user_id, role, content) VALUES (#{userId}, #{role}, #{content})
+    </insert>
+</mapper>

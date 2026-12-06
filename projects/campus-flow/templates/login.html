@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · CampusFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+  <div class="auth-orb orb-a"></div><div class="auth-orb orb-b"></div>
+  <section class="auth-layout">
+    <div class="auth-visual">
+      <div class="auth-logo"><span>青</span> CampusFlow</div>
+      <div class="auth-copy">
+        <div class="eyebrow light">CAMPUS ACTIVITY MANAGEMENT</div>
+        <h1>把校园活动管理，<br>做成一件清晰的事。</h1>
+        <p>从社团、活动、报名到签到与统计分析，用一个系统完成完整的信息流转。</p>
+      </div>
+      <div class="feature-strip">
+        <div><strong>6</strong><span>关联数据表</span></div>
+        <div><strong>CRUD</strong><span>完整业务流程</span></div>
+        <div><strong>BI</strong><span>统计与可视化</span></div>
+      </div>
+    </div>
+    <div class="auth-card-wrap">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <div class="brand-mark big">青</div>
+          <div><span class="eyebrow">WELCOME BACK</span><h2>欢迎登录</h2><p>校园社团活动与报名管理系统</p></div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}{% for category,message in messages %}<div class="flash flash-{{ category }} static">{{ message }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+        <form method="post" class="auth-form">
+          <label class="field">
+            <span class="field-label">账号</span>
+            <span class="field-control">
+              <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
+              <input name="username" autocomplete="username" placeholder="请输入用户名" required>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field-label">密码</span>
+            <span class="field-control">
+              <span class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+              <input type="password" name="password" autocomplete="current-password" placeholder="请输入密码" required>
+              <button type="button" class="toggle-password" aria-label="显示密码" title="显示/隐藏密码">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.9 5.1A9.6 9.6 0 0 1 12 5c6.5 0 10 6 10 6a17.5 17.5 0 0 1-2.2 3.1M6.6 6.6A17.6 17.6 0 0 0 2 11s3.5 6 10 6a9.8 9.8 0 0 0 5.4-1.6"/></svg>
+              </button>
+            </span>
+          </label>
+          <button class="btn btn-primary btn-lg w-full login-submit" type="submit">进入系统 <span>→</span></button>
+        </form>
+        <div class="demo-box">
+          <button type="button" class="demo-account" data-username="admin" data-password="admin123"><span class="demo-dot admin"></span><b>管理员</b><code>admin / admin123</code></button>
+          <button type="button" class="demo-account" data-username="student" data-password="student123"><span class="demo-dot student"></span><b>学生</b><code>student / student123</code></button>
+        </div>
+        <div class="auth-foot">还没有账号？ <a href="{{ url_for('register') }}">学生注册</a></div>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function(){
+      var toggle=document.querySelector('.toggle-password');
+      var pass=document.querySelector('input[name="password"]');
+      if(toggle&&pass){
+        toggle.addEventListener('click',function(){
+          var show=pass.type==='password';
+          pass.type=show?'text':'password';
+          toggle.classList.toggle('show',show);
+          toggle.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+        });
+      }
+      document.querySelectorAll('.demo-account').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var u=document.querySelector('input[name="username"]');
+          var p=document.querySelector('input[name="password"]');
+          if(u)u.value=btn.dataset.username;
+          if(p){p.value=btn.dataset.password;p.type='password';if(toggle){toggle.classList.remove('show');toggle.setAttribute('aria-label','显示密码');}}
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}校园社团活动管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">青</div>
+      <div>
+        <div class="brand-title">青禾 · CampusFlow</div>
+        <div class="brand-subtitle">校园活动管理信息系统</div>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <a class="nav-item {% if request.endpoint=='dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>⌂</span>工作台</a>
+      <a class="nav-item {% if request.endpoint in ['activities','activity_detail','activity_edit','activity_new'] %}active{% endif %}" href="{{ url_for('activities') }}"><span>◫</span>活动中心</a>
+      <a class="nav-item {% if request.endpoint=='clubs' %}active{% endif %}" href="{{ url_for('clubs') }}"><span>◇</span>社团管理</a>
+      <a class="nav-item {% if request.endpoint=='notices' %}active{% endif %}" href="{{ url_for('notices') }}"><span>◉</span>通知公告</a>
+      <a class="nav-item {% if request.endpoint=='reports' %}active{% endif %}" href="{{ url_for('reports') }}"><span>▥</span>统计分析</a>
+      <a class="nav-item {% if request.endpoint=='profile' %}active{% endif %}" href="{{ url_for('profile') }}"><span>◎</span>个人中心</a>
+      {% if session.get('role') == 'admin' %}
+      <div class="nav-section">管理功能</div>
+      <a class="nav-item {% if request.endpoint=='activity_new' %}active{% endif %}" href="{{ url_for('activity_new') }}"><span>＋</span>发布活动</a>
+      <a class="nav-item {% if request.endpoint in ['users_admin','user_edit'] %}active{% endif %}" href="{{ url_for('users_admin') }}"><span>♙</span>用户档案</a>
+      <a class="nav-item {% if request.endpoint=='logs_admin' %}active{% endif %}" href="{{ url_for('logs_admin') }}"><span>≣</span>操作日志</a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-profile">
+      {% if current_user.avatar %}<img class="avatar avatar-img" src="{{ url_for('static', filename=current_user.avatar) }}" alt="{{ current_user.real_name }}">{% else %}<div class="avatar">{{ (current_user.real_name or current_user.username)[:1] }}</div>{% endif %}
+      <div class="profile-copy">
+        <strong>{{ current_user.real_name }}</strong>
+        <span>{{ '系统管理员' if current_user.role=='admin' else current_user.student_no }}</span>
+      </div>
+      <a class="logout-link" href="{{ url_for('logout') }}" title="退出">↗</a>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="icon-btn mobile-only" id="menuBtn" aria-label="打开导航">☰</button>
+      <div class="topbar-title">
+        <span class="eyebrow">MANAGEMENT INFORMATION SYSTEM</span>
+        <strong>{% block page_title %}工作台{% endblock %}</strong>
+      </div>
+      <div class="topbar-actions">
+        <div class="system-status"><span class="status-dot live"></span><span>系统运行正常</span></div>
+        <div class="date-pill" id="liveClock">--</div>
+        {% if session.get('role') == 'admin' %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('activity_new') }}">＋ 发布活动</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content"><div class="content-glow glow-a"></div><div class="content-glow glow-b"></div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}"><span>{{ message }}</span><button onclick="this.parentElement.remove()">×</button></div>
+          {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">CampusFlow · 校园社团活动与报名管理系统 · {{ current_year }}</footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

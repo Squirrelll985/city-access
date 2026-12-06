@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ activity.title }} · CampusFlow{% endblock %}{% block page_title %}活动详情{% endblock %}
+{% block content %}
+<div class="detail-hero">
+  <div class="detail-cover detail-photo" {% if activity.cover_image %}style="background-image:linear-gradient(180deg,rgba(6,29,24,.03),rgba(6,29,24,.44)),url('{{ url_for('static',filename=activity.cover_image) }}')"{% endif %}><span class="badge glass">{{ activity.category }}</span><div class="detail-photo-caption"><span>{{ activity.start_time[5:10] }}</span><b>{{ activity.location }}</b></div></div>
+  <div class="detail-info">
+    <div class="row-gap"><span class="badge {{ 'success' if activity.status=='报名中' else 'neutral' }}">{{ activity.status }}</span><span class="muted">编号 A{{ '%04d'|format(activity.id) }}</span></div>
+    <h1>{{ activity.title }}</h1><p>{{ activity.club_name }} · 发布人 {{ activity.creator }}</p>
+    <div class="detail-meta"><div><span>活动时间</span><b>{{ activity.start_time[:16] }} — {{ activity.end_time[11:16] }}</b></div><div><span>活动地点</span><b>{{ activity.location }}</b></div><div><span>活动积分</span><b>{{ activity.credit }} 分</b></div><div><span>报名情况</span><b>{{ activity.reg_count }} / {{ activity.capacity }} 人</b></div></div>
+    <div class="detail-actions">
+      {% if session.get('role')=='student' %}
+        {% if not my_reg or my_reg.status=='已取消' %}<form method="post" action="{{ url_for('activity_register', activity_id=activity.id) }}"><button class="btn btn-primary" {% if activity.status!='报名中' %}disabled{% endif %}>立即报名</button></form>
+        {% elif my_reg.status=='已报名' %}<span class="badge success lg">已报名 · 签到码 {{ my_reg.checkin_code }}</span><form method="post" action="{{ url_for('activity_cancel', activity_id=activity.id) }}"><button class="btn btn-ghost">取消报名</button></form>
+        {% else %}<span class="badge success lg">✓ 已完成签到</span>{% endif %}
+      {% else %}
+        <a class="btn btn-primary" href="{{ url_for('activity_edit', activity_id=activity.id) }}">编辑活动</a>
+        <form method="post" action="{{ url_for('activity_delete', activity_id=activity.id) }}" onsubmit="return confirm('确定删除该活动及其报名数据吗？')"><button class="btn btn-danger">删除活动</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="content-grid two-thirds">
+  <div class="stack">
+    <section class="panel"><div class="panel-head"><div><span class="eyebrow">DESCRIPTION</span><h2>活动说明</h2></div></div><div class="rich-text">{{ activity.description or '暂无说明。' }}</div></section>
+    {% if session.get('role')=='student' and my_reg and my_reg.status=='已报名' %}
+    <section class="panel accent-panel"><div class="panel-head"><div><span class="eyebrow">CHECK IN</span><h2>现场签到</h2></div></div><p class="muted">演示系统中个人签到码直接显示为 <b>{{ my_reg.checkin_code }}</b>。正式系统可由管理员现场发布统一动态码。</p><form class="inline-form" method="post" action="{{ url_for('activity_checkin',activity_id=activity.id) }}"><input name="code" placeholder="请输入签到码"><button class="btn btn-dark">确认签到</button></form></section>
+    {% endif %}
+    {% if session.get('role')=='student' and my_reg and my_reg.status=='已签到' %}
+    <section class="panel"><div class="panel-head"><div><span class="eyebrow">FEEDBACK</span><h2>参与评价</h2></div></div><form method="post" action="{{ url_for('submit_feedback',activity_id=activity.id) }}" class="form-stack"><label>评分<select name="rating">{% for i in range(5,0,-1) %}<option value="{{i}}" {% if my_feedback and my_feedback.rating==i %}selected{% endif %}>{{i}} 星</option>{% endfor %}</select></label><label>评价<textarea name="content" rows="4" placeholder="记录活动体验与改进建议">{{ my_feedback.content if my_feedback else '' }}</textarea></label><button class="btn btn-primary fit">保存评价</button></form></section>
+    {% endif %}
+    {% if session.get('role')=='admin' %}
+    <section class="panel"><div class="panel-head"><div><span class="eyebrow">REGISTRATION</span><h2>报名名单</h2></div><span class="badge neutral">{{ registrations|length }} 条</span></div><div class="table-wrap"><table><thead><tr><th>学生</th><th>学号</th><th>学院</th><th>状态</th><th>报名时间</th></tr></thead><tbody>{% for r in registrations %}<tr><td><b>{{r.real_name}}</b></td><td>{{r.student_no}}</td><td>{{r.college}}</td><td><span class="badge {{ 'success' if r.status=='已签到' else 'neutral' }}">{{r.status}}</span></td><td>{{r.registered_at}}</td></tr>{% else %}<tr><td colspan="5" class="empty-cell">暂无报名记录</td></tr>{% endfor %}</tbody></table></div></section>
+    {% endif %}
+  </div>
+  <div class="stack">
+    <section class="panel"><div class="panel-head"><div><span class="eyebrow">ORGANIZER</span><h2>组织信息</h2></div></div><div class="org-card"><div class="avatar lg">{{ activity.club_name[:1] }}</div><div><h3>{{ activity.club_name }}</h3><p>{{ activity.club_description }}</p></div></div></section>
+    <section class="panel"><div class="panel-head"><div><span class="eyebrow">RATING</span><h2>活动口碑</h2></div>{% if activity.avg_rating %}<strong class="rating-score">{{activity.avg_rating}}<small>/5</small></strong>{% endif %}</div><div class="feedback-list">{% for f in feedbacks %}<div class="feedback-item"><div class="row-between"><b>{{f.real_name}}</b><span class="stars">{{ '★'*f.rating }}{{ '☆'*(5-f.rating) }}</span></div><p>{{f.content or '未填写文字评价'}}</p><small>{{f.created_at[:10]}}</small></div>{% else %}<div class="empty">暂无评价</div>{% endfor %}</div></section>
+  </div>
+</div>
+{% endblock %}

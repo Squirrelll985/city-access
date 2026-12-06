@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}个人中心 · CampusFlow{% endblock %}{% block page_title %}个人中心{% endblock %}
+{% block content %}
+<div class="profile-banner upgraded-profile-banner">
+  <div class="profile-avatar-box">{% if user.avatar %}<img class="avatar xl avatar-img" id="selfAvatarPreview" src="{{url_for('static',filename=user.avatar)}}" alt="{{user.real_name}}">{% else %}<div class="avatar xl" id="selfAvatarPreview">{{user.real_name[:1]}}</div>{% endif %}<span class="online-dot"></span></div>
+  <div><span class="eyebrow light">MY PROFILE</span><h1>{{user.real_name}}</h1><p>{{user.college or '未填写学院'}} · {{'系统管理员' if user.role=='admin' else user.student_no}}</p></div>
+  <div class="profile-stat"><b>{{my_stats.joined}}</b><span>累计报名</span></div><div class="profile-stat"><b>{{my_stats.checked}}</b><span>完成签到</span></div>
+</div>
+<section class="panel form-panel profile-self-panel">
+  <div class="panel-head"><div><span class="eyebrow">ACCOUNT SETTINGS</span><h2>个人资料</h2></div><span class="badge success">资料可编辑</span></div>
+  <form method="post" enctype="multipart/form-data" class="profile-self-grid">
+    <aside class="self-avatar-card">
+      <div class="self-avatar-preview">{% if user.avatar %}<img class="avatar avatar-img" id="selfAvatarCard" src="{{url_for('static',filename=user.avatar)}}" alt="{{user.real_name}}">{% else %}<div class="avatar" id="selfAvatarCard">{{user.real_name[:1]}}</div>{% endif %}</div>
+      <h3>个人头像</h3><p>建议使用正方形 JPG / PNG 图片，系统会自动以圆形方式展示。</p>
+      <label class="btn btn-ghost w-full upload-avatar-btn" for="selfAvatarInput">更换头像</label><input class="hidden-input" id="selfAvatarInput" type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif">
+    </aside>
+    <div class="form-grid two self-fields">
+      <label>登录账号<input value="{{user.username}}" disabled></label><label>学号<input value="{{user.student_no or '-'}}" disabled></label>
+      <label>姓名<input name="real_name" value="{{user.real_name}}" required></label><label>学院<input name="college" value="{{user.college or ''}}"></label>
+      <label>手机号<input name="phone" value="{{user.phone or ''}}"></label><label>新密码<input type="password" name="password" placeholder="不修改请留空"></label>
+      <div class="span-2 form-actions"><button class="btn btn-primary btn-lg">保存个人资料</button></div>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script>bindDualAvatarPreview('selfAvatarInput',['selfAvatarPreview','selfAvatarCard']);</script>{% endblock %}

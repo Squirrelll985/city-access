@@ -2,6 +2,12 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**管理后台登录页**
+
+![管理后台登录页](docs/screenshots/admin-entry.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

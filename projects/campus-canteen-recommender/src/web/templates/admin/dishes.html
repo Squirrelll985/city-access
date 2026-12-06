@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}菜品管理{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>新增菜品</h2>
+  <form method="post" action="{{ url_for('admin.dishes_add') }}" class="form-grid">
+    <div><label>菜品编号</label><input name="dish_id" required placeholder="如 D061"></div>
+    <div><label>菜名</label><input name="name" required></div>
+    <div>
+      <label>食堂</label>
+      <select name="canteen" {% if user.role == 'canteen_manager' %}disabled{% endif %}>
+        {% for c in canteens %}
+        <option value="{{ c }}" {% if user.canteen == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      {% if user.role == 'canteen_manager' %}
+      <input type="hidden" name="canteen" value="{{ user.canteen }}">
+      {% endif %}
+    </div>
+    <div>
+      <label>品类</label>
+      <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    </div>
+    <div><label>价格</label><input name="price" type="number" step="0.1" value="15.0"></div>
+    <div><label>热量</label><input name="calorie" type="number" value="500"></div>
+    <div><label>蛋白质</label><input name="protein" type="number" value="20"></div>
+    <div><label>口味</label><input name="taste" value="清淡"></div>
+    <div><label>营养标签</label><input name="nutrition" value="均衡"></div>
+    <div><label>评分</label><input name="avg_score" type="number" step="0.1" value="4.0"></div>
+    <div><label>月销量</label><input name="month_sales" type="number" value="100"></div>
+    <div><button type="submit" class="btn btn-primary">添加菜品</button></div>
+  </form>
+</div>
+<div class="panel">
+  <h2>菜品列表（共 {{ dishes|length }} 道）</h2>
+  <form class="search-bar" method="get">
+    <input name="kw" value="{{ kw }}" placeholder="搜索菜名或品类...">
+    <button type="submit" class="btn btn-primary">搜索</button>
+  </form>
+  <table>
+    <thead>
+      <tr><th>编号</th><th>菜名</th><th>食堂</th><th>品类</th><th>价格</th><th>评分</th><th>销量</th><th>状态</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for d in dishes %}
+      <tr>
+        <td>{{ d.dish_id }}</td>
+        <td>{{ d.name }}</td>
+        <td>{{ d.canteen }}</td>
+        <td>{{ d.category }}</td>
+        <td>¥{{ d.price }}</td>
+        <td>{{ d.avg_score }}</td>
+        <td>{{ d.month_sales }}</td>
+        <td><span class="tag {{ 'on' if d.status else 'off' }}">{{ '在售' if d.status else '下架' }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('admin.dishes_delete', dish_id=d.dish_id) }}" style="display:inline"
+                onsubmit="return confirm('确认下架该菜品？')">
+            <button class="btn btn-sm btn-danger">下架</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

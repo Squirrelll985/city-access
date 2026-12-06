@@ -2,6 +2,16 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**商超系统登录页**
+
+![商超系统登录页](docs/screenshots/login.jpg)
+
+**会员注册页**
+
+![会员注册页](docs/screenshots/register.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

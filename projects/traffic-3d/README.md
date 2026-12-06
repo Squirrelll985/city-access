@@ -2,6 +2,12 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**三维路网仿真与实时指标**
+
+![三维路网仿真与实时指标](docs/screenshots/simulation.jpg)
+
 ## 本地运行
 
 ~~~powershell

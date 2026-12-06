@@ -2,6 +2,12 @@
 
 10 月归档的网站项目教学版。
 
+## 系统截图
+
+**登录页**
+
+![登录页](docs/screenshots/entry.jpg)
+
 ## 启动 Web 界面 frontend
 
 ~~~powershell

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>学生注册 · CampusFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page simple-auth">
+  <div class="auth-orb orb-a"></div><div class="auth-orb orb-b"></div>
+  <div class="register-card">
+    <a href="{{ url_for('login') }}" class="back-link">← 返回登录</a>
+    <div class="auth-card-head"><div class="brand-mark big">青</div><div><h2>创建学生账号</h2><p>完成身份信息后即可参与活动报名</p></div></div>
+    {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash flash-{{ category }} static">{{message}}</div>{% endfor %}{% endif %}{% endwith %}
+    <form method="post" class="form-grid two">
+      <label>用户名<input name="username" placeholder="例如 zhangsan" required></label>
+      <label>真实姓名<input name="real_name" placeholder="用于报名签到" required></label>
+      <label>学号<input name="student_no" placeholder="例如 20260001" required></label>
+      <label>学院<input name="college" placeholder="例如 管理学院"></label>
+      <label>手机号<input name="phone" placeholder="联系号码"></label>
+      <label>登录密码<input type="password" name="password" placeholder="不少于 6 位" required></label>
+      <div class="form-actions span-2"><button class="btn btn-primary" type="submit">完成注册</button><a class="btn btn-ghost" href="{{ url_for('login') }}">取消</a></div>
+    </form>
+  </div>
+</body>
+</html>

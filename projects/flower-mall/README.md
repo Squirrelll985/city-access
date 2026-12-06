@@ -2,6 +2,20 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**商城首页**
+
+![商城首页](docs/screenshots/home.jpg)
+
+**鲜花商品列表**
+
+![鲜花商品列表](docs/screenshots/products.jpg)
+
+**购物车空状态**
+
+![购物车空状态](docs/screenshots/cart.jpg)
+
 ## Python 环境与运行
 
 ~~~powershell

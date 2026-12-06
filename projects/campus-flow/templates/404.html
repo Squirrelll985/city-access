@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}页面不存在{% endblock %}{% block content %}<div class="error-page"><div class="error-code">404</div><h1>页面没有找到</h1><p>请求的页面可能已删除或地址有误。</p><a class="btn btn-primary" href="{{url_for('dashboard')}}">返回工作台</a></div>{% endblock %}

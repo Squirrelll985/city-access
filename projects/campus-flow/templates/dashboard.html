@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}工作台 · CampusFlow{% endblock %}
+{% block page_title %}工作台{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <div>
+    <div class="eyebrow">GOOD DAY, {{ current_user.real_name|upper }}</div>
+    <h1>{{ '管理数据与活动流程' if current_user.role=='admin' else '发现活动，记录每次参与' }}</h1>
+    <p>{{ '实时查看社团、活动、报名和参与数据，快速完成日常管理。' if current_user.role=='admin' else '浏览近期活动、管理报名状态，并查看自己的参与与签到记录。' }}</p>
+    <div class="hero-actions"><a href="{{ url_for('activities') }}" class="btn btn-primary">浏览活动</a><a href="{{ url_for('reports') }}" class="btn btn-ghost">查看统计</a></div>
+  </div>
+  <div class="hero-visual">
+    <div class="pulse-ring"><span>{{ totals.open }}</span><small>报名中</small></div>
+    <div class="mini-kpi kpi-a"><b>{{ totals.registrations }}</b><span>累计报名</span></div>
+    <div class="mini-kpi kpi-b"><b>{{ totals.clubs }}</b><span>活跃社团</span></div>
+  </div>
+</section>
+
+<div class="stats-grid four">
+  <article class="stat-card"><div class="stat-icon mint">◇</div><div><span>活跃社团</span><strong>{{ totals.clubs }}</strong><small>组织资源</small></div></article>
+  <article class="stat-card"><div class="stat-icon blue">◫</div><div><span>活动总数</span><strong>{{ totals.activities }}</strong><small>含历史活动</small></div></article>
+  <article class="stat-card"><div class="stat-icon amber">◎</div><div><span>我的报名</span><strong>{{ my.joined }}</strong><small>已参与 {{ my.checked }} 次</small></div></article>
+  <article class="stat-card"><div class="stat-icon violet">★</div><div><span>累计积分</span><strong>{{ '%.1f'|format(my.credit) }}</strong><small>签到活动积分</small></div></article>
+</div>
+
+<div class="content-grid two-thirds">
+  <section class="panel">
+    <div class="panel-head"><div><span class="eyebrow">UPCOMING</span><h2>近期活动</h2></div><a href="{{ url_for('activities') }}" class="text-link">全部活动 →</a></div>
+    <div class="activity-list compact">
+      {% for a in upcoming %}
+      <a href="{{ url_for('activity_detail', activity_id=a.id) }}" class="activity-row activity-row-with-thumb">
+        <div class="activity-row-thumb" {% if a.cover_image %}style="background-image:url('{{url_for('static',filename=a.cover_image)}}')"{% endif %}></div>
+        <div class="date-block"><b>{{ a.start_time[8:10] }}</b><span>{{ a.start_time[5:7] }}月</span></div>
+        <div class="activity-main"><h3>{{ a.title }}</h3><p>{{ a.club_name }} · {{ a.location }}</p></div>
+        <div class="progress-wrap"><span>{{ a.reg_count }}/{{ a.capacity }}</span><div class="progress"><i style="width: {{ [a.reg_count/a.capacity*100,100]|min }}%"></i></div></div>
+        <span class="badge {{ 'success' if a.my_status else 'neutral' }}">{{ a.my_status or '可报名' }}</span>
+      </a>
+      {% else %}<div class="empty">暂无报名中的活动</div>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><span class="eyebrow">DISTRIBUTION</span><h2>活动类型</h2></div></div>
+    <div class="donut-wrap"><canvas id="categoryDonut" width="240" height="240"></canvas><div class="donut-center"><b>{{ totals.activities }}</b><span>全部活动</span></div></div>
+    <div class="legend-list">
+      {% for item in categories %}<div><span class="legend-dot"></span><b>{{ item.category }}</b><em>{{ item.value }}</em></div>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><span class="eyebrow">NOTICE</span><h2>最新通知</h2></div><a href="{{ url_for('notices') }}" class="text-link">查看全部 →</a></div>
+  <div class="notice-grid">
+    {% for n in notices %}
+    <article class="notice-card"><span class="badge {{ 'danger' if n.level=='紧急' else 'warning' if n.level=='重要' else 'neutral' }}">{{ n.level }}</span><h3>{{ n.title }}</h3><p>{{ n.content }}</p><small>{{ n.publisher }} · {{ n.created_at[:10] }}</small></article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.dashboardCategoryData = {{ categories|tojson }};
+  drawDonut('categoryDonut', window.dashboardCategoryData.map(x=>x.value));
+</script>
+{% endblock %}

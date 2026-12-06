@@ -1,0 +1,40 @@
+{
+  "scene_name": "dam_break_coupling",
+  "frame_start": 1,
+  "frame_end": 120,
+  "fps": 24,
+  "gravity": [0.0, 0.0, -9.81],
+  "domain": {
+    "size": [4.0, 2.0, 2.0],
+    "location": [0.0, 0.0, 1.0],
+    "resolution_max": 64,
+    "time_scale": 1.0,
+    "use_adaptive_steps": true
+  },
+  "fluid_initial": {
+    "size": [0.8, 0.6, 0.8],
+    "location": [-1.0, 0.0, 0.7],
+    "use_flow_object": true
+  },
+  "rigid_obstacle": {
+    "type": "UV_SPHERE",
+    "radius": 0.12,
+    "location": [0.3, 0.0, 0.35],
+    "mass": 2.0,
+    "friction": 0.5,
+    "restitution": 0.1,
+    "linear_damping": 0.01,
+    "angular_damping": 0.05
+  },
+  "fluid_material": {
+    "viscosity_base": 1.0,
+    "density": 1000.0
+  },
+  "output": {
+    "directory": "output",
+    "trajectory_csv": "rigid_trajectory.csv",
+    "frame_stats_csv": "frame_stats.csv",
+    "export_blend": true,
+    "blend_filename": "coupling_result.blend"
+  }
+}

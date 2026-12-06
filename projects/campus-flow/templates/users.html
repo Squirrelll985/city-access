@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}用户档案 · CampusFlow{% endblock %}{% block page_title %}用户档案{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">USER ARCHIVE</span><h1>用户信息管理</h1><p>统一查看用户身份、活动参与数据，并维护头像与个人档案。</p></div></div>
+<div class="archive-stats">
+  <div class="archive-stat"><span class="archive-icon green">人</span><div><b>{{ total_students }}</b><small>学生用户</small></div></div>
+  <div class="archive-stat"><span class="archive-icon amber">管</span><div><b>{{ total_admins }}</b><small>管理员</small></div></div>
+  <div class="archive-stat"><span class="archive-icon blue">档</span><div><b>{{ users|length }}</b><small>当前查询结果</small></div></div>
+</div>
+<form class="filter-bar narrow user-filter" method="get"><div class="search-input"><span>⌕</span><input name="q" value="{{q}}" placeholder="搜索账号 / 姓名 / 学号 / 学院"></div><button class="btn btn-dark">查询</button>{% if q %}<a class="btn btn-ghost" href="{{url_for('users_admin')}}">清除</a>{% endif %}</form>
+<section class="panel archive-panel">
+  <div class="panel-head"><div><span class="eyebrow">ACCOUNT LIST</span><h2>账号档案</h2></div><span class="badge neutral">{{ users|length }} 条记录</span></div>
+  <div class="table-wrap"><table class="user-table"><thead><tr><th>用户</th><th>账号 / 学号</th><th>学院</th><th>角色</th><th>参与数据</th><th>注册时间</th><th class="align-right">操作</th></tr></thead><tbody>
+  {% for u in users %}<tr>
+    <td><div class="user-cell">{% if u.avatar %}<img class="avatar sm avatar-img" src="{{url_for('static',filename=u.avatar)}}" alt="{{u.real_name}}">{% else %}<div class="avatar sm">{{u.real_name[:1]}}</div>{% endif %}<div><b>{{u.real_name}}</b><small>{{u.phone or '未填写手机号'}}</small></div></div></td>
+    <td><b class="mono-soft">{{u.username}}</b><br><small>{{u.student_no or '-'}}</small></td>
+    <td>{{u.college or '-'}}</td>
+    <td><span class="badge {{'warning' if u.role=='admin' else 'neutral'}}">{{'管理员' if u.role=='admin' else '学生'}}</span></td>
+    <td><div class="participation-pills"><span><b>{{u.joined}}</b> 报名</span><span><b>{{u.checked}}</b> 签到</span></div></td>
+    <td>{{u.created_at[:10]}}</td>
+    <td class="align-right"><a class="table-action" href="{{url_for('user_edit',user_id=u.id)}}">编辑档案 <span>→</span></a></td>
+  </tr>{% else %}<tr><td colspan="7" class="empty-cell">暂无用户记录</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

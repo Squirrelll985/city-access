@@ -2,6 +2,28 @@
 
 练习运单录入、线路和配送过程管理。请用虚构收发件人和地址。
 
+## 系统截图
+
+**运营看板**
+
+![运营看板](docs/screenshots/dashboard.jpg)
+
+**运单管理**
+
+![运单管理](docs/screenshots/waybills.jpg)
+
+**配送调度**
+
+![配送调度](docs/screenshots/tasks.jpg)
+
+**统计分析**
+
+![统计分析](docs/screenshots/reports.jpg)
+
+**管理端登录页**
+
+![管理端登录页](docs/screenshots/login.jpg)
+
 ## 本地运行
 
 ~~~powershell

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}后台管理{% endblock %} - 校园智能食堂推荐系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blue: #1a73e8; --green: #2e9f67; --orange: #ea8600;
+      --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+      --surface: #fff; --soft: #f3f7fb; --danger: #dc2626;
+    }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: #eef3f8; color: var(--ink); min-height: 100vh;
+      display: grid; grid-template-columns: 220px 1fr;
+    }
+    .sidebar {
+      background: linear-gradient(180deg, #0f3d7a, #1a5f9e);
+      color: #fff; padding: 24px 0; min-height: 100vh;
+    }
+    .sidebar .logo { padding: 0 20px 24px; font-size: 17px; font-weight: 700; line-height: 1.4; }
+    .sidebar .role-badge {
+      margin: 0 20px 20px; font-size: 12px; padding: 6px 10px;
+      background: rgba(255,255,255,.12); border-radius: 6px;
+    }
+    .sidebar nav a {
+      display: block; padding: 12px 20px; color: rgba(255,255,255,.85);
+      text-decoration: none; font-size: 14px; transition: background .15s;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,.14); color: #fff; }
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar .user-info { font-size: 14px; color: var(--muted); }
+    .topbar .user-info strong { color: var(--ink); }
+    .topbar .actions { display: flex; gap: 10px; }
+    .topbar a {
+      font-size: 13px; padding: 7px 14px; border-radius: 6px;
+      text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: #fff;
+    }
+    .topbar a.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .content { padding: 24px; flex: 1; }
+    .flash {
+      padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px;
+    }
+    .flash.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .flash.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(15,23,42,.05);
+    }
+    .panel h2 { font-size: 18px; margin-bottom: 16px; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px;
+    }
+    .kpi-box {
+      background: var(--soft); border: 1px solid #dfe9f7; border-radius: 10px;
+      padding: 20px; text-align: center;
+    }
+    .kpi-box .num { font-size: 28px; font-weight: 700; color: var(--blue); }
+    .kpi-box .label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: var(--soft); font-weight: 600; color: var(--muted); font-size: 13px; }
+    tr:hover td { background: #fafbfc; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: 12px; font-weight: 500;
+    }
+    .tag.admin { background: #fef3c7; color: #92400e; }
+    .tag.student { background: #dbeafe; color: #1e40af; }
+    .tag.canteen_manager { background: #d1fae5; color: #065f46; }
+    .tag.on { background: #d1fae5; color: #065f46; }
+    .tag.off { background: #fee2e2; color: #991b1b; }
+    .btn {
+      display: inline-block; padding: 6px 12px; border-radius: 6px; font-size: 13px;
+      border: none; cursor: pointer; text-decoration: none; font-weight: 500;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    .form-grid label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .form-grid input, .form-grid select {
+      width: 100%; padding: 8px 10px; border: 1px solid #d7dde6;
+      border-radius: 6px; font-size: 14px;
+    }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 16px; }
+    .search-bar input {
+      flex: 1; padding: 8px 12px; border: 1px solid #d7dde6; border-radius: 6px; font-size: 14px;
+    }
+    .pagination { display: flex; gap: 8px; margin-top: 16px; justify-content: center; }
+    .pagination a {
+      padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+      text-decoration: none; color: var(--ink); font-size: 13px;
+    }
+    .pagination a.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { min-height: auto; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo">🍽️ 食堂推荐系统<br>后台管理</div>
+    <div class="role-badge">{{ role_labels.get(user.role, user.role) }}</div>
+    <nav>
+      <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">📊 数据概览</a>
+      {% if user.role == 'admin' %}
+      <a href="{{ url_for('admin.users_page') }}" class="{% if request.endpoint == 'admin.users_page' %}active{% endif %}">👥 用户管理</a>
+      {% endif %}
+      <a href="{{ url_for('admin.dishes_page') }}" class="{% if request.endpoint == 'admin.dishes_page' %}active{% endif %}">🍜 菜品管理</a>
+      <a href="{{ url_for('admin.ratings_page') }}" class="{% if request.endpoint == 'admin.ratings_page' %}active{% endif %}">⭐ 评分记录</a>
+    </nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="user-info">当前用户：<strong>{{ user.display_name }}</strong>（{{ user.username }}）</div>
+      <div class="actions">
+        {% if user.role == 'student' %}
+        <a href="{{ url_for('index') }}" class="primary">前台首页</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}">退出登录</a>
+      </div>
+    </div>
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>

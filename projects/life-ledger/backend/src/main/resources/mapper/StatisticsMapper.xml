@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.lifeaccounting.mapper.StatisticsMapper">
+    <select id="sumByType" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(amount), 0) FROM transactions
+        WHERE user_id = #{userId} AND type = #{type}
+        <if test="month != null and month != ''">AND DATE_FORMAT(transaction_date, '%Y-%m') = #{month}</if>
+    </select>
+    <select id="trend" resultType="map">
+        SELECT DATE_FORMAT(transaction_date, '%Y-%m') AS month,
+               SUM(CASE WHEN type = 'INCOME' THEN amount ELSE 0 END) AS income,
+               SUM(CASE WHEN type = 'EXPENSE' THEN amount ELSE 0 END) AS expense
+        FROM transactions
+        WHERE user_id = #{userId}
+        GROUP BY DATE_FORMAT(transaction_date, '%Y-%m')
+        ORDER BY month
+    </select>
+    <select id="category" resultType="map">
+        SELECT COALESCE(c.name, '未分类') AS name, SUM(t.amount) AS value
+        FROM transactions t
+        LEFT JOIN categories c ON t.category_id = c.id
+        WHERE t.user_id = #{userId} AND t.type = 'EXPENSE'
+        GROUP BY c.name
+        ORDER BY value DESC
+    </select>
+</mapper>

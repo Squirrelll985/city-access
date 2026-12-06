@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校园智能食堂推荐系统</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --blue: #1a73e8;
+      --green: #2e9f67;
+      --orange: #ea8600;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --surface: #fff;
+      --soft: #f3f7fb;
+    }
+    body {
+      min-width: 320px;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: #eef3f8;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(120deg, var(--blue), var(--green));
+      color: #fff;
+      padding: 22px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header .header-main h1 { font-size: clamp(22px, 3vw, 30px); line-height: 1.25; letter-spacing: 0; }
+    header .header-main p { max-width: 900px; font-size: 14px; opacity: .92; margin-top: 6px; }
+    .user-bar {
+      display: flex; align-items: center; gap: 12px; font-size: 14px;
+      background: rgba(255,255,255,.14); padding: 8px 16px; border-radius: 8px;
+    }
+    .user-bar a {
+      color: #fff; text-decoration: none; padding: 4px 10px;
+      border: 1px solid rgba(255,255,255,.4); border-radius: 6px; font-size: 13px;
+    }
+    .user-bar a:hover { background: rgba(255,255,255,.2); }
+    .container { width: min(1200px, 100%); margin: 0 auto; padding: 20px 16px 28px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(229,231,235,.9);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+      overflow: hidden;
+    }
+    .panel h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 28px;
+      font-size: 17px;
+      line-height: 1.3;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+    .panel h2::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: var(--blue);
+      flex: 0 0 auto;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: auto minmax(180px, 260px) auto 96px auto;
+      gap: 10px;
+      align-items: center;
+      max-width: 760px;
+    }
+    .toolbar label { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    select, button, input {
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #d7dde6;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #fff;
+    }
+    select, input { width: 100%; color: var(--ink); }
+    button {
+      min-width: 112px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    button:hover { background: #1557b0; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .card {
+      min-height: 136px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      transition: box-shadow .2s ease, transform .2s ease;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+    .card:hover { box-shadow: 0 8px 18px rgba(26,115,232,.14); transform: translateY(-2px); }
+    .card .name { font-weight: 700; font-size: 16px; line-height: 1.35; color: var(--ink); }
+    .card .meta { font-size: 13px; color: var(--muted); line-height: 1.7; }
+    .card .score { margin-top: auto; color: var(--orange); font-weight: 700; font-size: 14px; }
+    .chart {
+      width: 100%;
+      height: clamp(300px, 34vw, 390px);
+      min-height: 300px;
+    }
+    .empty-state {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi .box {
+      min-width: 0;
+      background: var(--soft);
+      border: 1px solid #dfe9f7;
+      border-radius: 8px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    .kpi .num {
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--blue);
+      overflow-wrap: anywhere;
+    }
+    .kpi .label { font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .grid2 .panel { margin-bottom: 18px; }
+    @media (max-width: 900px) {
+      .grid2 { grid-template-columns: 1fr; gap: 0; }
+      .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      header { padding: 18px 16px; }
+      .container { padding: 14px 10px 22px; }
+      .panel { padding: 14px; margin-bottom: 12px; }
+      .toolbar { grid-template-columns: 1fr; max-width: none; }
+      .toolbar label { margin-bottom: -4px; }
+      button { width: 100%; }
+      .cards { grid-template-columns: 1fr; }
+      .kpi { grid-template-columns: 1fr; }
+      .chart { height: 320px; min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-main">
+      <h1>校园智能食堂推荐系统</h1>
+      <p>基于协同过滤 + 神经协同过滤的个性化菜品推荐 · 数据可视化大屏</p>
+    </div>
+    <div class="user-bar">
+      <span>{{ user.display_name }}（{{ user.username }}）</span>
+      <a href="/logout">退出</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 推荐模块 -->
+    <div class="panel">
+      <h2>个性化推荐</h2>
+      <div class="toolbar">
+        <label>推荐用户：</label>
+        <span style="font-weight:600;color:var(--blue)">{{ rec_user_id }}</span>
+        <label for="topn">推荐数：</label>
+        <input id="topn" type="number" value="8" min="3" max="20">
+        <button onclick="doRecommend()">生成推荐</button>
+      </div>
+      <div id="recCards" class="cards"></div>
+    </div>
+
+    <!-- 数据概览 KPI -->
+    <div class="panel">
+      <h2>数据概览</h2>
+      <div class="kpi" id="kpi"></div>
+    </div>
+
+    <!-- 可视化 -->
+    <div class="panel">
+      <h2>各食堂平均评分</h2>
+      <div id="chartCanteen" class="chart"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>各品类销量分布</h2>
+        <div id="chartCat" class="chart"></div>
+      </div>
+      <div class="panel">
+        <h2>评分分布</h2>
+        <div id="chartDist" class="chart"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>价格—热量散点分析</h2>
+      <div id="chartScatter" class="chart"></div>
+    </div>
+  </div>
+
+  <script>
+    const recUserId = {{ rec_user_id | tojson }};
+
+    const baseTextStyle = { color: '#4b5563', fontFamily: '"Microsoft YaHei", "PingFang SC", Arial, sans-serif' };
+
+    fetch('/api/stats').then(r => r.json()).then(stats => {
+      document.getElementById('kpi').innerHTML = `
+        <div class="box"><div class="num">${stats.total_dishes}</div><div class="label">菜品总数</div></div>
+        <div class="box"><div class="num">${stats.total_ratings}</div><div class="label">评分记录</div></div>
+        <div class="box"><div class="num">${stats.avg_score}</div><div class="label">平均评分</div></div>
+        <div class="box"><div class="num">5</div><div class="label">覆盖食堂</div></div>`;
+      renderCanteen(stats.canteen_score);
+      renderCat(stats.cat_sales);
+      renderDist(stats.score_dist);
+      renderScatter(stats.scatter);
+    }).catch(() => {
+      document.getElementById('kpi').innerHTML = '<div class="empty-state">数据接口未连接，请先登录并启动服务。</div>';
+      ['chartCanteen', 'chartCat', 'chartDist', 'chartScatter'].forEach(id => showChartFallback(id, '图表数据暂不可用'));
+    });
+
+    const chartRefs = [];
+
+    function doRecommend(){
+      const n = document.getElementById('topn').value;
+      fetch(`/api/recommend?n=${n}`).then(r=>{
+        if (r.status === 401) { window.location.href='/login'; return null; }
+        return r.json();
+      }).then(d=>{
+        if (!d) return;
+        const box = document.getElementById('recCards'); box.innerHTML='';
+        d.recommendations.forEach(item=>{
+          const dish = item.dish; if(!dish) return;
+          const div=document.createElement('div'); div.className='card';
+          div.innerHTML=`<div class="name">${dish.name}</div>
+            <div class="meta">${dish.canteen} · ${dish.category} · ¥${dish.price}<br>
+            热量 ${dish.calorie}kcal · 蛋白质 ${dish.protein}g · ${dish.taste}</div>
+            <div class="score">预测评分 ${item.score}</div>`;
+          box.appendChild(div);
+        });
+        if (!box.children.length) {
+          box.innerHTML = '<div class="empty-state">暂无推荐结果</div>';
+        }
+      }).catch(() => {
+        document.getElementById('recCards').innerHTML = '<div class="empty-state">推荐接口未连接，请先登录。</div>';
+      });
+    }
+    doRecommend();
+
+    function showChartFallback(id, text){
+      const el = document.getElementById(id);
+      el.innerHTML = `<div class="empty-state">${text}</div>`;
+      el.style.height = 'auto';
+      el.style.minHeight = '120px';
+    }
+
+    function getChart(id){
+      if (!window.echarts) {
+        showChartFallback(id, '图表库未加载，请检查网络或刷新页面');
+        return null;
+      }
+      const c = echarts.init(document.getElementById(id));
+      chartRefs.push(c);
+      return c;
+    }
+
+    function renderCanteen(data){
+      const c=getChart('chartCanteen');
+      if(!c) return;
+      c.setOption({
+        textStyle: baseTextStyle,
+        tooltip:{trigger:'axis',axisPointer:{type:'shadow'},confine:true},
+        grid:{left:44,right:20,top:34,bottom:68,containLabel:true},
+        xAxis:{type:'category',data:Object.keys(data),axisLabel:{interval:0,rotate:25,hideOverlap:true}},
+        yAxis:{type:'value',max:5,name:'评分',nameGap:18},
+        series:[{type:'bar',data:Object.values(data),barMaxWidth:46,
+        itemStyle:{color:'#1a73e8',borderRadius:[6,6,0,0]},label:{show:true,position:'top',formatter:p=>Number(p.value).toFixed(2)}}]
+      });
+    }
+    function renderCat(data){
+      const c=getChart('chartCat');
+      if(!c) return;
+      c.setOption({
+        textStyle: baseTextStyle,
+        tooltip:{trigger:'item',confine:true},
+        legend:{type:'scroll',orient:'horizontal',left:'center',bottom:0,itemWidth:10,itemHeight:10},
+        series:[{type:'pie',radius:['38%','64%'],center:['50%','43%'],avoidLabelOverlap:true,
+          label:{formatter:'{b}\n{d}%',lineHeight:18,overflow:'break'},
+          labelLine:{length:14,length2:10},
+          data:Object.keys(data).map(k=>({name:k,value:data[k]}))
+        }]
+      });
+    }
+    function renderDist(data){
+      const c=getChart('chartDist');
+      if(!c) return;
+      c.setOption({
+        textStyle: baseTextStyle,
+        tooltip:{trigger:'axis',confine:true},
+        grid:{left:48,right:20,top:34,bottom:42,containLabel:true},
+        xAxis:{type:'category',name:'评分',nameGap:24,data:Object.keys(data),boundaryGap:false},
+        yAxis:{type:'value',name:'数量',nameGap:18},
+        series:[{type:'line',smooth:true,data:Object.values(data),symbolSize:8,areaStyle:{opacity:.16},itemStyle:{color:'#34a853'},lineStyle:{width:3}}]
+      });
+    }
+    function renderScatter(data){
+      const c=getChart('chartScatter');
+      if(!c) return;
+      c.setOption({
+        textStyle: baseTextStyle,
+        tooltip:{confine:true,formatter:p=>`${p.data[2]}<br>价格 ¥${p.data[0]}<br>热量 ${p.data[1]} kcal`},
+        grid:{left:58,right:24,top:34,bottom:54,containLabel:true},
+        xAxis:{name:'价格',type:'value',nameLocation:'middle',nameGap:32,axisLabel:{formatter:'¥{value}'}},
+        yAxis:{name:'热量',type:'value',nameLocation:'middle',nameGap:42,axisLabel:{formatter:'{value}'}},
+        series:[{type:'scatter',symbolSize:10,data:data,itemStyle:{color:'#ea8600',opacity:.72}}]
+      });
+    }
+    window.addEventListener('resize',()=>{chartRefs.forEach(c=>c.resize());});
+  </script>
+</body>
+</html>

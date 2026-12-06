@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.lifeaccounting.mapper.CategoryMapper">
+    <select id="findByUserId" resultType="Category">
+        SELECT * FROM categories WHERE system_default = 1 OR user_id = #{userId} ORDER BY system_default DESC, id DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO categories (user_id, name, type, icon, color, system_default)
+        VALUES (#{userId}, #{name}, #{type}, #{icon}, #{color}, 0)
+    </insert>
+    <update id="update">
+        UPDATE categories SET name = #{name}, type = #{type}, icon = #{icon}, color = #{color}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+    <delete id="deleteById">
+        DELETE FROM categories WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+    <insert id="insertRule">
+        INSERT INTO category_rules (user_id, category_id, keyword, merchant, min_amount, max_amount)
+        VALUES (#{userId}, #{categoryId}, #{keyword}, #{merchant}, #{minAmount}, #{maxAmount})
+    </insert>
+</mapper>

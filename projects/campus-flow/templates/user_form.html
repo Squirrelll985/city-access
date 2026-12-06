@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block title %}编辑用户档案 · CampusFlow{% endblock %}{% block page_title %}用户档案{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">USER PROFILE EDITOR</span><h1>编辑用户档案</h1><p>修改用户基本信息、头像与账号安全信息。</p></div><a class="btn btn-ghost" href="{{url_for('users_admin')}}">← 返回用户档案</a></div>
+<form method="post" enctype="multipart/form-data" class="profile-editor-layout">
+  <aside class="panel identity-card">
+    <div class="identity-cover"></div>
+    <div class="identity-avatar-wrap">
+      {% if user.avatar %}<img class="avatar avatar-img identity-avatar" id="avatarPreview" src="{{url_for('static',filename=user.avatar)}}" alt="{{user.real_name}}">{% else %}<div class="avatar identity-avatar" id="avatarPreview">{{user.real_name[:1]}}</div>{% endif %}
+      <label class="avatar-edit-button" for="avatarInput" title="更换头像">✎</label>
+      <input class="hidden-input" id="avatarInput" type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif">
+    </div>
+    <h2>{{user.real_name}}</h2><p>@{{user.username}}</p>
+    <span class="badge {{'warning' if user.role=='admin' else 'success'}}">{{'系统管理员' if user.role=='admin' else '学生用户'}}</span>
+    <div class="identity-stats"><div><b>{{stats.joined}}</b><span>累计报名</span></div><div><b>{{stats.checked}}</b><span>完成签到</span></div></div>
+    <div class="avatar-help">点击头像右下角按钮即可上传新头像</div>
+  </aside>
+
+  <section class="panel form-panel profile-fields">
+    <div class="section-title"><span class="section-index">01</span><div><h2>基本资料</h2><p>账号名不可修改，其他档案信息可按需维护。</p></div></div>
+    <div class="form-grid two">
+      <label>登录账号<input value="{{user.username}}" disabled></label>
+      <label>用户角色<input value="{{'管理员' if user.role=='admin' else '学生'}}" disabled></label>
+      <label>姓名<span class="required">*</span><input name="real_name" value="{{user.real_name}}" required></label>
+      <label>学号<input name="student_no" value="{{user.student_no or ''}}" placeholder="管理员可留空"></label>
+      <label>学院<input name="college" value="{{user.college or ''}}"></label>
+      <label>手机号<input name="phone" value="{{user.phone or ''}}"></label>
+    </div>
+    <div class="section-divider"></div>
+    <div class="section-title"><span class="section-index">02</span><div><h2>账号安全</h2><p>如无需重置密码，请保持为空。</p></div></div>
+    <div class="form-grid two"><label>重置密码<input type="password" name="password" placeholder="至少 6 位，不修改请留空"></label><label>注册时间<input value="{{user.created_at}}" disabled></label></div>
+    <div class="form-actions sticky-actions"><button class="btn btn-primary btn-lg">保存用户档案</button><a class="btn btn-ghost" href="{{url_for('users_admin')}}">取消</a></div>
+  </section>
+</form>
+{% endblock %}
+{% block scripts %}<script>bindAvatarPreview('avatarInput','avatarPreview');</script>{% endblock %}

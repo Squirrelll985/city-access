@@ -2,6 +2,20 @@
 
 本地练习菜品浏览、订单与后台处理。运行生成的数据库与会话密钥保存在本地。
 
+## 系统截图
+
+**订餐首页**
+
+![订餐首页](docs/screenshots/home.jpg)
+
+**今日菜单**
+
+![今日菜单](docs/screenshots/menu.jpg)
+
+**顾客注册**
+
+![顾客注册](docs/screenshots/register.jpg)
+
 ## 本地运行
 
 ~~~powershell

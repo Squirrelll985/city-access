@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.lifeaccounting.mapper.AlertMapper">
+    <select id="findByUserId" resultType="Alert">
+        SELECT * FROM alerts WHERE user_id = #{userId} ORDER BY created_at DESC
+    </select>
+</mapper>

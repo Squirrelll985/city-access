@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% block title %}用户管理{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>新增用户</h2>
+  <form method="post" action="{{ url_for('admin.users_add') }}" class="form-grid">
+    <div><label>用户名/学号</label><input name="username" required placeholder="如 2024000021"></div>
+    <div><label>密码</label><input name="password" type="password" required value="123456"></div>
+    <div><label>显示名称</label><input name="display_name" placeholder="学生姓名"></div>
+    <div>
+      <label>角色</label>
+      <select name="role">
+        <option value="student">学生用户</option>
+        <option value="canteen_manager">食堂管理员</option>
+        <option value="admin">系统管理员</option>
+      </select>
+    </div>
+    <div><label>关联推荐ID</label><input name="linked_user_id" placeholder="如 U0021（学生必填）"></div>
+    <div><label>管辖食堂</label><input name="canteen" placeholder="食堂管理员填写"></div>
+    <div><button type="submit" class="btn btn-primary">创建用户</button></div>
+  </form>
+</div>
+<div class="panel">
+  <h2>用户列表（共 {{ users|length }} 人）</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>用户名</th><th>名称</th><th>角色</th><th>推荐ID</th><th>食堂</th><th>状态</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.display_name }}</td>
+        <td><span class="tag {{ u.role }}">{{ role_labels.get(u.role, u.role) }}</span></td>
+        <td>{{ u.linked_user_id or '-' }}</td>
+        <td>{{ u.canteen or '-' }}</td>
+        <td><span class="tag {{ 'on' if u.status else 'off' }}">{{ '正常' if u.status else '禁用' }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('admin.users_toggle', uid=u.id) }}" style="display:inline">
+            <button class="btn btn-sm btn-primary">{{ '禁用' if u.status else '启用' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.users_reset', uid=u.id) }}" style="display:inline">
+            <input type="hidden" name="password" value="123456">
+            <button class="btn btn-sm btn-danger">重置密码</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

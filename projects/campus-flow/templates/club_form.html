@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ '编辑社团' if club else '新建社团' }} · CampusFlow{% endblock %}
+{% block page_title %}社团维护{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">CLUB FORM</span>
+    <h1>{{ '编辑社团' if club else '创建社团' }}</h1>
+    <p>维护社团的类别、指导老师、成员规模和运行状态。</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('clubs') }}">返回列表</a>
+</div>
+
+<section class="panel form-panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">BASIC INFORMATION</span>
+      <h2>社团资料</h2>
+    </div>
+  </div>
+  <form method="post" class="form-grid two club-form">
+    <label>
+      社团名称<span class="required">*</span>
+      <input name="name" value="{{ club.name if club else '' }}" placeholder="例如：青禾志愿服务协会" required>
+    </label>
+    <label>
+      社团类别<span class="required">*</span>
+      <input name="category" list="club-categories" value="{{ club.category if club else '' }}" placeholder="选择或输入类别" required>
+      <datalist id="club-categories">
+        <option value="公益实践"></option>
+        <option value="科技创新"></option>
+        <option value="文化艺术"></option>
+        <option value="体育健康"></option>
+        <option value="学术交流"></option>
+      </datalist>
+    </label>
+    <label>
+      指导老师
+      <input name="leader" value="{{ club.leader if club else '' }}" placeholder="未填写">
+    </label>
+    <label>
+      成员数量
+      <input type="number" min="0" name="member_count" value="{{ club.member_count if club else 0 }}">
+    </label>
+    <label>
+      运行状态
+      <select name="status">
+        {% for s in ['正常', '筹备', '暂停'] %}
+        <option value="{{ s }}" {% if (club and club.status == s) or (not club and s == '正常') %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="span-2">
+      社团简介
+      <textarea name="description" rows="6" placeholder="简要说明社团定位与主要活动方向">{{ club.description if club else '' }}</textarea>
+    </label>
+    <div class="span-2 form-actions">
+      <button class="btn btn-primary">保存</button>
+      <a class="btn btn-ghost" href="{{ url_for('clubs') }}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

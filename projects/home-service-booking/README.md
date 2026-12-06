@@ -2,6 +2,16 @@
 
 10 月归档的网站项目教学版。
 
+## 系统截图
+
+**平台首页**
+
+![平台首页](docs/screenshots/entry.jpg)
+
+**预约系统登录页**
+
+![预约系统登录页](docs/screenshots/login.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

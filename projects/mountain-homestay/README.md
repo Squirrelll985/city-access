@@ -2,6 +2,28 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**民宿首页**
+
+![民宿首页](docs/screenshots/home.jpg)
+
+**客房页面**
+
+![客房页面](docs/screenshots/rooms.jpg)
+
+**餐桌页面**
+
+![餐桌页面](docs/screenshots/dining.jpg)
+
+**体验页面**
+
+![体验页面](docs/screenshots/experiences.jpg)
+
+**预订表单**
+
+![预订表单](docs/screenshots/booking.jpg)
+
 ## 本地运行
 
 ~~~powershell

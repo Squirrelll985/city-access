@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}社团管理 · CampusFlow{% endblock %}
+{% block page_title %}社团管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">CLUB DIRECTORY</span>
+    <h1>社团信息库</h1>
+    <p>统一管理社团基本信息、活动数量与累计参与数据。</p>
+  </div>
+  {% if session.get('role') == 'admin' %}
+  <a href="{{ url_for('club_new') }}" class="btn btn-primary">＋ 新建社团</a>
+  {% endif %}
+</div>
+
+<section class="club-summary" aria-label="社团概览">
+  <div class="summary-tile">
+    <span class="summary-icon neutral">◇</span>
+    <div><b>{{ summary.total }}</b><span>社团总数</span></div>
+  </div>
+  <div class="summary-tile">
+    <span class="summary-icon mint">✓</span>
+    <div><b>{{ summary.normal }}</b><span>正常运营</span></div>
+  </div>
+  <div class="summary-tile">
+    <span class="summary-icon amber">◷</span>
+    <div><b>{{ summary.preparing }}</b><span>筹备中</span></div>
+  </div>
+  <div class="summary-tile">
+    <span class="summary-icon gray">Ⅱ</span>
+    <div><b>{{ summary.paused }}</b><span>已暂停</span></div>
+  </div>
+  <div class="summary-tile">
+    <span class="summary-icon blue">♙</span>
+    <div><b>{{ summary.members }}</b><span>注册成员</span></div>
+  </div>
+  <div class="summary-tile">
+    <span class="summary-icon violet">▥</span>
+    <div><b>{{ summary.activities }}</b><span>累计活动</span></div>
+  </div>
+</section>
+
+<form class="filter-bar club-filter" method="get">
+  <div class="search-input">
+    <span>⌕</span>
+    <input name="q" value="{{ q }}" placeholder="搜索社团 / 类别 / 指导老师">
+  </div>
+  <select name="category" aria-label="社团类别">
+    <option value="">全部类别</option>
+    {% for c in categories %}
+    <option value="{{ c.category }}" {% if selected_category == c.category %}selected{% endif %}>{{ c.category }}</option>
+    {% endfor %}
+  </select>
+  <select name="status" aria-label="社团状态">
+    <option value="">全部状态</option>
+    {% for s in ['正常', '筹备', '暂停'] %}
+    <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-dark">查询</button>
+  {% if q or selected_category or selected_status %}
+  <a class="btn btn-ghost" href="{{ url_for('clubs') }}">重置</a>
+  {% endif %}
+</form>
+
+<div class="result-toolbar">
+  <div>共 <strong>{{ clubs|length }}</strong> 个社团{% if q %} · 关键词“{{ q }}”{% endif %}</div>
+  <div class="result-hints"><span class="hint-dot"></span>按成员规模排序</div>
+</div>
+
+<div class="club-grid">
+{% for c in clubs %}
+  <article class="club-card">
+    <div class="club-top">
+      <div class="club-identity">
+        <div class="club-symbol tone-{{ loop.cycle('mint', 'blue', 'amber', 'violet', 'rose') }}">{{ c.name[:1] }}</div>
+        <div class="club-title-wrap">
+          <span class="club-category">{{ c.category }}</span>
+          <h3>{{ c.name }}</h3>
+        </div>
+      </div>
+      <span class="badge {{ 'success' if c.status == '正常' else 'warning' if c.status == '筹备' else 'neutral' }}"><i class="badge-pulse"></i>{{ c.status }}</span>
+    </div>
+    <p class="club-desc">{{ c.description or '暂无社团简介。' }}</p>
+    <div class="club-meta">
+      <span><span class="meta-label">指导老师</span>{{ c.leader or '未填写' }}</span>
+      <span><span class="meta-label">成立年份</span>{{ c.created_at[:4] }}</span>
+    </div>
+    <div class="club-stats">
+      <div><b>{{ c.member_count }}</b><span>成员</span></div>
+      <div><b>{{ c.activity_count }}</b><span>活动</span></div>
+      <div><b>{{ c.join_count }}</b><span>累计参与</span></div>
+    </div>
+    <div class="club-actions">
+      <a class="text-link" href="{{ url_for('activities', q=c.name) }}">查看活动 →</a>
+      {% if session.get('role') == 'admin' %}
+      <div class="club-admin-actions">
+        <a class="mini-action" href="{{ url_for('club_edit', club_id=c.id) }}">编辑</a>
+        <form method="post" action="{{ url_for('club_delete', club_id=c.id) }}" onsubmit="return confirm('确定删除该社团吗？若已有活动记录将无法删除。')">
+          <button class="mini-action danger" type="submit">删除</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+{% else %}
+  <div class="empty full-span">暂无社团数据。</div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{
+  "domain": { "Lx": 2.0, "Ly": 1.0 },
+  "sph": {
+    "dx": 0.03,
+    "h_factor": 1.35,
+    "rho0": 1000.0,
+    "k_pressure": 50.0,
+    "mu": 3.5,
+    "g": 9.81,
+    "damping": 0.999,
+    "substeps": 1
+  },
+  "fluid_init": {
+    "x0": 0.08,
+    "x1": 0.42,
+    "y0": 0.08,
+    "y1": 0.85
+  },
+  "rigid": {
+    "x": 0.85,
+    "y": 0.22,
+    "vx": 0.0,
+    "vy": 0.0,
+    "radius": 0.055,
+    "mass": 2.0,
+    "restitution": 0.2,
+    "friction_tangent": 0.15
+  },
+  "simulation": {
+    "dt": 0.0015,
+    "steps": 900,
+    "log_every": 15
+  },
+  "output": {
+    "directory": "output",
+    "trajectory_csv": "rigid_trajectory.csv",
+    "snapshot_png": "pure_coupling_snapshot.png"
+  }
+}

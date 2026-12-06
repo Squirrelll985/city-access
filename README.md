@@ -27,6 +27,59 @@
 | [海外旅游景点热度分析与智能行程规划](projects/travel-attractions/README.md) | [热门景点地图](projects/travel-attractions/docs/screenshots/map.jpg) · [出游天气视图](projects/travel-attractions/docs/screenshots/weather.jpg) · [模型表现与分析](projects/travel-attractions/docs/screenshots/model.jpg) |
 | [电商用户行为分析系统](projects/ecommerce-behavior/README.md) | [行为分析总览](projects/ecommerce-behavior/docs/screenshots/overview.jpg) · [用户分群结果](projects/ecommerce-behavior/docs/screenshots/clusters.jpg) · [模型指标评估](projects/ecommerce-behavior/docs/screenshots/models.jpg) |
 
+## 本轮实拍
+
+以下截图来自本地运行的教学版。登录、注册截图只覆盖页面本身。
+
+[![校园社团活动与报名管理系统 · 学生工作台](projects/campus-flow/docs/screenshots/dashboard.jpg)](projects/campus-flow/README.md#系统截图)
+
+[![InternLink · 高校实习岗位与申请管理系统 · 学生工作台](projects/internlink/docs/screenshots/dashboard.jpg)](projects/internlink/README.md#系统截图)
+
+[![网上订餐管理系统 · 订餐首页](projects/online-ordering/docs/screenshots/home.jpg)](projects/online-ordering/README.md#系统截图)
+
+| 项目 | 界面 |
+| --- | --- |
+| [农产品价格分析平台](projects/agri-price/README.md#系统截图) | [登录页](projects/agri-price/docs/screenshots/entry.jpg) |
+| [校园智能食堂推荐系统](projects/campus-canteen-recommender/README.md#系统截图) | [推荐结果与评分统计](projects/campus-canteen-recommender/docs/screenshots/dashboard.jpg) · [学生登录页](projects/campus-canteen-recommender/docs/screenshots/login.jpg) |
+| [校园社团活动与报名管理系统](projects/campus-flow/README.md#系统截图) | [学生工作台](projects/campus-flow/docs/screenshots/dashboard.jpg) · [活动检索与报名](projects/campus-flow/docs/screenshots/activities.jpg) · [社团信息库](projects/campus-flow/docs/screenshots/clubs.jpg) · [通知公告](projects/campus-flow/docs/screenshots/notices.jpg) · [系统登录页](projects/campus-flow/docs/screenshots/login.jpg) |
+| [校园失物招领管理系统](projects/campus-lost-found/README.md#系统截图) | [登录页](projects/campus-lost-found/docs/screenshots/entry.jpg) |
+| [校园拾光 · 二手集市](projects/campus-secondhand/README.md#系统截图) | [登录页](projects/campus-secondhand/docs/screenshots/entry.jpg) |
+| [化育 · 化学教学诊断智能体](projects/chem-teaching-agent/README.md#系统截图) | [本地教学诊断工作台](projects/chem-teaching-agent/docs/screenshots/home.jpg) |
+| [班级图书角借阅管理系统](projects/class-library/README.md#系统截图) | [图书管理](projects/class-library/docs/screenshots/books.jpg) · [学生管理](projects/class-library/docs/screenshots/tab-1.jpg) · [借阅记录](projects/class-library/docs/screenshots/tab-2.jpg) · [超期提醒](projects/class-library/docs/screenshots/tab-3.jpg) · [统计分析](projects/class-library/docs/screenshots/tab-4.jpg) |
+| [云选商城 · 电商管理平台](projects/cloudmall/README.md#系统截图) | [商场登录页](projects/cloudmall/docs/screenshots/login.jpg) |
+| [圆通快递配送信息系统](projects/courier-dispatch/README.md#系统截图) | [运营看板](projects/courier-dispatch/docs/screenshots/dashboard.jpg) · [运单管理](projects/courier-dispatch/docs/screenshots/waybills.jpg) · [配送调度](projects/courier-dispatch/docs/screenshots/tasks.jpg) · [统计分析](projects/courier-dispatch/docs/screenshots/reports.jpg) · [管理端登录页](projects/courier-dispatch/docs/screenshots/login.jpg) |
+| [花间集 · 鲜花商城系统](projects/flower-mall/README.md#系统截图) | [商城首页](projects/flower-mall/docs/screenshots/home.jpg) · [鲜花商品列表](projects/flower-mall/docs/screenshots/products.jpg) · [购物车空状态](projects/flower-mall/docs/screenshots/cart.jpg) |
+| [惠家政 · 家政服务预约平台](projects/home-service-booking/README.md#系统截图) | [平台首页](projects/home-service-booking/docs/screenshots/entry.jpg) · [预约系统登录页](projects/home-service-booking/docs/screenshots/login.jpg) |
+| [InternLink · 高校实习岗位与申请管理系统](projects/internlink/README.md#系统截图) | [学生工作台](projects/internlink/docs/screenshots/dashboard.jpg) · [实习岗位中心](projects/internlink/docs/screenshots/jobs.jpg) · [企业库](projects/internlink/docs/screenshots/companies.jpg) · [申请进度](projects/internlink/docs/screenshots/applications.jpg) · [系统登录页](projects/internlink/docs/screenshots/login.jpg) |
+| [贪吃蛇游戏（Java Swing）](projects/java-snake/README.md#系统截图) | [游戏进行中](projects/java-snake/docs/screenshots/playing.jpg) · [开始游戏界面](projects/java-snake/docs/screenshots/home.jpg) |
+| [智约 · 实验室设备预约与耗材管理系统](projects/lab-booking/README.md#系统截图) | [预约平台登录页](projects/lab-booking/docs/screenshots/entry.jpg) |
+| [生活记账助手](projects/life-ledger/README.md#系统截图) | [应用登录页](projects/life-ledger/docs/screenshots/entry.jpg) |
+| [云栖山舍 · 民宿展示站](projects/mountain-homestay/README.md#系统截图) | [民宿首页](projects/mountain-homestay/docs/screenshots/home.jpg) · [客房页面](projects/mountain-homestay/docs/screenshots/rooms.jpg) · [餐桌页面](projects/mountain-homestay/docs/screenshots/dining.jpg) · [体验页面](projects/mountain-homestay/docs/screenshots/experiences.jpg) · [预订表单](projects/mountain-homestay/docs/screenshots/booking.jpg) |
+| [网上订餐管理系统](projects/online-ordering/README.md#系统截图) | [订餐首页](projects/online-ordering/docs/screenshots/home.jpg) · [今日菜单](projects/online-ordering/docs/screenshots/menu.jpg) · [顾客注册](projects/online-ordering/docs/screenshots/register.jpg) |
+| [现代果园管理系统](projects/orchard-management/README.md#系统截图) | [果园管理工作台](projects/orchard-management/docs/screenshots/dashboard.jpg) |
+| [个人博客管理系统](projects/personal-blog/README.md#系统截图) | [博客登录页](projects/personal-blog/docs/screenshots/login.jpg) |
+| [农安智库 · 农药知识数据库管理系统](projects/pesticide-knowledge/README.md#系统截图) | [教学数据综合概览](projects/pesticide-knowledge/docs/screenshots/entry.jpg) |
+| [喵趣 · 宠物猫综合服务平台](projects/pet-cat/README.md#系统截图) | [管理后台登录页](projects/pet-cat/docs/screenshots/admin-entry.jpg) |
+| [药品库存管理系统](projects/pharmacy-inventory/README.md#系统截图) | [库存系统登录页](projects/pharmacy-inventory/docs/screenshots/entry.jpg) |
+| [惠邻生活 · 商超销售数据可视化管理系统](projects/sales-viz/README.md#系统截图) | [商超系统登录页](projects/sales-viz/docs/screenshots/login.jpg) · [会员注册页](projects/sales-viz/docs/screenshots/register.jpg) |
+| [学生信息管理系统](projects/student-ms/README.md#系统截图) | [系统登录页](projects/student-ms/docs/screenshots/login.jpg) · [学生账号注册](projects/student-ms/docs/screenshots/register.jpg) |
+| [计算机专业新闻网站](projects/tech-news-site/README.md#系统截图) | [新建站点首页](projects/tech-news-site/docs/screenshots/home.jpg) |
+| [涧塘立交桥交通流仿真与三维可视化](projects/traffic-3d/README.md#系统截图) | [三维路网仿真与实时指标](projects/traffic-3d/docs/screenshots/simulation.jpg) |
+| [轻盈计划 · 健康管理](projects/weight-management/README.md#系统截图) | [健康管理登录页](projects/weight-management/docs/screenshots/entry.jpg) |
+
+## 新补充的教学项目
+
+| 项目 | 源码与说明 |
+| --- | --- |
+| Blender 流体与刚体耦合仿真 | [项目目录](projects/blender-fluid-coupling/README.md) |
+| 校园智能食堂推荐系统 | [项目目录](projects/campus-canteen-recommender/README.md) |
+| 校园社团活动与报名管理系统 | [项目目录](projects/campus-flow/README.md) |
+| 班级图书角借阅管理系统 | [项目目录](projects/class-library/README.md) |
+| InternLink · 高校实习岗位与申请管理系统 | [项目目录](projects/internlink/README.md) |
+| 贪吃蛇游戏（Java Swing） | [项目目录](projects/java-snake/README.md) |
+| STC 单片机 LED 流水灯控制器 | [项目目录](projects/led-controller/README.md) |
+| 生活记账助手 | [项目目录](projects/life-ledger/README.md) |
+
 ## 10 月
 
 | 项目 | 源码目录 |

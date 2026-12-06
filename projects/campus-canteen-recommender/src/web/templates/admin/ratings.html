@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block title %}评分记录{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>评分记录（共 {{ total }} 条）</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>用户</th><th>菜品</th><th>食堂</th><th>评分</th><th>时间戳</th></tr>
+    </thead>
+    <tbody>
+      {% for r in ratings %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.user_id }}</td>
+        <td>{{ r.name }}（{{ r.dish_id }}）</td>
+        <td>{{ r.canteen }}</td>
+        <td>{{ r.score }}</td>
+        <td>{{ r.ts }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:#999">暂无数据</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if pages > 1 %}
+  <div class="pagination">
+    {% for p in range(1, pages + 1) %}
+    <a href="?page={{ p }}" class="{% if p == page %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

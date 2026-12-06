@@ -1,0 +1,4 @@
+# 主机端（PyCharm）：调度 Blender、数据分析与可视化
+numpy>=1.24.0
+matplotlib>=3.7.0
+scikit-learn>=1.3.0

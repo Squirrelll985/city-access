@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}数据概览{% endblock %}
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-box"><div class="num">{{ dish_count }}</div><div class="label">在售菜品</div></div>
+  <div class="kpi-box"><div class="num">{{ rating_count }}</div><div class="label">评分记录</div></div>
+  <div class="kpi-box"><div class="num">{{ user_count }}</div><div class="label">系统用户</div></div>
+  <div class="kpi-box"><div class="num">{{ student_count }}</div><div class="label">学生用户</div></div>
+</div>
+<div class="panel">
+  <h2>热销菜品 TOP 5</h2>
+  <table>
+    <thead><tr><th>编号</th><th>菜名</th><th>食堂</th><th>月销量</th><th>评分</th></tr></thead>
+    <tbody>
+      {% for d in top_dishes %}
+      <tr>
+        <td>{{ d.dish_id }}</td><td>{{ d.name }}</td><td>{{ d.canteen }}</td>
+        <td>{{ d.month_sales }}</td><td>{{ d.avg_score }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;color:#999">暂无数据</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

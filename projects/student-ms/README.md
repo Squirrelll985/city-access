@@ -2,6 +2,16 @@
 
 11 月归档的网站项目教学版。
 
+## 系统截图
+
+**系统登录页**
+
+![系统登录页](docs/screenshots/login.jpg)
+
+**学生账号注册**
+
+![学生账号注册](docs/screenshots/register.jpg)
+
 ## 启动 Java 服务
 
 使用 JDK 17 与 Maven，从仓库根目录执行。

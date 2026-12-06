@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% block title %}{{'编辑活动' if activity else '新建活动'}} · CampusFlow{% endblock %}{% block page_title %}{{'编辑活动' if activity else '发布活动'}}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><span class="eyebrow">ACTIVITY PUBLISHING</span><h1>{{'编辑活动信息' if activity else '创建校园活动'}}</h1><p>维护基础信息、报名规则和活动封面。推荐封面比例 16:9，支持 PNG / JPG / WEBP。</p></div>
+  <a class="btn btn-ghost" href="{{url_for('activities')}}">← 返回活动列表</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="editor-layout" id="activityForm">
+  <section class="panel form-panel editor-main">
+    <div class="section-title"><span class="section-index">01</span><div><h2>基础信息</h2><p>填写活动标题、组织、类型与时间地点。</p></div></div>
+    <div class="form-grid two">
+      <label class="span-2">活动名称<span class="required">*</span><input name="title" value="{{activity.title if activity else ''}}" required placeholder="例如：校园数据分析工作坊"></label>
+      <label>所属社团<span class="required">*</span><select name="club_id" required>{% for c in clubs %}<option value="{{c.id}}" {% if activity and activity.club_id==c.id %}selected{% endif %}>{{c.name}}</option>{% endfor %}</select></label>
+      <label>活动类型<span class="required">*</span><input name="category" value="{{activity.category if activity else ''}}" required placeholder="公益实践 / 科技创新"></label>
+      <label>开始时间<span class="required">*</span><input type="datetime-local" name="start_time" value="{{activity.start_time[:16].replace(' ','T') if activity else ''}}" required></label>
+      <label>结束时间<span class="required">*</span><input type="datetime-local" name="end_time" value="{{activity.end_time[:16].replace(' ','T') if activity else ''}}" required></label>
+      <label>活动地点<span class="required">*</span><input name="location" value="{{activity.location if activity else ''}}" required placeholder="例如：大学生活动中心 A302"></label>
+      <label>容量人数<span class="required">*</span><input type="number" name="capacity" min="1" value="{{activity.capacity if activity else 30}}" required></label>
+      <label>活动积分<span class="required">*</span><input type="number" step="0.5" min="0" name="credit" value="{{activity.credit if activity else 1.0}}" required></label>
+      <label>活动状态<select name="status">{% for s in ['草稿','报名中','已满员','已结束','已取消'] %}<option value="{{s}}" {% if (activity and activity.status==s) or (not activity and s=='报名中') %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="section-title"><span class="section-index">02</span><div><h2>活动说明</h2><p>建议写明活动对象、流程、注意事项与签到方式。</p></div></div>
+    <label class="block-label">活动说明<textarea name="description" rows="9" placeholder="填写活动内容、对象、流程和注意事项">{{activity.description if activity else ''}}</textarea></label>
+  </section>
+
+  <aside class="editor-side stack">
+    <section class="panel cover-upload-panel">
+      <div class="section-title compact"><span class="section-index">03</span><div><h2>活动封面</h2><p>列表页与详情页同步展示</p></div></div>
+      <div class="cover-preview {% if activity and activity.cover_image %}has-image{% endif %}" id="coverPreview" {% if activity and activity.cover_image %}style="background-image:url('{{ url_for('static', filename=activity.cover_image) }}')"{% endif %}>
+        <div class="cover-preview-empty"><span>▧</span><b>预览封面</b><small>推荐 1200 × 675</small></div>
+      </div>
+      <label class="upload-zone" for="coverInput">
+        <input id="coverInput" type="file" name="cover_image" accept="image/png,image/jpeg,image/webp,image/gif">
+        <span class="upload-icon">⇧</span><b>{{ '替换封面图片' if activity else '上传封面图片' }}</b><small>单张图片不超过 8MB</small>
+      </label>
+      {% if activity and activity.cover_image %}
+      <label class="check-line"><input type="checkbox" name="remove_cover" value="1"> 恢复为系统主题默认封面</label>
+      {% else %}<p class="upload-tip">未上传时，系统会依据活动类型自动匹配一张主题插画。</p>{% endif %}
+    </section>
+
+    <section class="panel publish-card">
+      <div class="publish-icon">✓</div><h3>{{ '保存编辑内容' if activity else '准备发布活动' }}</h3><p>保存后活动卡片、活动详情和统计数据会自动同步。</p>
+      <button class="btn btn-primary w-full btn-lg" type="submit">{{'保存修改' if activity else '发布活动'}}</button>
+      <a class="btn btn-ghost w-full" href="{{url_for('activities')}}">取消</a>
+    </section>
+  </aside>
+</form>
+{% endblock %}
+{% block scripts %}<script>bindImagePreview('coverInput','coverPreview');</script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}统计分析 · CampusFlow{% endblock %}{% block page_title %}统计分析{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">DATA ANALYTICS</span><h1>活动运营数据看板</h1><p>从用户、活动、报名、签到和评价等维度进行综合统计分析。</p></div><button class="btn btn-ghost" onclick="window.print()">打印数据页</button></div>
+<div class="stats-grid six"><article class="metric"><span>学生用户</span><b>{{overview.users}}</b></article><article class="metric"><span>社团数量</span><b>{{overview.clubs}}</b></article><article class="metric"><span>活动总数</span><b>{{overview.activities}}</b></article><article class="metric"><span>有效报名</span><b>{{overview.registrations}}</b></article><article class="metric"><span>签到次数</span><b>{{overview.checkins}}</b></article><article class="metric"><span>平均评分</span><b>{{overview.avg_rating}}</b></article></div>
+<div class="content-grid half">
+<section class="panel chart-panel"><div class="panel-head"><div><span class="eyebrow">POPULARITY</span><h2>活动报名热度 TOP 6</h2></div></div><canvas id="popularityChart" height="260"></canvas></section>
+<section class="panel chart-panel"><div class="panel-head"><div><span class="eyebrow">TREND</span><h2>报名趋势</h2></div></div><canvas id="trendChart" height="260"></canvas></section>
+</div>
+<div class="content-grid half">
+<section class="panel"><div class="panel-head"><div><span class="eyebrow">CATEGORY</span><h2>类型分布</h2></div></div><div class="table-wrap"><table><thead><tr><th>活动类型</th><th>活动数</th><th>报名数</th><th>占比</th></tr></thead><tbody>{% set total=overview.registrations or 1 %}{% for s in category_stats %}<tr><td><b>{{s.label}}</b></td><td>{{s.activities}}</td><td>{{s.registrations}}</td><td><div class="bar-cell"><i style="width:{{s.registrations/total*100}}%"></i><span>{{'%.1f'|format(s.registrations/total*100)}}%</span></div></td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><span class="eyebrow">CLUB PERFORMANCE</span><h2>社团活动表现</h2></div></div><div class="table-wrap"><table><thead><tr><th>社团</th><th>活动数</th><th>累计参与</th></tr></thead><tbody>{% for s in club_stats %}<tr><td><b>{{s.label}}</b></td><td>{{s.activities}}</td><td>{{s.registrations}}</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script>drawBars('popularityChart',{{popularity|tojson}},'label','value');drawLine('trendChart',{{trend|tojson}},'day','value');</script>{% endblock %}
