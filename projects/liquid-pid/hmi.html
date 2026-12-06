@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SIMATIC HMI — 控制工程设计与研讨（教学演示 ）</title>
+<style>
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 20%,#5b6065,#3a3d40 70%);font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+  .stage{width:1024px;height:798px;flex:0 0 auto;transform-origin:center center;position:relative;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+  .winbar{height:30px;background:linear-gradient(#3b3f44,#23262a);display:flex;align-items:center;
+          justify-content:space-between;padding:0 10px;color:#cfd4d8;font-size:12px;letter-spacing:.3px;
+          border:1px solid #17191b;border-bottom:none}
+  .winbar .wbtns{display:flex;gap:2px}
+  .winbar .wbtns i{display:inline-flex;width:30px;height:20px;align-items:center;justify-content:center;
+       font-style:normal;background:#4a4f55;color:#dfe3e6;border:1px solid #2c3034;font-size:12px}
+  .winbar .wbtns i:last-child{background:#8b2b2b}
+
+  .screen{width:1024px;height:768px;position:relative;display:flex;flex-direction:column;
+          border:1px solid #1b1d1f;overflow:hidden;
+          background:linear-gradient(160deg,#d2d2d2 0%,#c3c3c3 55%,#cfcfcf 100%)}
+
+  /* ===== 顶部 ===== */
+  .hd{height:56px;flex:0 0 56px;display:flex;align-items:center;padding:0 22px 0 20px;position:relative}
+  .logo{width:150px;height:38px;background:linear-gradient(#22b6ac,#0f9c93);display:flex;align-items:center;justify-content:center;
+        color:#fff;font-size:21px;letter-spacing:2px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .brand{margin-left:auto;font-size:24px;color:#3a3d40;letter-spacing:1.5px;padding-right:58px}
+  .touch{position:absolute;top:0;right:0;width:54px;height:768px;display:flex;align-items:center;justify-content:center;
+         font-size:29px;letter-spacing:3px;color:#e9e9e9;background:rgba(120,120,120,.3);
+         writing-mode:vertical-rl;text-shadow:0 1px 0 #9a9a9a;pointer-events:none}
+
+  /* ===== 信息栏 ===== */
+  .info{flex:0 0 auto;margin:0 74px 6px 14px;height:66px;display:flex;border:1px solid #9fa4a7;
+        background:linear-gradient(#f2f4f5,#e2e6e7)}
+  .course{flex:1 1 auto;padding:5px 14px;display:flex;flex-direction:column;justify-content:center;
+          background:linear-gradient(#eef3f6,#dde6ea);border-right:1px solid #b9c0c4;min-width:0}
+  .course .ct{font-size:22px;color:#14181a;letter-spacing:2px;font-weight:600;white-space:nowrap}
+  .course .cs{font-size:13px;color:#2f3a40;margin-top:2px;letter-spacing:1px;align-self:flex-end;padding-right:6px}
+  .stu{flex:0 0 296px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;gap:1px;
+       background:linear-gradient(#fbfaf1,#f0ecd7);border-right:1px solid #b9c0c4}
+  .stu div{display:flex;align-items:baseline;font-size:17px;color:#1d2124;white-space:nowrap}
+  .stu em{font-style:normal;letter-spacing:1px}
+  .stu b{font-weight:600;letter-spacing:1.2px;color:#0c0f11}
+  .clock{flex:0 0 146px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;
+         background:linear-gradient(#f4f4f2,#e8e8e4)}
+  .clock .d{font-size:15px;color:#22262a;letter-spacing:.4px}
+  .clock .t{font-size:19px;color:#101315;font-weight:600;letter-spacing:.8px;font-variant-numeric:tabular-nums}
+
+  /* ===== 主体 ===== */
+  .main{flex:1 1 auto;display:flex;gap:10px;padding:2px 74px 4px 14px;min-height:0}
+
+  .left{flex:0 0 466px;display:flex;flex-direction:column;gap:6px;min-height:0}
+  .pidpanel{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;
+            background:linear-gradient(#12c3c3,#0aa6a6);border:1px solid #067d7d;
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+  .pidhead{height:38px;flex:0 0 38px;display:flex;align-items:center;gap:9px;padding:0 10px;
+           background:linear-gradient(#1ec9c9,#0fb3b3);border-bottom:1px solid #0a8a8a}
+  .pidhead .pt{font-size:17px;color:#0b2b2b;letter-spacing:1.5px;font-weight:600;margin-right:auto}
+  .pidhead label{font-size:17px;color:#0b2b2b;font-weight:700;letter-spacing:1px}
+  .fld{width:72px;height:27px;border:1px solid #6f7a00;background:linear-gradient(#fff9a8,#f7ee62);
+       color:#111;font:600 17px/25px "Segoe UI",Arial;text-align:center;outline:none;
+       box-shadow:inset 0 1px 0 #fffde0;padding:0 2px}
+  .fld:focus{box-shadow:0 0 0 2px #fff,inset 0 1px 0 #fffde0}
+  .fld.sm{width:62px;height:23px;font-size:15px;line-height:21px}
+
+  .chartbox{flex:1 1 auto;margin:6px 8px 6px 8px;background:#fff;border:1px solid #0a6f6f;min-height:0;position:relative}
+  #chart{width:100%;height:100%;display:block}
+
+  .tagtable{flex:0 0 102px;background:#e9eeee;border:1px solid #7d8a8d;display:flex;flex-direction:column;font-size:12px}
+  .tagtable .tabs{height:19px;display:flex;background:#cdd6d8;border-bottom:1px solid #7d8a8d}
+  .tagtable .tabs span{padding:0 9px;line-height:18px;color:#22343a}
+  .tagtable .tabs span.on{background:#e9eeee;border-right:1px solid #7d8a8d;font-weight:600}
+  .tagtable table{width:100%;border-collapse:collapse;table-layout:fixed}
+  .tagtable th{font-weight:600;color:#1b2b31;text-align:left;padding:1px 6px;background:#dbe4e6;
+               border-bottom:1px solid #a9b6b9;border-right:1px solid #b9c5c7;font-size:11px}
+  .tagtable td{padding:1px 6px;color:#101517;border-bottom:1px solid #cdd6d8;border-right:1px solid #cdd6d8;
+               white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+  .lampS{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+  /* --- 右：工艺画面 --- */
+  .right{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .ctrlrow{display:flex;gap:8px;flex:0 0 auto}
+  .modecol{flex:0 0 112px;display:flex;flex-direction:column;gap:4px}
+  .setcol{flex:1 1 auto;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .setline{display:flex;align-items:center;gap:5px;height:23px;white-space:nowrap}
+  .setline .lb{font-size:14px;color:#12262c;letter-spacing:.3px}
+  .setline .unit{font-size:12px;color:#2c4046}
+
+  .btn{height:23px;border:1px solid #6d7679;background:linear-gradient(#fdfdfd,#dcdedf 55%,#c9cccd);
+       color:#15181a;font:600 13px/21px "Microsoft YaHei";letter-spacing:1px;cursor:pointer;padding:0 6px;
+       box-shadow:inset 0 1px 0 #fff;border-radius:2px;outline:none}
+  .btn:hover{background:linear-gradient(#ffffff,#e8ecec 55%,#d4d8d9)}
+  .btn:active{background:linear-gradient(#c7cbcc,#dde1e1);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+  .btn.on{background:linear-gradient(#8de08d,#43bb43 55%,#2f9a2f);color:#08240a;border-color:#1d6b1d;
+          box-shadow:inset 0 1px 0 #d8ffd8}
+
+  .plant{flex:1 1 auto;position:relative;min-height:0;
+         background:linear-gradient(180deg,#11c4c4,#0aa8a8);border:1px solid #067d7d;
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.3);overflow:hidden}
+  .plant-inner{position:absolute;left:50%;top:50%;width:500px;height:330px;
+               transform:translate(-50%,-50%) scale(1);transform-origin:center center}
+  .plant-inner svg{position:absolute;left:0;top:0;width:500px;height:330px}
+  .pl{position:absolute;font-size:13px;color:#0a2b2b;letter-spacing:.3px;white-space:nowrap;line-height:1}
+  .pl.blue{color:#123ba8;font-weight:600}
+  .pl.val{font-family:"Segoe UI",Arial;font-size:14px;font-weight:700;color:#0b2b2b}
+  .pl.blue.val{color:#123ba8}
+  .pl.tiny{font-size:12px}
+
+  .statusrow{flex:0 0 26px;display:flex;align-items:center;gap:5px;font-size:14px;color:#0b2b2b}
+  .lamp{width:14px;height:14px;border-radius:50%;
+        background:radial-gradient(circle at 35% 32%,#b6ffb6,#0fbe0f 60%,#067d06);
+        box-shadow:0 0 7px #29e329;display:inline-block}
+  .lamp.off{background:radial-gradient(circle at 35% 32%,#ddd,#8b8b8b 60%,#5d5d5d);box-shadow:none}
+  .alarm{color:#b80000;font-weight:700;letter-spacing:.5px}
+
+  /* ===== 底部工具条 ===== */
+  .taskbar{flex:0 0 46px;margin:2px 74px 6px 14px;display:flex;align-items:center;gap:4px;padding:0 6px;
+           background:linear-gradient(#f6f7f7,#dcdfe0);border:1px solid #9aa0a3}
+  .ibtn{width:40px;height:32px;border:1px solid #8d9599;background:linear-gradient(#fdfdfd,#d4d8da);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:2px}
+  .ibtn:hover{background:linear-gradient(#fff,#e6eaea)}
+  .ibtn:active{background:linear-gradient(#c3c8c9,#e0e4e4)}
+  .ibtn svg{width:22px;height:22px}
+  .spacer{flex:1 1 auto}
+
+  .caption{position:fixed;left:0;right:0;bottom:2px;text-align:center;color:#c9d1d6;
+           font-size:12px;letter-spacing:.4px;pointer-events:none}
+  .toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-12px);opacity:0;transition:.25s;
+         background:rgba(12,26,28,.92);color:#eaffff;font-size:14px;padding:9px 18px;border:1px solid #35d0d0;
+         border-radius:3px;pointer-events:none;letter-spacing:.4px;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* 截图模式：?shot=1 时按 1:1 输出，便于导出 PNG */
+  body.shot{align-items:flex-start;justify-content:flex-start}
+  body.shot .stage{position:absolute;left:0;top:0;transform:none !important;box-shadow:none}
+  body.shot .caption{display:none}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="winbar">
+    <span class="wtitle">SIMATIC WinCC Runtime Advanced &nbsp;—&nbsp; 控制工程设计与研讨</span>
+    <span class="wbtns"><i>–</i><i>□</i><i>×</i></span>
+  </div>
+
+  <div class="screen">
+    <div class="hd">
+      <div class="logo">SIEMENS</div>
+      <div class="brand">SIMATIC HMI</div>
+    </div>
+
+    <div class="info">
+      <div class="course">
+        <div class="ct">控制工程设计与研讨</div>
+        <div class="cs">人工智能与自动化学院</div>
+      </div>
+      <div class="stu">
+        <div><em>姓名：</em><b>教学演示</b></div>
+        <div><em>学号：</em><b></b></div>
+      </div>
+      <div class="clock">
+        <div class="d" id="clkDate">2026/11/04</div>
+        <div class="t" id="clkTime">11:21:48</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- ================= 左 ================= -->
+      <div class="left">
+        <div class="pidpanel">
+          <div class="pidhead">
+            <div class="pt">PID控制参数设定</div>
+            <label>P:</label><input class="fld" id="inKp" value="8">
+            <label>I:</label><input class="fld" id="inKi" value="0.2">
+          </div>
+          <div class="chartbox"><canvas id="chart"></canvas></div>
+        </div>
+
+        <div class="tagtable">
+          <div class="tabs"><span class="on">趋势视图</span><span>趋势管理</span><span>变量记录</span></div>
+          <table>
+            <tr><th style="width:62px">趋势</th><th style="width:80px">变量</th><th>值</th><th style="width:90px">时间</th></tr>
+            <tr><td><span class="lampS" style="background:#d40000"></span>趋势_1</td><td>DB3.液位</td>
+                <td id="tv1">0.000000</td><td id="tt1">2026/11/04</td></tr>
+            <tr><td><span class="lampS" style="background:#0000cc"></span>趋势_2</td><td>DB3.设定</td>
+                <td id="tv2">0.000000</td><td id="tt2">2026/11/04</td></tr>
+            <tr><td><span class="lampS" style="background:#009900"></span>趋势_3</td><td>DB3.进水</td>
+                <td id="tv3">0.000000</td><td id="tt3">2026/11/04</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= 右 ================= -->
+      <div class="right">
+        <div class="ctrlrow">
+          <div class="modecol">
+            <button class="btn on" id="btnAuto">进水阀自动</button>
+            <button class="btn" id="btnMan">进水阀手动</button>
+          </div>
+          <div class="setcol">
+            <div class="setline">
+              <span class="lb">排水阀开度设定值：</span>
+              <input class="fld sm" id="inUout" value="60"><span class="unit">%</span>
+            </div>
+            <div class="setline">
+              <span class="lb">进水阀开度设定值：</span>
+              <input class="fld sm" id="inUin" value="30"><span class="unit">%（手动有效）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="plant" id="plant">
+          <div class="plant-inner" id="plantInner">
+            <svg viewBox="0 0 500 330" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#a8e8fa"/><stop offset="1" stop-color="#37a9d6"/>
+                </linearGradient>
+                <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f6f8f9"/><stop offset=".45" stop-color="#cfd6d9"/>
+                  <stop offset="1" stop-color="#98a2a7"/>
+                </linearGradient>
+                <linearGradient id="pipe" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f0f4f5"/><stop offset=".45" stop-color="#bfc8cc"/>
+                  <stop offset="1" stop-color="#8a949a"/>
+                </linearGradient>
+                <clipPath id="tankClip"><rect x="252" y="62" width="94" height="216" rx="4"/></clipPath>
+              </defs>
+
+              <!-- 进水总管 -->
+              <rect x="6" y="88" width="246" height="20" fill="url(#pipe)" stroke="#5d686d" stroke-width="1.3"/>
+              <!-- 出水管 -->
+              <rect x="346" y="246" width="152" height="20" fill="url(#pipe)" stroke="#5d686d" stroke-width="1.3"/>
+
+              <!-- 水泵 -->
+              <circle id="pumpBody" cx="74" cy="98" r="23" fill="#3fbf3f" stroke="#1d6b1d" stroke-width="2"/>
+              <circle cx="74" cy="98" r="14" fill="#e9ffe9" stroke="#1d6b1d" stroke-width="1"/>
+              <g id="pumpFan">
+                <rect x="71" y="87" width="6" height="13" rx="3" fill="#2a9a2a" transform="rotate(0 74 98)"/>
+                <rect x="71" y="87" width="6" height="13" rx="3" fill="#2a9a2a" transform="rotate(120 74 98)"/>
+                <rect x="71" y="87" width="6" height="13" rx="3" fill="#2a9a2a" transform="rotate(240 74 98)"/>
+              </g>
+              <!-- 电机 -->
+              <rect x="46" y="126" width="56" height="26" rx="3" fill="url(#steel)" stroke="#5d686d" stroke-width="1.3"/>
+              <text x="74" y="144" font-size="13" text-anchor="middle" fill="#26343a" font-family="Segoe UI,Arial">M</text>
+              <rect x="68" y="118" width="12" height="9" fill="#9aa4a9" stroke="#5d686d"/>
+
+              <!-- 进水阀 -->
+              <rect x="146" y="88" width="9" height="20" fill="#6b7377" stroke="#3d4448" stroke-width=".8"/>
+              <path d="M155 92 L184 98 L155 108 Z" fill="#f2d24a" stroke="#7a6410" stroke-width="1.2"/>
+              <path d="M184 92 L155 98 L184 108 Z" fill="#f8e083" stroke="#7a6410" stroke-width="1.2"/>
+              <rect x="162" y="76" width="6" height="14" fill="#6b7377"/>
+              <circle cx="165" cy="72" r="7.5" fill="#c9d0d3" stroke="#4c5559" stroke-width="1.1"/>
+
+              <!-- 水箱 -->
+              <rect x="250" y="60" width="98" height="220" rx="7" fill="#e6eef0" stroke="#4f595d" stroke-width="2"/>
+              <g clip-path="url(#tankClip)">
+                <rect id="liquid" x="252" y="200" width="94" height="78" fill="url(#liq)"/>
+                <rect id="liquidTop" x="252" y="200" width="94" height="2.5" fill="#f2fdff" opacity=".95"/>
+                <rect x="252" y="62" width="14" height="216" fill="#ffffff" opacity=".13"/>
+              </g>
+              <rect x="250" y="60" width="98" height="220" rx="7" fill="none" stroke="#4f595d" stroke-width="2"/>
+
+              <!-- 液位标尺 -->
+              <rect x="352" y="60" width="8" height="220" fill="#f7fbfc" stroke="#4f595d" stroke-width="1"/>
+              <g id="scale" font-family="Segoe UI,Arial" font-size="9.5" fill="#153235"></g>
+
+              <!-- 排水阀 -->
+              <rect x="386" y="246" width="9" height="20" fill="#6b7377" stroke="#3d4448" stroke-width=".8"/>
+              <path d="M395 250 L424 256 L395 266 Z" fill="#f2d24a" stroke="#7a6410" stroke-width="1.2"/>
+              <path d="M424 250 L395 256 L424 266 Z" fill="#f8e083" stroke="#7a6410" stroke-width="1.2"/>
+              <rect x="402" y="234" width="6" height="14" fill="#6b7377"/>
+              <circle cx="405" cy="230" r="7.5" fill="#c9d0d3" stroke="#4c5559" stroke-width="1.1"/>
+
+              <!-- 流量计 -->
+              <circle cx="464" cy="256" r="12" fill="#eef4f5" stroke="#4f595d" stroke-width="1.3"/>
+              <path d="M459 256 h10 M464 251 v10" stroke="#33454a" stroke-width="1.1"/>
+
+              <!-- 流向箭头 -->
+              <g fill="#0b3b40" opacity=".55">
+                <path d="M118 92 l9 6 -9 6 z"/>
+                <path d="M214 92 l9 6 -9 6 z"/>
+                <path d="M436 250 l9 6 -9 6 z"/>
+              </g>
+            </svg>
+
+            <!-- 文字/数值 -->
+            <div class="pl blue" style="left:8px;top:40px">进水阀开度</div>
+            <div class="pl blue val" style="left:10px;top:58px" id="lblUin">0.0</div>
+
+            <div class="pl" style="left:222px;top:14px">液位高度</div>
+            <div class="pl val" style="left:226px;top:32px" id="lblPv">0.0</div>
+
+            <div class="pl tiny" style="left:110px;top:158px">手动</div>
+
+            <div style="position:absolute;left:6px;top:164px"><button class="btn" id="btnPumpOn">水泵启动</button></div>
+            <div style="position:absolute;left:6px;top:200px"><button class="btn" id="btnPumpOff">水泵停止</button></div>
+
+            <div class="pl" style="left:400px;top:62px">液位设定值：</div>
+            <div style="position:absolute;left:398px;top:80px"><input class="fld sm" id="inSp" value="160"></div>
+
+            <div class="pl" style="left:400px;top:112px">排水阀开度</div>
+            <div class="pl val" style="left:404px;top:130px" id="lblUout">0.0</div>
+
+            <div class="pl" style="left:400px;top:166px">排水流量</div>
+            <div class="pl val" style="left:404px;top:184px" id="lblQout">0.00</div>
+          </div>
+        </div>
+
+        <div class="statusrow">
+          <span>系统运行状态：</span><span class="lamp" id="runLamp"></span>
+          <span id="runTxt" style="font-size:13px;margin-left:2px">运行</span>
+          <span class="alarm" id="alarmTxt" style="margin-left:auto"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="taskbar">
+      <div class="ibtn" title="主画面"><svg viewBox="0 0 24 24"><path d="M12 3 3 11h2.5v9h5v-6h3v6h5v-9H21z" fill="#2c3438"/></svg></div>
+      <div class="ibtn" title="报警画面"><svg viewBox="0 0 24 24"><path d="M12 3 22 21H2z" fill="#f2c200" stroke="#7a6300"/><path d="M12 9v6" stroke="#3a2f00" stroke-width="1.8"/><circle cx="12" cy="18" r="1.1" fill="#3a2f00"/></svg></div>
+      <div class="ibtn" title="上一页"><svg viewBox="0 0 24 24"><path d="M15 5 7 12l8 7z" fill="#2c3438"/></svg></div>
+      <div class="ibtn" title="下一页"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z" fill="#2c3438"/></svg></div>
+      <div class="spacer"></div>
+      <div class="ibtn" title="趋势"><svg viewBox="0 0 24 24"><path d="M3 20 9 11l4 4 7-9" stroke="#1a6b2e" stroke-width="2.2" fill="none"/></svg></div>
+      <div class="ibtn" title="退出运行"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2" fill="#e9edee" stroke="#4a5257" stroke-width="1.6"/><path d="M8 12h8" stroke="#4a5257" stroke-width="1.6"/></svg></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<div class="caption">交互演示：P / I / 设定值可直接修改；「进水阀自动 / 手动」演示 PID 无扰切换；水泵按钮启停工艺（仿真 4 倍速）</div>
+
+<script>
+/* ============================================================
+   0. 舞台缩放
+   ============================================================ */
+const stage = document.getElementById('stage');
+const SHOT = /(\?|&)shot=1/.test(location.search);
+if (SHOT) document.body.classList.add('shot');
+function rescale(){
+  if (SHOT) return;
+  const s = Math.min((innerWidth - 16) / 1024, (innerHeight - 34) / 798);
+  stage.style.transform = 'scale(' + s + ')';
+}
+addEventListener('resize', rescale); rescale();
+
+/* ============================================================
+   1. 工艺模型（单容液位对象） + PI 控制器
+        dh/dt = ( K_IN*uin - K_OUT*uout*sqrt(h) ) / A
+   ============================================================ */
+const K_IN = 0.050, K_OUT = 0.00410, A = 1.6, H_MAX = 300;
+const WIN = 120, SPEED = 4, SAMPLE = 0.5;
+
+const S = {
+  sp: 160, pv: 8, uin: 0, uout: 60, manualIn: 30,
+  pump: true, auto: true, kp: 8, ki: 0.2, I: 0, qout: 0,
+  t: 0, lastSample: -99, hist: []
+};
+
+const el = id => document.getElementById(id);
+const inSp = el('inSp'), inKp = el('inKp'), inKi = el('inKi'), inUout = el('inUout'), inUin = el('inUin');
+const btnAuto = el('btnAuto'), btnMan = el('btnMan');
+
+let toastTimer = null;
+function toast(msg){
+  const t = el('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ---- 手/自动 无扰切换 ---- */
+function toAuto(){
+  if (S.auto) return;
+  const e = S.sp - S.pv;
+  // 关键：把积分项初值置为 (u_man - Kp·e)/Ki，使切换瞬间 PI 输出 = 手动输出
+  S.I = (S.uin - S.kp * e) / Math.max(S.ki, 1e-4);
+  S.auto = true;
+  btnAuto.classList.add('on'); btnMan.classList.remove('on');
+  toast('自动方式 — 无扰切换：控制器输出保持 ' + S.uin.toFixed(1) + ' %');
+}
+function toMan(){
+  if (!S.auto) return;
+  S.manualIn = +S.uin.toFixed(1);           // 手动初值 = 当前自动输出
+  inUin.value = S.manualIn.toFixed(1);
+  S.auto = false;
+  btnMan.classList.add('on'); btnAuto.classList.remove('on');
+  toast('手动方式 — 无扰切换：手动值继承 ' + S.manualIn.toFixed(1) + ' %');
+}
+btnAuto.onclick = toAuto;
+btnMan.onclick  = toMan;
+el('btnPumpOn').onclick  = ()=>{ S.pump = true;  toast('水泵启动'); };
+el('btnPumpOff').onclick = ()=>{ S.pump = false; toast('水泵停止'); };
+
+const num = (input, fn) => input.addEventListener('input', ()=>{
+  const v = parseFloat(input.value); if (isFinite(v)) fn(v);
+});
+num(inSp,  v => S.sp = Math.min(H_MAX, Math.max(0, v)));
+num(inKp,  v => S.kp = v);
+num(inKi,  v => { if (v >= 0) S.ki = v; });
+num(inUout,v => S.uout = Math.min(100, Math.max(0, v)));
+num(inUin, v => S.manualIn = Math.min(100, Math.max(0, v)));
+[inSp,inKp,inKi,inUout,inUin].forEach(f =>
+  f.addEventListener('keydown', e => { if (e.key === 'Enter') f.blur(); }));
+
+/* ---- 单步仿真 ---- */
+function step(dt){
+  const e = S.sp - S.pv;
+
+  // 控制器（PI + 抗积分饱和）
+  let uinSet;
+  if (S.auto){
+    const uTry = S.kp * e + S.ki * (S.I + e * dt);
+    const sat = (uTry > 100 && e > 0) || (uTry < 0 && e < 0);
+    if (!sat) S.I += e * dt;                    // 饱和时停止积分
+    uinSet = Math.min(100, Math.max(0, S.kp * e + S.ki * S.I));
+  } else {
+    uinSet = S.manualIn;
+  }
+
+  // 执行器速率限制（阀门 ~2 %/s）
+  const dr = 2.0 * dt;
+  if (uinSet > S.uin)      S.uin = Math.min(uinSet, S.uin + dr);
+  else if (uinSet < S.uin) S.uin = Math.max(uinSet, S.uin - dr);
+
+  // 被控对象
+  const qin  = K_IN * S.uin * (S.pump ? 1 : 0);
+  const qout = K_OUT * S.uout * Math.sqrt(Math.max(S.pv, 0));
+  S.pv += (qin - qout) / A * dt;
+  if (S.pv < 0) S.pv = 0;
+  if (S.pv > H_MAX) S.pv = H_MAX;
+  S.qout = qout;
+  S.t += dt;
+
+  if (S.t - S.lastSample >= SAMPLE){
+    S.lastSample = S.t;
+    S.hist.push({ t:S.t, pv:S.pv, sp:S.sp, uin:S.uin, uout:S.uout });
+    while (S.hist.length && S.hist[0].t < S.t - WIN - 10) S.hist.shift();
+  }
+}
+
+/* ============================================================
+   2. 趋势图
+   ============================================================ */
+const cv = el('chart'), ctx = cv.getContext('2d');
+let W = 0, Hh = 0;
+function fitCanvas(){
+  const r = cv.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  W = Math.max(10, r.width); Hh = Math.max(10, r.height);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const p2 = n => String(n).padStart(2,'0');
+const hhmmss = d => p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+
+function drawTrend(){
+  const x0 = 34, x1 = W - 34, y0 = 8, y1 = Hh - 20;
+  ctx.clearRect(0,0,W,Hh);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,Hh);
+
+  ctx.strokeStyle = '#dcdfe0'; ctx.lineWidth = 1;
+  for (let i=0;i<=6;i++){ const y = Math.round(y0 + (y1-y0)*i/6) + .5;
+    ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke(); }
+  for (let i=0;i<=6;i++){ const x = Math.round(x0 + (x1-x0)*i/6) + .5;
+    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y1); ctx.stroke(); }
+
+  ctx.strokeStyle = '#4a5053'; ctx.strokeRect(x0+.5, y0+.5, x1-x0-1, y1-y0-1);
+
+  // 左轴 0..300 mm
+  ctx.fillStyle = '#15181a'; ctx.font = '10px "Segoe UI",Arial';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i=0;i<=6;i++){
+    const v = 300 - i*50, y = y0 + (y1-y0)*i/6;
+    ctx.fillText(String(v), x0 - 4, y);
+    ctx.beginPath(); ctx.moveTo(x0-3,y+.5); ctx.lineTo(x0,y+.5); ctx.strokeStyle='#4a5053'; ctx.stroke();
+  }
+  // 右轴 0..100 %
+  ctx.textAlign = 'left';
+  for (let i=0;i<=5;i++){
+    const v = 100 - i*20, y = y0 + (y1-y0)*i/5;
+    ctx.fillText(String(v), x1 + 4, y);
+    ctx.beginPath(); ctx.moveTo(x1,y+.5); ctx.lineTo(x1+3,y+.5); ctx.strokeStyle='#4a5053'; ctx.stroke();
+  }
+
+  // 时间轴
+  const tNow = S.t, tMin = tNow - WIN, nowMs = Date.now();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = '10px "Segoe UI",Arial'; ctx.fillStyle = '#1b1f21';
+  for (let i=0;i<=2;i++){
+    const t = tMin + WIN*i/2, x = x0 + (x1-x0)*i/2;
+    const label = hhmmss(new Date(nowMs - (tNow - t) * 1000));
+    ctx.textAlign = i===0 ? 'left' : (i===1 ? 'center' : 'right');
+    ctx.fillText(label, x, y1 + 4);
+    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1-3); ctx.strokeStyle='#4a5053'; ctx.stroke();
+  }
+
+  const px  = t => x0 + (x1-x0) * ((t - tMin) / WIN);
+  const pyL = v => y1 - (y1-y0) * (Math.min(Math.max(v,0),300) / 300);
+  const pyR = v => y1 - (y1-y0) * (Math.min(Math.max(v,0),100) / 100);
+
+  const line = (key, mapper, color, width, dash) => {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.lineJoin = 'round'; ctx.beginPath();
+    let started = false;
+    for (const p of S.hist){
+      if (p.t < tMin) continue;
+      const x = px(p.t), y = mapper(p[key]);
+      if (!started){ ctx.moveTo(x,y); started = true; } else ctx.lineTo(x,y);
+    }
+    if (started) ctx.stroke();
+    ctx.restore();
+  };
+  line('uout', pyR, '#8a2be2', 1.1);
+  line('uin',  pyR, '#009900', 1.1);
+  line('sp',   pyL, '#0000cc', 1.3, [4,3]);
+  line('pv',   pyL, '#d40000', 1.6);
+
+  const last = S.hist[S.hist.length-1];
+  if (last){
+    const x = px(last.t), y = pyL(last.pv);
+    const txt = last.pv.toFixed(1);
+    ctx.font = '10px "Segoe UI",Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    const w = ctx.measureText(txt).width + 6;
+    ctx.fillStyle = '#d40000'; ctx.fillRect(x - w - 1, y - 12, w, 12);
+    ctx.fillStyle = '#fff'; ctx.fillText(txt, x - 3, y - 1);
+  }
+}
+
+/* ============================================================
+   3. 液位标尺
+   ============================================================ */
+(function buildScale(){
+  let s = '';
+  for (let v=0; v<=300; v+=50){
+    const y = 280 - 220 * (v/300);
+    s += '<line x1="352" y1="'+y.toFixed(1)+'" x2="360" y2="'+y.toFixed(1)+'" stroke="#4f595d" stroke-width="1"/>';
+    s += '<text x="362" y="'+(y+3.3).toFixed(1)+'">'+v+'</text>';
+  }
+  el('scale').innerHTML = s;
+})();
+
+/* ============================================================
+   4. 画面刷新
+   ============================================================ */
+function paint(){
+  const h = S.pv / H_MAX, yTop = 280 - 220 * h;
+  el('liquid').setAttribute('y', yTop.toFixed(1));
+  el('liquid').setAttribute('height', Math.max(0, 282 - yTop).toFixed(1));
+  el('liquidTop').setAttribute('y', yTop.toFixed(1));
+
+  const pb = el('pumpBody'), fan = el('pumpFan');
+  pb.setAttribute('fill', S.pump ? '#3fbf3f' : '#a2a8a8');
+  pb.setAttribute('stroke', S.pump ? '#1d6b1d' : '#666');
+  fan.setAttribute('transform', 'rotate(' + ((S.t * 160) % 360).toFixed(0) + ' 74 98)');
+  fan.style.opacity = S.pump ? 1 : .35;
+  el('runLamp').classList.toggle('off', !S.pump);
+  el('runTxt').textContent = S.pump ? '运行' : '停止';
+
+  el('lblUin').textContent  = S.uin.toFixed(1);
+  el('lblPv').textContent   = S.pv.toFixed(1);
+  el('lblUout').textContent = S.uout.toFixed(1);
+  el('lblQout').textContent = (S.qout || 0).toFixed(2);
+  el('alarmTxt').textContent = S.pv >= 290 ? '液位高高报警！' : (S.pv >= 270 ? '液位高报警' : '');
+
+  el('tv1').textContent = S.pv.toFixed(6);
+  el('tv2').textContent = S.sp.toFixed(6);
+  el('tv3').textContent = S.uin.toFixed(6);
+  const stamp = new Date().getFullYear() + '/' + p2(new Date().getMonth()+1) + '/' + p2(new Date().getDate());
+  el('tt1').textContent = stamp; el('tt2').textContent = stamp; el('tt3').textContent = stamp;
+
+  if (!S.auto && document.activeElement !== inUin) inUin.value = S.manualIn.toFixed(1);
+}
+
+/* ============================================================
+   5. 工艺区自适应（保持 500×330 坐标，等比缩放）
+   ============================================================ */
+function fitPlant(){
+  const box = el('plant'), inner = el('plantInner');
+  const s = Math.min(box.clientWidth / 500, box.clientHeight / 330);
+  inner.style.transform = 'translate(-50%,-50%) scale(' + s.toFixed(4) + ')';
+}
+
+/* ============================================================
+   6. 时钟 & 主循环
+   ============================================================ */
+function tickClock(){
+  const d = new Date();
+  el('clkDate').textContent = d.getFullYear() + '/' + p2(d.getMonth()+1) + '/' + p2(d.getDate());
+  el('clkTime').textContent = hhmmss(d);
+}
+tickClock(); setInterval(tickClock, 1000);
+
+/* 预热：让画面一打开就有完整的阶跃响应曲线（0~150 s 工艺时间） */
+(function warmup(){
+  S.pv = 100; S.sp = 160; S.uin = 55; S.uout = 60; S.pump = true; S.auto = true; S.I = 0;
+  for (let t = 0; t < 150; t += 0.25){
+    if (t >= 132) S.uout = 80;         // t=132 s 增大排水阀开度，制造扰动（演示 PI 抗扰）
+    step(0.25);
+  }
+  S.manualIn = +S.uin.toFixed(1);
+  inUin.value = S.manualIn.toFixed(1);
+  inUout.value = S.uout.toFixed(0);
+})();
+
+let lastTs = performance.now();
+function loop(ts){
+  const dtReal = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  let dt = dtReal * SPEED;
+  while (dt > 0){ const d = Math.min(0.05, dt); step(d); dt -= d; }
+  drawTrend(); paint();
+  requestAnimationFrame(loop);
+}
+
+fitCanvas(); fitPlant();
+addEventListener('resize', ()=>{ fitCanvas(); fitPlant(); });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

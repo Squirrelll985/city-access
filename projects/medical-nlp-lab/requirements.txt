@@ -1,0 +1,8 @@
+# 推荐 Python 3.10 / 3.11 / 3.12；最建议 Python 3.12
+numpy>=1.26,<3
+pandas>=2.0,<3
+matplotlib>=3.8,<4
+scikit-learn>=1.4,<2
+torch>=2.2,<3
+jupyter>=1.0,<2
+ipykernel>=6.29,<8

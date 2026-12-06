@@ -1,0 +1,64 @@
+FUNCTION_BLOCK "FB_PI_Level"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      PV : Real;      // 液位测量值 mm
+      SP : Real;      // 液位设定值 mm
+      Auto : Bool;    // TRUE = 自动
+      Kp : Real;      // 比例增益 %/mm
+      Ki : Real;      // 积分增益 %/(mm*s)
+      Ts : Real;      // 采样周期 s
+   END_VAR
+   VAR_IN_OUT
+      ManOut : Real;  // 手操输出 %（HMI 上的“进水阀开度设定值”）
+   END_VAR
+   VAR_OUTPUT
+      Out : Real;     // 阀门开度指令 %
+      SatHi : Bool;   // 上限饱和
+      SatLo : Bool;   // 下限饱和
+   END_VAR
+   VAR
+      e : Real;
+      u : Real;
+      I : Real;
+      AutoOld : Bool;
+      Init : Bool := true;
+   END_VAR
+BEGIN
+	#e := #SP - #PV;
+
+	IF #Init THEN
+	    #I := #ManOut;
+	    #AutoOld := #Auto;
+	    #Init := false;
+	END_IF;
+
+	IF #Auto THEN
+	    // ---- 手动 -> 自动：积分预置，保证 u 连续 ----
+	    IF NOT #AutoOld THEN
+	        #I := #ManOut - #Kp * #e;
+	    END_IF;
+
+	    #u := #Kp * #e + #I;
+
+	    // ---- 抗积分饱和：只在未限幅时积分 ----
+	    #SatHi := (#u >= 100.0) AND (#e > 0.0);
+	    #SatLo := (#u <= 0.0) AND (#e < 0.0);
+	    IF NOT #SatHi AND NOT #SatLo THEN
+	        #I := #I + #Ki * #e * #Ts;
+	    END_IF;
+
+	    #Out := LIMIT(MN := 0.0, IN := #Kp * #e + #I, MX := 100.0);
+	ELSE
+	    // ---- 自动 -> 手动：手操值继承当前输出 ----
+	    IF #AutoOld THEN
+	        #ManOut := #Out;
+	    END_IF;
+	    #Out := #ManOut;
+	    #I := #ManOut - #Kp * #e;   // 积分跟踪，随时可无扰切回
+	    #SatHi := false;
+	    #SatLo := false;
+	END_IF;
+
+	#AutoOld := #Auto;
+END_FUNCTION_BLOCK

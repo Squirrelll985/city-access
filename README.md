@@ -1,6 +1,6 @@
-# 课设工坊 · 网站项目源码合集
+# 课设工坊 · 教学项目源码合集
 
-10 月与 11 月的课堂网站案例。每个目录是独立项目，按目录中的 README 安装依赖和准备教学数据。源码、启动步骤和公开样例放在项目目录中。
+汇集网站、桌面应用、微信小程序、工程计算与仿真案例。每个项目目录包含教学源码与运行说明，界面截图和归档工程图标在对应项目的 README 中。
 
 有些案例依赖外部数据、模型或需自建数据库。各目录说明了所需输入和适用范围。
 
@@ -77,6 +77,8 @@
 | [材料实验数据记录与分析系统](projects/material-lab-data/README.md#系统截图) | [实验数据平台登录页](projects/material-lab-data/docs/screenshots/entry.jpg) |
 | [人体肌肉运动三维可视化模拟系统](projects/muscle-motion-3d/README.md#系统截图) | [三维运动仿真](projects/muscle-motion-3d/docs/screenshots/simulation.jpg) · [教学模型库](projects/muscle-motion-3d/docs/screenshots/models.jpg) · [系统登录页](projects/muscle-motion-3d/docs/screenshots/login.jpg) |
 
+| [液位 PID 与 HMI 仿真](projects/liquid-pid/README.md#系统截图) | [独立 HMI 仿真](projects/liquid-pid/docs/screenshots/hmi.jpg) |
+
 ## 新补充的教学项目
 
 | 项目 | 源码与说明 |
@@ -105,6 +107,20 @@
 | 变压器纵联差动保护建模与仿真 | [项目目录](projects/transformer-differential/README.md) |
 | 机场航站楼智能巡检路径规划仿真 | [项目目录](projects/airport-patrol-plc/README.md) |
 | SignVoice · 手语转语音 | [项目目录](projects/signvoice/README.md) |
+
+| 木屑深加工除尘系统设计 | [项目目录](projects/wood-dust/README.md) |
+| 650 吨／日浮法玻璃原料系统与熔窑设计 | [项目目录](projects/float-glass/README.md) |
+| 食品添加剂喷雾干燥装置工艺设计 | [项目目录](projects/spray-dryer/README.md) |
+| 西宁市城东区污水处理厂工程设计 | [项目目录](projects/xining-water/README.md) |
+| 厂房屋顶离并网光伏发电系统设计 | [项目目录](projects/factory-solar/README.md) |
+| 医学文本实体抽取与多标签分类实验 | [项目目录](projects/medical-nlp-lab/README.md) |
+| 表情图像识别实验与 GUI | [项目目录](projects/expression-recognition/README.md) |
+| 逐日天气预测与可视化实验 | [项目目录](projects/weather-notebook/README.md) |
+| 课程作业管理系统 | [项目目录](projects/coursework-manager/README.md) |
+| 门式刚架轻型房屋结构有限元分析 | [项目目录](projects/portal-frame/README.md) |
+| 基于重量的货物自动分拣系统 | [项目目录](projects/weight-sorter/README.md) |
+| 液位 PID 控制系统与 HMI 组态 | [项目目录](projects/liquid-pid/README.md) |
+| 工业设备异常状态识别与可解释性分析 | [项目目录](projects/industrial-anomaly/README.md) |
 
 ## 10 月
 

@@ -1,0 +1,40 @@
+ORGANIZATION_BLOCK "CyclicInterrupt"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP
+      qin : Real;
+      qout : Real;
+   END_VAR
+BEGIN
+	// 1) PI 控制器（OB30 循环中断 100 ms，Ts = 0.1 s）
+	"DB_PI"(PV := "DB_Tank".Level,
+	        SP := "DB_Tank".SP,
+	        Auto := "DB_Tank".Auto,
+	        Kp := "DB_Tank".Kp,
+	        Ki := "DB_Tank".Ki,
+	        Ts := 0.1,
+	        ManOut := "DB_Tank".ManOut);
+	"DB_Tank".Uin := "DB_PI".Out;
+
+	// 2) 被控对象仿真：dh/dt = (0.05*uin*Pump - 0.0041*uout*sqrt(h)) / 1.6
+	//    有实物水箱时删除本段，Level 改由模拟量输入通道读取
+	IF "DB_Tank".Pump THEN
+	    #qin := 0.05 * "DB_Tank".Uin;
+	ELSE
+	    #qin := 0.0;
+	END_IF;
+	#qout := 0.0041 * "DB_Tank".Uout * SQRT(MAX(IN1 := "DB_Tank".Level, IN2 := 0.0));
+
+	"DB_Tank".Level := "DB_Tank".Level + (#qin - #qout) / 1.6 * 0.1;
+	IF "DB_Tank".Level < 0.0 THEN
+	    "DB_Tank".Level := 0.0;
+	END_IF;
+	IF "DB_Tank".Level > 300.0 THEN
+	    "DB_Tank".Level := 300.0;
+	END_IF;
+
+	// 3) 输出、反馈与模拟量输出
+	"DB_Tank".Qout  := #qout;
+	"DB_Tank".Uout  := "DB_Tank".UoutSP;
+	"DB_Tank".AqOut := REAL_TO_INT("DB_Tank".Uin * 276.48);   // 0~100 % -> 0~27648
+END_ORGANIZATION_BLOCK
