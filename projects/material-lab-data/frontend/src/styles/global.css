@@ -1,0 +1,102 @@
+/* 材料实验平台 — 全局视觉 */
+:root {
+  --mp-primary: #0d9488;
+  --mp-primary-light: #5eead4;
+  --mp-primary-dark: #0f766e;
+  --mp-bg-deep: #0f172a;
+  --mp-text: #1e293b;
+  --mp-muted: #64748b;
+  --mp-radius: 12px;
+  --mp-radius-sm: 8px;
+  --el-color-primary: #0d9488;
+  --el-color-primary-light-3: #2dd4bf;
+  --el-color-primary-light-5: #5eead4;
+  --el-color-primary-light-7: #99f6e4;
+  --el-color-primary-light-9: #ccfbf1;
+  --el-color-primary-dark-2: #0f766e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  margin: 0;
+  height: 100%;
+  font-family: "DM Sans", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: var(--mp-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 卡片统一圆角与阴影 */
+.el-card {
+  border-radius: var(--mp-radius) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--mp-primary);
+  --el-button-border-color: var(--mp-primary);
+  --el-button-hover-bg-color: var(--mp-primary-dark);
+  --el-button-hover-border-color: var(--mp-primary-dark);
+}
+
+.el-table {
+  --el-table-border-color: rgba(15, 23, 42, 0.08);
+}
+
+.el-menu--vertical .el-menu-item.is-active {
+  background: linear-gradient(90deg, rgba(94, 234, 212, 0.2), transparent) !important;
+  border-radius: var(--mp-radius-sm);
+  margin: 2px 8px;
+  width: auto !important;
+}
+
+.page-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--mp-text);
+  margin: 0 0 16px;
+  letter-spacing: -0.02em;
+}
+
+/* 统一悬浮抬升：卡片、统计块、可点击面板 */
+.hover-lift {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* 表格行轻微反馈（配合 Element Plus 表格） */
+.el-table tbody tr {
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.el-table--enable-row-hover .el-table__body tr:hover > td {
+  background-color: rgba(13, 148, 136, 0.06) !important;
+}
+
+.mp-page-head {
+  margin-bottom: 20px;
+}
+
+.mp-page-head .page-title {
+  margin-bottom: 6px;
+}
+
+.mp-page-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mp-muted);
+  line-height: 1.5;
+}
+
+.mp-card-border.el-card {
+  border: 1px solid rgba(13, 148, 136, 0.12);
+}

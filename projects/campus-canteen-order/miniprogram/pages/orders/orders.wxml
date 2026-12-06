@@ -1,0 +1,20 @@
+<view class="page">
+  <view wx:if="{{!orders.length}}" class="empty">暂无订单</view>
+  <view
+    wx:for="{{orders}}"
+    wx:key="id"
+    class="card"
+    data-id="{{item.id}}"
+    bindtap="open"
+  >
+    <view class="row">
+      <view class="no">{{item.orderNo}}</view>
+      <view class="st {{item.status}}">{{statusText[item.status]}}</view>
+    </view>
+    <view class="meta">
+      <text>¥ {{item.totalAmount}}</text>
+      <text class="dot">·</text>
+      <text>{{item.createdAt}}</text>
+    </view>
+  </view>
+</view>

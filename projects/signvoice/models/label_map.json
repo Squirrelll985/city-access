@@ -1,0 +1,97 @@
+{
+  "classes": [
+    "palm",
+    "like",
+    "dislike",
+    "fist",
+    "stop",
+    "ok",
+    "peace",
+    "call",
+    "point",
+    "hand_heart",
+    "no_gesture"
+  ],
+  "words": [
+    {
+      "key": "palm",
+      "zh": "你好",
+      "pinyin": "nǐ hǎo",
+      "en": "Hello",
+      "hint": "五指张开，掌心朝向镜头",
+      "color": "#22D3EE"
+    },
+    {
+      "key": "like",
+      "zh": "好",
+      "pinyin": "hǎo",
+      "en": "Good",
+      "hint": "拇指向上，其余四指握拳",
+      "color": "#34D399"
+    },
+    {
+      "key": "dislike",
+      "zh": "不好",
+      "pinyin": "bù hǎo",
+      "en": "Bad",
+      "hint": "拇指向下",
+      "color": "#F87171"
+    },
+    {
+      "key": "fist",
+      "zh": "加油",
+      "pinyin": "jiā yóu",
+      "en": "Cheer up",
+      "hint": "五指握拳",
+      "color": "#FBBF24"
+    },
+    {
+      "key": "stop",
+      "zh": "停",
+      "pinyin": "tíng",
+      "en": "Stop",
+      "hint": "五指并拢，掌心向前",
+      "color": "#FB7185"
+    },
+    {
+      "key": "ok",
+      "zh": "好的",
+      "pinyin": "hǎo de",
+      "en": "OK",
+      "hint": "拇指与食指成圈",
+      "color": "#A78BFA"
+    },
+    {
+      "key": "peace",
+      "zh": "胜利",
+      "pinyin": "shèng lì",
+      "en": "Victory",
+      "hint": "食指、中指伸出呈 V 形",
+      "color": "#60A5FA"
+    },
+    {
+      "key": "call",
+      "zh": "打电话",
+      "pinyin": "dǎ diàn huà",
+      "en": "Call me",
+      "hint": "拇指、小指伸出",
+      "color": "#F472B6"
+    },
+    {
+      "key": "point",
+      "zh": "等一下",
+      "pinyin": "děng yí xià",
+      "en": "Wait",
+      "hint": "食指向上伸出",
+      "color": "#FCD34D"
+    },
+    {
+      "key": "hand_heart",
+      "zh": "爱",
+      "pinyin": "ài",
+      "en": "Love",
+      "hint": "拇指与食指交叉比心",
+      "color": "#F43F5E"
+    }
+  ]
+}

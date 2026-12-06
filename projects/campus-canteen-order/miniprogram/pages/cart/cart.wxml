@@ -1,0 +1,35 @@
+<view class="page">
+  <view wx:if="{{!lines.length}}" class="pad">
+    <van-empty description="购物车为空" />
+    <van-button type="primary" block round custom-class="btn" bind:click="goMenu">去点餐</van-button>
+  </view>
+
+  <view wx:else>
+    <view wx:for="{{lines}}" wx:key="dishId" class="line">
+      <view>
+        <view class="name">{{item.name}}</view>
+        <view class="sub">¥ {{item.price}} × {{item.qty}}</view>
+      </view>
+      <view class="line-total">¥ {{item.lineTotal}}</view>
+    </view>
+
+    <van-field
+      label="备注"
+      value="{{ remark }}"
+      placeholder="忌口、分量等（可选）"
+      border="{{ false }}"
+      bind:input="onRemark"
+    />
+
+    <view class="hint">提交后为「待支付」，请在订单详情中使用「模拟支付」完成扣减库存与生成取餐码。</view>
+  </view>
+</view>
+
+<van-submit-bar
+  wx:if="{{lines.length}}"
+  price="{{ totalCent }}"
+  button-text="提交订单"
+  bind:submit="submit"
+  tip="{{ true }}"
+  label="合计："
+/>

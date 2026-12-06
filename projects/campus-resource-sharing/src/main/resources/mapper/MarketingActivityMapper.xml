@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.college.share.mapper.MarketingActivityMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO marketing_activity
+        (title, platform, activity_type, description, link_url, start_time, end_time, heat_score, creator_id, status)
+        VALUES
+        (#{title}, #{platform}, #{activityType}, #{description}, #{linkUrl}, #{startTime}, #{endTime},
+         #{heatScore}, #{creatorId}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE marketing_activity
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="platform != null">platform = #{platform},</if>
+            <if test="activityType != null">activity_type = #{activityType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="linkUrl != null">link_url = #{linkUrl},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM marketing_activity WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultType="com.college.share.entity.MarketingActivity">
+        SELECT id, title, platform, activity_type AS activityType, description, link_url AS linkUrl,
+               start_time AS startTime, end_time AS endTime, heat_score AS heatScore,
+               creator_id AS creatorId, status, created_at AS createdAt
+        FROM marketing_activity WHERE id = #{id}
+    </select>
+
+    <sql id="WhereSearch">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%') OR platform LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="activityType != null and activityType != ''">
+                AND activity_type = #{activityType}
+            </if>
+            AND status = 1
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.college.share.entity.MarketingActivity">
+        SELECT id, title, platform, activity_type AS activityType, description, link_url AS linkUrl,
+               start_time AS startTime, end_time AS endTime, heat_score AS heatScore,
+               creator_id AS creatorId, status, created_at AS createdAt
+        FROM marketing_activity
+        <include refid="WhereSearch"/>
+        <choose>
+            <when test="sort == 'ENDING_SOON'">
+                ORDER BY (end_time IS NULL), end_time ASC, heat_score DESC, created_at DESC
+            </when>
+            <otherwise>
+                ORDER BY heat_score DESC, created_at DESC
+            </otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM marketing_activity
+        <include refid="WhereSearch"/>
+    </select>
+
+    <update id="incrementHeat">
+        UPDATE marketing_activity SET heat_score = heat_score + #{delta} WHERE id = #{id}
+    </update>
+
+    <select id="listByCreator" resultType="com.college.share.entity.MarketingActivity">
+        SELECT id, title, platform, activity_type AS activityType, description, link_url AS linkUrl,
+               start_time AS startTime, end_time AS endTime, heat_score AS heatScore,
+               creator_id AS creatorId, status, created_at AS createdAt
+        FROM marketing_activity
+        WHERE creator_id = #{creatorId}
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByCreator" resultType="long">
+        SELECT COUNT(*) FROM marketing_activity WHERE creator_id = #{creatorId}
+    </select>
+</mapper>

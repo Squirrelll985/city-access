@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+output/
+*.log
+*.mat
+*.odb
+*.cae

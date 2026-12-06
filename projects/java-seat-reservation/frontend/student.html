@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自习室列表 - 校园自习室座位预约系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">📚 自习室预约系统</div>
+        <div class="nav-links">
+            <a href="student.html" class="active">自习室列表</a>
+            <a href="my_reservations.html">我的预约</a>
+            <a href="profile.html">个人中心</a>
+            <span class="user-info" id="userInfo"></span>
+            <a href="#" onclick="logout()">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">自习室列表</h2>
+        <div id="message"></div>
+        <div id="roomList" class="room-grid">
+            <div class="empty">加载中...</div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/student.js"></script>
+</body>
+</html>

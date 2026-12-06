@@ -1,0 +1,495 @@
+{
+  "machine": {
+    "model": "4U-900",
+    "name": "4U-900型马铃薯收获机",
+    "working_width_mm": 900,
+    "dig_depth_mm": 250,
+    "productivity_ha_h": [
+      0.13,
+      0.2
+    ],
+    "speed_km_h": [
+      1.0,
+      1.5
+    ],
+    "matched_power_kw": [
+      29.4,
+      40.4
+    ],
+    "pto_rpm": 540,
+    "mass_kg": 850,
+    "dimensions_mm": [
+      2200,
+      1300,
+      1500
+    ]
+  },
+  "cyl_lift": {
+    "D": 63,
+    "d": 35,
+    "S": 250,
+    "n": 2,
+    "v": 0.04,
+    "load_total": 19000,
+    "p_design": 14,
+    "p_rated": 16,
+    "p_test": 25,
+    "A_bore_cm2": 31.17245310524472,
+    "A_rod_cm2": 21.551325603625983,
+    "F_ext_kN": 43.64143434734261,
+    "F_ret_kN": 30.171855845076376,
+    "Q_ext_each_lpm": 7.481388745258734,
+    "Q_ext_total_lpm": 14.962777490517468,
+    "t_ext_s": 6.25,
+    "p_load_MPa": 3.0475625283406518,
+    "SF": 4.5938351944571165
+  },
+  "cyl_unload": {
+    "D": 63,
+    "d": 35,
+    "S": 500,
+    "n": 2,
+    "v": 0.04,
+    "load_total": 24000,
+    "p_design": 14,
+    "p_rated": 16,
+    "p_test": 25,
+    "A_bore_cm2": 31.17245310524472,
+    "A_rod_cm2": 21.551325603625983,
+    "F_ext_kN": 43.64143434734261,
+    "F_ret_kN": 30.171855845076376,
+    "Q_ext_each_lpm": 7.481388745258734,
+    "Q_ext_total_lpm": 14.962777490517468,
+    "t_ext_s": 12.5,
+    "p_load_MPa": 3.849552667377665,
+    "SF": 3.6367861956118843
+  },
+  "motor_conv": {
+    "V_cc": 40,
+    "n_rpm": 276,
+    "T_Nm": 60,
+    "p_MPa": 14,
+    "eta_v": 0.92,
+    "eta_m": 0.88,
+    "Q_lpm": 12.0,
+    "P_kW": 1.7341591447815659,
+    "p_calc_MPa": 10.709974955419751
+  },
+  "motor_sieve": {
+    "V_cc": 25,
+    "n_rpm": 360,
+    "T_Nm": 35,
+    "p_MPa": 14,
+    "eta_v": 0.9,
+    "eta_m": 0.85,
+    "Q_lpm": 10.0,
+    "P_kW": 1.3194689145077132,
+    "p_calc_MPa": 10.348775800060496
+  },
+  "pump": {
+    "model": "Rexroth A10VSO28DFR/31R-PPA12N00",
+    "V_cc": 28,
+    "n_rpm": 1500,
+    "eta_v": 0.94,
+    "eta_m": 0.9,
+    "p_MPa": 16.5,
+    "p_relief_MPa": 17.5,
+    "n_max": 3000,
+    "Qt_lpm": 42.0,
+    "Qe_lpm": 39.48,
+    "P_hyd_kW": 10.857,
+    "P_shaft_kW": 12.063333333333333,
+    "T_Nm": 76.79756520660922
+  },
+  "flows": {
+    "lift_lpm": 14.962777490517468,
+    "unload_lpm": 14.962777490517468,
+    "conv_lpm": 12.0,
+    "sieve_lpm": 10.0,
+    "max_simultaneous_lpm": 36.96277749051747,
+    "unload_simultaneous_lpm": 36.96277749051747,
+    "pump_lpm": 39.48,
+    "margin_pct": 6.810155189577682
+  },
+  "tank": {
+    "L": 800,
+    "W": 500,
+    "H": 400,
+    "t": 3,
+    "V_L": 160.0,
+    "fill": 0.75,
+    "V_eff_L": 120.0,
+    "area_m2": 1.8400000000000003,
+    "mass_kg": 43.33200000000001
+  },
+  "heat": {
+    "P_hyd_kW": 10.857,
+    "P_shaft_kW": 12.063333333333333,
+    "pump_loss_kW": 1.2063333333333333,
+    "valve_loss_kW": 1.3159999999999998,
+    "k_tank": 15,
+    "dT": 30,
+    "k_cooler": 3.0,
+    "dT_cooler": 25,
+    "Q_heat_kW": 2.522333333333333,
+    "tank_diss_kW": 0.8280000000000001,
+    "cooler_need_kW": 1.694333333333333,
+    "T_oil_C": 57.08897922312556
+  },
+  "pipes": {
+    "pressure": {
+      "Q": 39.48,
+      "v": 4.0,
+      "d_mm": 14.472315126092793,
+      "DN": "DN16",
+      "v_actual": 3.272623517327098
+    },
+    "return": {
+      "Q": 39.48,
+      "v": 2.0,
+      "d_mm": 20.466944330257718,
+      "DN": "DN25",
+      "v_actual": 1.340466592697179
+    },
+    "suction": {
+      "Q": 39.48,
+      "v": 1.0,
+      "d_mm": 28.944630252185586,
+      "DN": "DN32",
+      "v_actual": 0.8181558793317745
+    }
+  },
+  "gearbox": {
+    "i": 2.78,
+    "eta": 0.97,
+    "n_in": 540,
+    "n_out": 1501.1999999999998,
+    "P_in": 12.436426116838488,
+    "T_in": 219.92429898799892
+  },
+  "block": {
+    "L": 400,
+    "W": 260,
+    "H": 110,
+    "material": "6061-T6",
+    "rho": 2.7,
+    "allow_MPa": 110,
+    "p_MPa": 17.5,
+    "t_min": 8,
+    "cavities": 15,
+    "V_cm3": 11440.0,
+    "mass_kg": 30.888000000000005,
+    "hoop_MPa_22": 24.0625,
+    "SF": 4.571428571428571
+  },
+  "bom": [
+    {
+      "item": 1,
+      "name": "油箱",
+      "spec": "800×500×400，Q235B，3 mm，160 L",
+      "qty": 1,
+      "material": "Q235B",
+      "brand": "自制",
+      "remark": "含隔板、清洗盖、放油塞"
+    },
+    {
+      "item": 2,
+      "name": "PTO增速箱",
+      "spec": "i=2.78，540/1500 r/min，250 N·m",
+      "qty": 1,
+      "material": "HT250/20CrMnTi",
+      "brand": "定制",
+      "remark": "花键8×32×36"
+    },
+    {
+      "item": 3,
+      "name": "轴向柱塞泵",
+      "spec": "A10VSO28DFR/31R-PPA12N00，28 mL/r，16.5 MPa",
+      "qty": 1,
+      "material": "—",
+      "brand": "Rexroth",
+      "remark": "压力补偿变量泵"
+    },
+    {
+      "item": 4,
+      "name": "溢流阀",
+      "spec": "RV10-20，VC10-2，17.5 MPa",
+      "qty": 1,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "主安全阀"
+    },
+    {
+      "item": 5,
+      "name": "电磁换向阀",
+      "spec": "SV10-47C-0-N-24DG，VC10-4，23 L/min",
+      "qty": 4,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "提升/输送/振动/卸料"
+    },
+    {
+      "item": 6,
+      "name": "液控单向阀",
+      "spec": "PC10-30，VC10-3，4:1",
+      "qty": 2,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "提升、卸料锁紧"
+    },
+    {
+      "item": 7,
+      "name": "分流集流阀",
+      "spec": "FD10-40-33，VC10-4A，22.7 L/min",
+      "qty": 2,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "双缸同步"
+    },
+    {
+      "item": 8,
+      "name": "压力补偿流量阀",
+      "spec": "FR10-20F-M10.0，VC10-2",
+      "qty": 1,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "输送链 12 L/min"
+    },
+    {
+      "item": 9,
+      "name": "压力补偿流量阀",
+      "spec": "FR10-20F-M10.0，VC10-2",
+      "qty": 1,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "振动筛 10 L/min"
+    },
+    {
+      "item": 10,
+      "name": "溢流阀",
+      "spec": "RV08-20，VC08-2，16 MPa",
+      "qty": 2,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "马达支路保护"
+    },
+    {
+      "item": 11,
+      "name": "单向阀",
+      "spec": "CV10-20，VC10-2",
+      "qty": 2,
+      "material": "—",
+      "brand": "HydraForce",
+      "remark": "马达补油/防反转"
+    },
+    {
+      "item": 12,
+      "name": "集成阀块",
+      "spec": "400×260×110，6061-T6",
+      "qty": 1,
+      "material": "6061-T6",
+      "brand": "自制",
+      "remark": "15孔，硬质阳极氧化"
+    },
+    {
+      "item": 13,
+      "name": "提升油缸",
+      "spec": "HSG 63/35×250，16 MPa",
+      "qty": 2,
+      "material": "45#",
+      "brand": "—",
+      "remark": "耳环安装"
+    },
+    {
+      "item": 14,
+      "name": "卸料油缸",
+      "spec": "HSG 63/35×500，16 MPa",
+      "qty": 2,
+      "material": "45#",
+      "brand": "—",
+      "remark": "耳环安装"
+    },
+    {
+      "item": 15,
+      "name": "输送链马达",
+      "spec": "BMR-40，40 mL/r，276 r/min",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "配减速机i=2"
+    },
+    {
+      "item": 16,
+      "name": "振动筛马达",
+      "spec": "BMR-25，25 mL/r，360 r/min",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "偏心块激振"
+    },
+    {
+      "item": 17,
+      "name": "回油过滤器",
+      "spec": "RF-160×10-Y，10 μm",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "带旁通阀"
+    },
+    {
+      "item": 18,
+      "name": "风冷却器",
+      "spec": "AH1417，3.0 kW，40 L/min",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "24 V DC 风扇"
+    },
+    {
+      "item": 19,
+      "name": "吸油过滤器",
+      "spec": "WU-40×100-J，100 μm",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "浸入式"
+    },
+    {
+      "item": 20,
+      "name": "空气滤清器",
+      "spec": "EF3-40，40 μm",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "带加油口"
+    },
+    {
+      "item": 21,
+      "name": "液位计",
+      "spec": "YWZ-200T",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "0–200 mm"
+    },
+    {
+      "item": 22,
+      "name": "压力表",
+      "spec": "YN-60，0–25 MPa",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "带表开关"
+    },
+    {
+      "item": 23,
+      "name": "PTO传动轴",
+      "spec": "8×32×36，L=600，540 r/min",
+      "qty": 1,
+      "material": "45#",
+      "brand": "—",
+      "remark": "带防护罩"
+    },
+    {
+      "item": 24,
+      "name": "高压软管",
+      "spec": "2SN DN16，35 MPa",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "泵—阀块"
+    },
+    {
+      "item": 25,
+      "name": "回油软管",
+      "spec": "2SN DN25，10 MPa",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "阀块—过滤器—冷却器"
+    },
+    {
+      "item": 26,
+      "name": "吸油软管",
+      "spec": "DN32，1 MPa",
+      "qty": 1,
+      "material": "—",
+      "brand": "—",
+      "remark": "油箱—泵"
+    }
+  ],
+  "valves": [
+    {
+      "tag": "SV1–SV4",
+      "model": "SV10-47C-0-N-24DG",
+      "cavity": "VC10-4",
+      "qty": 4,
+      "Q_max": 23,
+      "p_max": 207,
+      "function": "四执行机构换向"
+    },
+    {
+      "tag": "RV1",
+      "model": "RV10-20",
+      "cavity": "VC10-2",
+      "qty": 1,
+      "Q_max": 40,
+      "p_max": 228,
+      "function": "系统主溢流"
+    },
+    {
+      "tag": "RV2–RV3",
+      "model": "RV08-20",
+      "cavity": "VC08-2",
+      "qty": 2,
+      "Q_max": 30,
+      "p_max": 248,
+      "function": "马达支路溢流"
+    },
+    {
+      "tag": "PC1–PC2",
+      "model": "PC10-30",
+      "cavity": "VC10-3",
+      "qty": 2,
+      "Q_max": 40,
+      "p_max": 240,
+      "function": "负载锁紧"
+    },
+    {
+      "tag": "FD1–FD2",
+      "model": "FD10-40-33",
+      "cavity": "VC10-4A",
+      "qty": 2,
+      "Q_max": 22.7,
+      "p_max": 240,
+      "function": "双缸同步"
+    },
+    {
+      "tag": "FR1",
+      "model": "FR10-20F-M12.0",
+      "cavity": "VC10-2",
+      "qty": 1,
+      "Q_max": 22.7,
+      "p_max": 240,
+      "function": "输送链调速"
+    },
+    {
+      "tag": "FR2",
+      "model": "FR10-20F-M10.0",
+      "cavity": "VC10-2",
+      "qty": 1,
+      "Q_max": 22.7,
+      "p_max": 240,
+      "function": "振动筛调速"
+    },
+    {
+      "tag": "CV1–CV2",
+      "model": "CV10-20",
+      "cavity": "VC10-2",
+      "qty": 2,
+      "Q_max": 40,
+      "p_max": 240,
+      "function": "马达补油"
+    }
+  ]
+}

@@ -66,6 +66,16 @@
 | [计算机专业新闻网站](projects/tech-news-site/README.md#系统截图) | [新建站点首页](projects/tech-news-site/docs/screenshots/home.jpg) |
 | [涧塘立交桥交通流仿真与三维可视化](projects/traffic-3d/README.md#系统截图) | [三维路网仿真与实时指标](projects/traffic-3d/docs/screenshots/simulation.jpg) |
 | [轻盈计划 · 健康管理](projects/weight-management/README.md#系统截图) | [健康管理登录页](projects/weight-management/docs/screenshots/entry.jpg) |
+| [博文轩 · 博客管理系统](projects/bowen-blog/README.md#系统截图) | [博客后台登录页](projects/bowen-blog/docs/screenshots/login.jpg) |
+| [现代果园管理系统](projects/orchard-management/README.md#系统截图) | [果园运营总览](projects/orchard-management/docs/screenshots/dashboard.jpg) |
+| [墨读 · 读书笔记管理系统](projects/reading-notes/README.md#系统截图) | [读书笔记演示首页](projects/reading-notes/docs/screenshots/home.jpg) |
+| [高校教材管理系统](projects/textbook-ms/README.md#系统截图) | [教材管理登录页](projects/textbook-ms/docs/screenshots/login.jpg) |
+| [高校智慧互动社区系统](projects/campus-community/README.md#系统截图) | [智慧社区登录页](projects/campus-community/docs/screenshots/login.jpg) · [社区账号注册](projects/campus-community/docs/screenshots/register.jpg) |
+| [校园二手交易平台（数据库实训版）](projects/campus-market-database/README.md#系统截图) | [二手交易教学门户](projects/campus-market-database/docs/screenshots/entry.jpg) |
+| [衣物捐赠管理系统](projects/clothing-donation/README.md#系统截图) | [衣物捐赠登录页](projects/clothing-donation/docs/screenshots/entry.jpg) |
+| [校园自习室座位预约系统（Java Web）](projects/java-seat-reservation/README.md#系统截图) | [管理员自习室管理](projects/java-seat-reservation/docs/screenshots/admin.jpg) · [系统登录页](projects/java-seat-reservation/docs/screenshots/login.jpg) · [学生注册页](projects/java-seat-reservation/docs/screenshots/register.jpg) |
+| [材料实验数据记录与分析系统](projects/material-lab-data/README.md#系统截图) | [实验数据平台登录页](projects/material-lab-data/docs/screenshots/entry.jpg) |
+| [人体肌肉运动三维可视化模拟系统](projects/muscle-motion-3d/README.md#系统截图) | [三维运动仿真](projects/muscle-motion-3d/docs/screenshots/simulation.jpg) · [教学模型库](projects/muscle-motion-3d/docs/screenshots/models.jpg) · [系统登录页](projects/muscle-motion-3d/docs/screenshots/login.jpg) |
 
 ## 新补充的教学项目
 
@@ -79,6 +89,22 @@
 | 贪吃蛇游戏（Java Swing） | [项目目录](projects/java-snake/README.md) |
 | STC 单片机 LED 流水灯控制器 | [项目目录](projects/led-controller/README.md) |
 | 生活记账助手 | [项目目录](projects/life-ledger/README.md) |
+
+| 校园食堂点单微信小程序 | [项目目录](projects/campus-canteen-order/README.md) |
+| 高校智慧互动社区系统 | [项目目录](projects/campus-community/README.md) |
+| 校园二手交易平台（数据库实训版） | [项目目录](projects/campus-market-database/README.md) |
+| 大学生资源信息分享平台 · Spring Boot 后端 | [项目目录](projects/campus-resource-sharing/README.md) |
+| 衣物捐赠管理系统 | [项目目录](projects/clothing-donation/README.md) |
+| 校园自习室座位预约系统（Java Web） | [项目目录](projects/java-seat-reservation/README.md) |
+| 材料实验数据记录与分析系统 | [项目目录](projects/material-lab-data/README.md) |
+| 人体肌肉运动三维可视化模拟系统 | [项目目录](projects/muscle-motion-3d/README.md) |
+| 马铃薯收获机液压系统设计 | [项目目录](projects/potato-hydraulics/README.md) |
+| 滚筒采煤机截割部设计 | [项目目录](projects/shearer-cad/README.md) |
+| 船体加筋板架强度与屈曲分析 | [项目目录](projects/stiffened-panel/README.md) |
+| 机械搅拌夹套冷却反应器设计 | [项目目录](projects/jacketed-reactor/README.md) |
+| 变压器纵联差动保护建模与仿真 | [项目目录](projects/transformer-differential/README.md) |
+| 机场航站楼智能巡检路径规划仿真 | [项目目录](projects/airport-patrol-plc/README.md) |
+| SignVoice · 手语转语音 | [项目目录](projects/signvoice/README.md) |
 
 ## 10 月
 

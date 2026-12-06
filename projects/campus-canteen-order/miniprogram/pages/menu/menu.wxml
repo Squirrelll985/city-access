@@ -1,0 +1,58 @@
+<view class="layout">
+  <scroll-view class="cat" scroll-y>
+    <view
+      wx:for="{{categories}}"
+      wx:key="id"
+      class="cat-item {{activeId===item.id?'cat-item-active':''}}"
+      data-id="{{item.id}}"
+      bindtap="onCat"
+    >{{item.name}}</view>
+  </scroll-view>
+  <scroll-view class="main" scroll-y>
+    <view wx:if="{{!dishes.length}}" class="pad">
+      <van-empty description="暂无菜品" />
+    </view>
+    <view wx:for="{{dishes}}" wx:key="id" wx:for-index="idx" class="dish">
+      <image
+        wx:if="{{item.imageSrc}}"
+        class="dish-cover"
+        src="{{item.imageSrc}}"
+        mode="aspectFill"
+        data-index="{{idx}}"
+        binderror="onImageError"
+      />
+      <view wx:else class="dish-cover dish-cover-empty">暂无图片</view>
+      <view class="dish-body">
+        <view class="dish-name">{{item.name}}</view>
+        <view class="dish-desc">{{item.description || ' '}}</view>
+        <view class="tags" wx:if="{{item.nutritionTags}}">
+          <van-tag wx:for="{{item.tagList}}" wx:for-item="t" wx:key="*this" type="success" plain size="medium">{{t}}</van-tag>
+        </view>
+        <view class="row">
+          <view class="price">¥ {{item.price}}</view>
+          <view class="status {{item.status==='ON_SALE'?'ok':'bad'}}">
+            {{item.status==='ON_SALE' ? ('库存 ' + item.stock) : '已售罄'}}
+          </view>
+        </view>
+      </view>
+      <view class="dish-side">
+        <van-stepper
+          wx:if="{{item.status==='ON_SALE'}}"
+          value="{{qtyMap[item.id] || 0}}"
+          min="0"
+          max="{{item.stock}}"
+          integer
+          data-id="{{item.id}}"
+          bind:change="onStep"
+        />
+        <view wx:else class="mute">不可选</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<view class="bar safe-bottom">
+  <navigator url="/pages/cart/cart" class="cart-btn">
+    购物车 · 共 {{cartCount}} 件
+  </navigator>
+</view>

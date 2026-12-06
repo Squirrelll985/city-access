@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="card">
+    <view class="name">{{user && user.nickname ? user.nickname : '微信用户'}}</view>
+    <view class="meta">角色：{{user && user.role === 'STAFF' ? '食堂人员' : '学生'}} · ID {{user && user.id ? user.id : '-'}}</view>
+  </view>
+
+  <van-button type="primary" block round bind:click="staffLogin">切换为食堂人员（演示）</van-button>
+  <view class="hint">会向服务器发送 code=dev-staff，匹配预置账号 staff_dev_openid。</view>
+
+  <van-button wx:if="{{user && user.role==='STAFF'}}" plain hairline block round custom-class="mt" bind:click="goAdmin">进入食堂管理</van-button>
+
+  <van-button plain hairline block round custom-class="mt" bind:click="relogin">用当前微信 code 重新登录</van-button>
+</view>

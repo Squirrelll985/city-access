@@ -1,0 +1,60 @@
+.page {
+  padding: 16rpx 24rpx 40rpx;
+}
+
+.empty {
+  text-align: center;
+  color: #9ca3af;
+  padding: 80rpx 0;
+}
+
+.card {
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  border: 1rpx solid #edf1f5;
+  box-shadow: 0 8rpx 18rpx rgba(17, 24, 39, 0.05);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.no {
+  font-weight: 600;
+  font-size: 28rpx;
+}
+
+.st {
+  font-size: 24rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+}
+
+.st.PENDING_PAYMENT {
+  color: #d97706;
+  background: #fffbeb;
+}
+
+.st.PAID {
+  color: #16a34a;
+  background: #ecfdf3;
+}
+
+.st.COMPLETED {
+  color: #6b7280;
+}
+
+.meta {
+  margin-top: 12rpx;
+  color: #6b7280;
+  font-size: 24rpx;
+}
+
+.dot {
+  margin: 0 10rpx;
+}

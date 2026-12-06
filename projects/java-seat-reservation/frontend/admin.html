@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 校园自习室座位预约系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">🔧 管理后台</div>
+        <div class="nav-links">
+            <span class="user-info" id="userInfo"></span>
+            <a href="#" onclick="logout()">退出</a>
+        </div>
+    </nav>
+
+    <div class="admin-layout">
+        <div class="admin-sidebar">
+            <a class="menu-item active" data-panel="rooms" onclick="switchPanel('rooms')">自习室管理</a>
+            <a class="menu-item" data-panel="seats" onclick="switchPanel('seats')">座位管理</a>
+            <a class="menu-item" data-panel="reservations" onclick="switchPanel('reservations')">预约管理</a>
+            <a class="menu-item" data-panel="statistics" onclick="switchPanel('statistics')">统计看板</a>
+            <a class="menu-item" data-panel="ai" onclick="switchPanel('ai')">AI 预测</a>
+        </div>
+
+        <div class="admin-content">
+            <div id="message"></div>
+
+            <!-- 自习室管理 -->
+            <div id="panel-rooms" class="admin-panel active">
+                <h2 class="page-title">自习室管理</h2>
+                <div class="toolbar">
+                    <button class="btn btn-primary" onclick="showRoomModal()">新增自习室</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>名称</th><th>位置</th><th>开放时间</th>
+                                    <th>关闭时间</th><th>座位数</th><th>状态</th><th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomTable"><tr><td colspan="8">加载中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 座位管理 -->
+            <div id="panel-seats" class="admin-panel">
+                <h2 class="page-title">座位管理</h2>
+                <div class="toolbar">
+                    <select id="seatRoomSelect" onchange="loadSeats()"></select>
+                    <button class="btn btn-primary" onclick="showSeatModal()">新增座位</button>
+                </div>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>座位号</th><th>状态</th><th>操作</th></tr>
+                            </thead>
+                            <tbody id="seatTable"><tr><td colspan="4">请先选择自习室</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预约管理 -->
+            <div id="panel-reservations" class="admin-panel">
+                <h2 class="page-title">预约管理</h2>
+                <div class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>学生</th><th>自习室</th><th>座位</th>
+                                    <th>日期</th><th>时段</th><th>状态</th><th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservationTable"><tr><td colspan="8">加载中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计看板 -->
+            <div id="panel-statistics" class="admin-panel">
+                <h2 class="page-title">统计看板</h2>
+                <div class="stats-grid" id="statsCards"></div>
+                <div class="card">
+                    <h3 style="margin-bottom:16px">各自习室预约次数</h3>
+                    <div id="roomStatsTable"></div>
+                </div>
+            </div>
+
+            <!-- AI 预测 -->
+            <div id="panel-ai" class="admin-panel">
+                <h2 class="page-title">AI 拥挤度预测</h2>
+                <div class="card">
+                    <div class="time-bar">
+                        <div class="form-group">
+                            <label>预测日期</label>
+                            <input type="date" id="predictDate">
+                        </div>
+                        <div class="form-group">
+                            <label>开始时间</label>
+                            <input type="time" id="predictStart" value="08:00">
+                        </div>
+                        <div class="form-group">
+                            <label>结束时间</label>
+                            <input type="time" id="predictEnd" value="10:00">
+                        </div>
+                        <button class="btn btn-primary" onclick="runPredict()">开始预测</button>
+                    </div>
+                    <div id="predictResults"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自习室模态框 -->
+    <div class="modal-overlay" id="roomModal">
+        <div class="modal">
+            <h3 id="roomModalTitle">新增自习室</h3>
+            <form id="roomForm">
+                <input type="hidden" id="roomId">
+                <div class="form-group"><label>名称</label><input type="text" id="roomName" required></div>
+                <div class="form-group"><label>位置</label><input type="text" id="roomLocation" required></div>
+                <div class="form-group"><label>开放时间</label><input type="time" id="roomOpenTime" value="08:00" required></div>
+                <div class="form-group"><label>关闭时间</label><input type="time" id="roomCloseTime" value="22:00" required></div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="roomStatus"><option value="OPEN">开放</option><option value="CLOSED">关闭</option></select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeRoomModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 座位模态框 -->
+    <div class="modal-overlay" id="seatModal">
+        <div class="modal">
+            <h3 id="seatModalTitle">新增座位</h3>
+            <form id="seatForm">
+                <input type="hidden" id="seatId">
+                <div class="form-group"><label>座位号</label><input type="text" id="seatNo" required></div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="seatStatus"><option value="NORMAL">正常</option><option value="REPAIR">维修</option></select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeSeatModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

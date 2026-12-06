@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.college.share.mapper.SharePostMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO share_post (user_id, activity_id, title, content, tags, view_count, like_count)
+        VALUES (#{userId}, #{activityId}, #{title}, #{content}, #{tags}, #{viewCount}, #{likeCount})
+    </insert>
+
+    <update id="update">
+        UPDATE share_post
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="tags != null">tags = #{tags},</if>
+            <if test="activityId != null">activity_id = #{activityId},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM share_post WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultType="com.college.share.entity.SharePost">
+        SELECT id, user_id AS userId, activity_id AS activityId, title, content, tags,
+               view_count AS viewCount, like_count AS likeCount, created_at AS createdAt
+        FROM share_post WHERE id = #{id}
+    </select>
+
+    <select id="pageWithAuthor" resultType="com.college.share.dto.PostListItem">
+        SELECT p.id, p.user_id AS userId, u.nickname AS authorNickname, p.activity_id AS activityId,
+               p.title, p.content, p.tags, p.view_count AS viewCount, p.like_count AS likeCount,
+               p.created_at AS createdAt
+        FROM share_post p
+        JOIN sys_user u ON u.id = p.user_id
+        <include refid="WhereKeywordP"/>
+        ORDER BY p.like_count DESC, p.created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <sql id="WhereKeywordP">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (p.title LIKE CONCAT('%', #{keyword}, '%') OR p.content LIKE CONCAT('%', #{keyword}, '%')
+                     OR p.tags LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM share_post p
+        <include refid="WhereKeywordP"/>
+    </select>
+
+    <select id="pageByUserWithAuthor" resultType="com.college.share.dto.PostListItem">
+        SELECT p.id, p.user_id AS userId, u.nickname AS authorNickname, p.activity_id AS activityId,
+               p.title, p.content, p.tags, p.view_count AS viewCount, p.like_count AS likeCount,
+               p.created_at AS createdAt
+        FROM share_post p
+        JOIN sys_user u ON u.id = p.user_id
+        WHERE p.user_id = #{userId}
+        ORDER BY p.created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(*) FROM share_post WHERE user_id = #{userId}
+    </select>
+
+    <update id="incrementView">
+        UPDATE share_post SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementLike">
+        UPDATE share_post SET like_count = GREATEST(0, like_count + #{delta}) WHERE id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,4 @@
+# Python 数据分析依赖
+pymysql>=1.1.0
+pandas>=2.0.0
+matplotlib>=3.7.0

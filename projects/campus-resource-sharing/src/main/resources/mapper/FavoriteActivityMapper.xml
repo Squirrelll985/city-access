@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.college.share.mapper.FavoriteActivityMapper">
+
+    <insert id="insert">
+        INSERT INTO favorite_activity (user_id, activity_id) VALUES (#{userId}, #{activityId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM favorite_activity WHERE user_id = #{userId} AND activity_id = #{activityId}
+    </delete>
+
+    <select id="exists" resultType="int">
+        SELECT COUNT(*) FROM favorite_activity WHERE user_id = #{userId} AND activity_id = #{activityId}
+    </select>
+
+    <select id="listFavoriteActivities" resultType="com.college.share.entity.MarketingActivity">
+        SELECT a.id, a.title, a.platform, a.activity_type AS activityType, a.description, a.link_url AS linkUrl,
+               a.start_time AS startTime, a.end_time AS endTime, a.heat_score AS heatScore,
+               a.creator_id AS creatorId, a.status, a.created_at AS createdAt
+        FROM marketing_activity a
+        INNER JOIN favorite_activity f ON f.activity_id = a.id AND f.user_id = #{userId}
+        ORDER BY f.created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countFavoriteActivities" resultType="long">
+        SELECT COUNT(*) FROM favorite_activity WHERE user_id = #{userId}
+    </select>
+</mapper>

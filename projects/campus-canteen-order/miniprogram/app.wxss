@@ -1,0 +1,9 @@
+page {
+  background: linear-gradient(180deg, #f5fbf6 0%, #f6f7fb 100%);
+  color: #0f172a;
+  font-size: 28rpx;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

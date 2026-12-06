@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="section">
+    <view class="h">经营概览（示例数据）</view>
+    <view class="muted">销量 TOP（已支付/已完成）</view>
+    <view wx:for="{{stats.topDishes}}" wx:key="dishId" class="row">
+      <view>{{item.dishName}}</view>
+      <view class="tag"><van-tag type="danger">{{item.totalQty}}</van-tag></view>
+    </view>
+    <view class="muted mt">近 7 日订单数</view>
+    <view wx:for="{{stats.ordersLast7Days}}" wx:key="dayLabel" class="row">
+      <view>{{item.dayLabel}}</view>
+      <view class="muted">{{item.orderCount}} 单</view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="h">取餐核销</view>
+    <van-field
+      label="取餐码"
+      value="{{ pickupCode }}"
+      placeholder="6 位数字"
+      bind:input="onPickup"
+    />
+    <van-button type="primary" block round custom-class="mt" bind:click="verify">确认核销</van-button>
+  </view>
+
+  <view class="section">
+    <view class="h">菜品售罄（快速开关）</view>
+    <view wx:for="{{dishes}}" wx:key="id" class="dish-row">
+      <view class="dname">{{item.name}}</view>
+      <van-button
+        size="small"
+        type="{{item.status==='SOLD_OUT'?'primary':'default'}}"
+        data-id="{{item.id}}"
+        data-sold="{{item.status!=='SOLD_OUT'}}"
+        bind:click="toggleSold"
+      >{{item.status==='SOLD_OUT'?'上架':'售罄'}}</van-button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,55 @@
+.page {
+  padding: 24rpx;
+  padding-bottom: 48rpx;
+}
+
+.section {
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  border: 1rpx solid #edf1f5;
+  box-shadow: 0 8rpx 18rpx rgba(17, 24, 39, 0.05);
+}
+
+.h {
+  font-weight: 800;
+  font-size: 30rpx;
+  margin-bottom: 12rpx;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 24rpx;
+  margin: 8rpx 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+}
+
+.mt {
+  margin-top: 18rpx;
+}
+
+.dish-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.dname {
+  font-weight: 600;
+  max-width: 420rpx;
+}

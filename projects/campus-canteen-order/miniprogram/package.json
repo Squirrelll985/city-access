@@ -1,0 +1,7 @@
+{
+  "name": "campus-canteen-miniprogram",
+  "version": "1.0.0",
+  "dependencies": {
+    "@vant/weapp": "1.11.7"
+  }
+}

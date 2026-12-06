@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 校园自习室座位预约系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">📚 自习室预约系统</div>
+        <div class="nav-links">
+            <a href="student.html">自习室列表</a>
+            <a href="my_reservations.html">我的预约</a>
+            <a href="profile.html" class="active">个人中心</a>
+            <span class="user-info" id="userInfo"></span>
+            <a href="#" onclick="logout()">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">个人中心</h2>
+        <div id="message"></div>
+        <div class="card" style="max-width:500px">
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>学号</label>
+                    <input type="text" id="username" disabled>
+                </div>
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="phone">
+                </div>
+                <button type="submit" class="btn btn-primary">保存修改</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

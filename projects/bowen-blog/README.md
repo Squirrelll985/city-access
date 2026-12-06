@@ -2,6 +2,12 @@
 
 10 月归档的网站项目教学版。
 
+## 系统截图
+
+**博客后台登录页**
+
+![博客后台登录页](docs/screenshots/login.jpg)
+
 ## Servlet 部署
 
 ~~~powershell

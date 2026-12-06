@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+uploads/
+.env
+*.log
+*.class
+__pycache__/
+miniprogram_npm/
+project.private.config.json

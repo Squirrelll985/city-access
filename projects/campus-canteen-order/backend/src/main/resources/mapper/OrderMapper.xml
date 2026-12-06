@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.canteen.mapper.OrderMapper">
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `order` (user_id, order_no, total_amount, status, remark)
+        VALUES (#{userId}, #{orderNo}, #{totalAmount}, #{status}, #{remark})
+    </insert>
+
+    <select id="findById" resultType="com.campus.canteen.domain.CanteenOrder">
+        SELECT * FROM `order` WHERE id = #{id}
+    </select>
+
+    <select id="findByOrderNo" resultType="com.campus.canteen.domain.CanteenOrder">
+        SELECT * FROM `order` WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="listByUser" resultType="com.campus.canteen.domain.CanteenOrder">
+        SELECT * FROM `order` WHERE user_id = #{userId} ORDER BY id DESC
+    </select>
+
+    <update id="updatePaid">
+        UPDATE `order`
+        SET status = 'PAID', pickup_code = #{pickupCode}
+        WHERE id = #{id} AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="markCompleted">
+        UPDATE `order` SET status = 'COMPLETED' WHERE id = #{id} AND status = 'PAID'
+    </update>
+
+    <select id="countActivePickupCode" resultType="int">
+        SELECT COUNT(*) FROM `order` WHERE pickup_code = #{code} AND status = 'PAID'
+    </select>
+
+    <select id="findPaidByPickupCode" resultType="com.campus.canteen.domain.CanteenOrder">
+        SELECT * FROM `order` WHERE pickup_code = #{code} AND status = 'PAID' LIMIT 1
+    </select>
+</mapper>

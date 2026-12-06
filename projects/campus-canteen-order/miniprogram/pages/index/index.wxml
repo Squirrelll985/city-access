@@ -1,0 +1,52 @@
+<view class="wrap">
+  <swiper
+    class="banner-swiper"
+    indicator-dots
+    indicator-active-color="#16a34a"
+    autoplay
+    interval="3500"
+    circular
+    current="{{currentBanner}}"
+    bindchange="onBannerChange"
+  >
+    <block wx:for="{{banners}}" wx:key="id" wx:for-index="idx">
+      <swiper-item>
+        <view class="banner-item">
+          <image
+            class="banner-image"
+            src="{{item.image}}"
+            mode="aspectFill"
+            data-index="{{idx}}"
+            binderror="onBannerError"
+          />
+          <view class="banner-mask"></view>
+          <view class="banner-title">{{item.title}}</view>
+        </view>
+      </swiper-item>
+    </block>
+  </swiper>
+
+  <view class="hero">
+    <view class="hero-title">提前点单 · 到店即取</view>
+    <view class="hero-sub">减少排队，查看营养标签与库存状态</view>
+  </view>
+
+  <view class="grid">
+    <navigator url="/pages/menu/menu" class="card" hover-class="card-hover">
+      <view class="card-title">点餐</view>
+      <view class="card-desc">分类浏览、加入购物车</view>
+    </navigator>
+    <navigator url="/pages/cart/cart" class="card" hover-class="card-hover">
+      <view class="card-title">购物车</view>
+      <view class="card-desc">备注忌口、提交订单</view>
+    </navigator>
+    <navigator url="/pages/orders/orders" class="card" hover-class="card-hover">
+      <view class="card-title">我的订单</view>
+      <view class="card-desc">支付与取餐码</view>
+    </navigator>
+    <navigator url="/pages/mine/mine" class="card" hover-class="card-hover">
+      <view class="card-title">个人中心</view>
+      <view class="card-desc">账号与食堂管理入口</view>
+    </navigator>
+  </view>
+</view>

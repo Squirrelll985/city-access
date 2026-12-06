@@ -1,0 +1,46 @@
+.page {
+  padding-bottom: 120rpx;
+}
+
+.pad {
+  padding: 80rpx 32rpx;
+}
+
+.btn {
+  margin-top: 24rpx;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28rpx 24rpx;
+  background: #fff;
+  margin: 14rpx 20rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid #edf1f5;
+  box-shadow: 0 8rpx 18rpx rgba(17, 24, 39, 0.04);
+}
+
+.name {
+  font-weight: 600;
+  font-size: 30rpx;
+}
+
+.sub {
+  margin-top: 6rpx;
+  color: #6b7280;
+  font-size: 24rpx;
+}
+
+.line-total {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.hint {
+  margin: 18rpx 24rpx 120rpx;
+  color: #6b7280;
+  font-size: 24rpx;
+  line-height: 1.6;
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选座预约 - 校园自习室座位预约系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">📚 自习室预约系统</div>
+        <div class="nav-links">
+            <a href="student.html">自习室列表</a>
+            <a href="my_reservations.html">我的预约</a>
+            <a href="profile.html">个人中心</a>
+            <span class="user-info" id="userInfo"></span>
+            <a href="#" onclick="logout()">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title" id="pageTitle">选座预约</h2>
+        <div id="message"></div>
+
+        <div class="card">
+            <div class="time-bar">
+                <div class="form-group">
+                    <label>预约日期</label>
+                    <input type="date" id="reserveDate">
+                </div>
+                <div class="form-group">
+                    <label>开始时间</label>
+                    <input type="time" id="startTime" value="08:00">
+                </div>
+                <div class="form-group">
+                    <label>结束时间</label>
+                    <input type="time" id="endTime" value="10:00">
+                </div>
+                <button class="btn btn-primary" onclick="loadSeats()">查询座位</button>
+            </div>
+
+            <div class="seat-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#86efac"></div> 空闲</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#fca5a5"></div> 已预约</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#d1d5db"></div> 维修中</div>
+            </div>
+
+            <div id="seatGrid" class="seat-grid">
+                <div class="empty">请选择日期和时间后点击"查询座位"</div>
+            </div>
+
+            <div style="margin-top:20px">
+                <button class="btn btn-success" id="submitBtn" onclick="submitReservation()" disabled>确认预约</button>
+                <a href="student.html" class="btn btn-outline" style="margin-left:12px">返回列表</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/seat.js"></script>
+</body>
+</html>

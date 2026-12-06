@@ -4,6 +4,12 @@
 
 ## 系统截图
 
+**果园运营总览**
+
+![果园运营总览](docs/screenshots/dashboard.jpg)
+
+## 系统截图
+
 **果园管理工作台**
 
 ![果园管理工作台](docs/screenshots/dashboard.jpg)
