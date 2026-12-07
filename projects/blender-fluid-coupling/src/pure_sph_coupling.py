@@ -175,9 +175,9 @@ class PureSPHRigid2D:
                 gw = _spiky_grad(rij, self.h)
                 acc[i] += -self.m[j] * pref * gw
                 acc[j] += self.m[i] * pref * gw
-                lap = _poly6_dw_dr_over_r(r, r2, self.h)
+                diffusion_weight = -_poly6_dw_dr_over_r(r, r2, self.h)
                 rho_ij = 0.5 * (rho[i] + rho[j])
-                visc = self.mu * lap * (vel[j] - vel[i]) / max(rho_ij, 1e-6)
+                visc = self.mu * diffusion_weight * (vel[j] - vel[i]) / max(rho_ij, 1e-6)
                 acc[i] += self.m[j] * visc
                 acc[j] -= self.m[i] * visc
         return acc
@@ -221,13 +221,10 @@ class PureSPHRigid2D:
                 nvec = d / dist
             if dist < r_eff:
                 overlap = r_eff - dist
-                fn = kpen * overlap
-                acc_part[i] += (fn / self.m[i]) * nvec
                 vrel_n = float(np.dot(vel[i] - rb_vel, nvec))
-                if vrel_n < 0:
-                    acc_part[i] -= (damp * vrel_n / self.m[i]) * nvec
-                # 流体对刚体的反作用力（用于积分刚体）
-                f_sum += fn * nvec
+                contact_force = (kpen * overlap - damp * min(0.0, vrel_n)) * nvec
+                acc_part[i] += contact_force / self.m[i]
+                f_sum -= contact_force
         return acc_part, f_sum
 
     def _integrate_fluid(

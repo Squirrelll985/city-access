@@ -5,10 +5,10 @@
     "h_factor": 1.35,
     "rho0": 1000.0,
     "k_pressure": 50.0,
-    "mu": 3.5,
+    "mu": 0.06,
     "g": 9.81,
     "damping": 0.999,
-    "substeps": 1
+    "substeps": 2
   },
   "fluid_init": {
     "x0": 0.08,
