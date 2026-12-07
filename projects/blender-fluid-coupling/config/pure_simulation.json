@@ -34,6 +34,7 @@
   "output": {
     "directory": "output",
     "trajectory_csv": "rigid_trajectory.csv",
-    "snapshot_png": "pure_coupling_snapshot.png"
+    "snapshot_png": "pure_coupling_snapshot.png",
+    "snapshot_steps": [0, 300, 720]
   }
 }

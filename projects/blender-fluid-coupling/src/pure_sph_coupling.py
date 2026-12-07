@@ -292,12 +292,16 @@ class PureSPHRigid2D:
         out_dir = root / out.get("directory", "output")
         out_dir.mkdir(parents=True, exist_ok=True)
         csv_path = out_dir / out.get("trajectory_csv", "rigid_trajectory.csv")
+        snapshot_steps = set(out.get("snapshot_steps", []))
+        if any(type(step) is not int or not 0 <= step <= self.total_steps for step in snapshot_steps):
+            raise ValueError("snapshot_steps 必须是仿真范围内的整数步数")
 
         with csv_path.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["frame", "px", "py", "pz", "vx", "vy", "vz"])
-            fps = 60.0
             for step in range(self.total_steps + 1):
+                if step in snapshot_steps:
+                    self._render_snapshot(out_dir / f"coupling-step-{step:04d}.png", step)
                 if step % self.log_every == 0:
                     frame = step // self.log_every
                     w.writerow(
@@ -314,30 +318,33 @@ class PureSPHRigid2D:
                 if step < self.total_steps:
                     self.step()
 
-        snap = self._render_snapshot(out_dir / out.get("snapshot_png", "pure_coupling_snapshot.png"))
+        snap = self._render_snapshot(out_dir / out.get("snapshot_png", "pure_coupling_snapshot.png"), self.total_steps)
         print(f"已导出轨迹: {csv_path}")
         print(f"已导出快照: {snap}")
         return csv_path
 
-    def _render_snapshot(self, png_path: Path) -> Path:
+    def _render_snapshot(self, png_path: Path, step: int) -> Path:
         import matplotlib
 
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-        fig, ax = plt.subplots(figsize=(8, 4))
-        ax.scatter(self.pos[:, 0], self.pos[:, 1], s=4, c="#2b8cff", alpha=0.65, linewidths=0)
-        circ = plt.Circle((self.rb_x, self.rb_y), self.rb_r, color="#cc3333", ec="k", lw=1.2)
+        fig, ax = plt.subplots(figsize=(9.4, 4.7), layout="constrained")
+        fig.set_facecolor("#ffffff")
+        ax.set_facecolor("#f1f6f8")
+        ax.set_axisbelow(True)
+        ax.scatter(self.pos[:, 0], self.pos[:, 1], s=11, c="#167baf", alpha=0.74, linewidths=0, label="Fluid particles")
+        circ = plt.Circle((self.rb_x, self.rb_y), self.rb_r, color="#b94d39", ec="#712817", lw=1.4, label="Rigid disk")
         ax.add_patch(circ)
         ax.set_xlim(0, self.Lx)
         ax.set_ylim(0, self.Ly)
         ax.set_aspect("equal")
-        ax.set_xlabel("X")
-        ax.set_ylabel("Y")
-        ax.set_title("2D weakly compressible SPH + rigid disk (Py-only)")
-        ax.grid(True, alpha=0.25)
+        ax.set_xlabel("X (m)")
+        ax.set_ylabel("Y (m)")
+        ax.set_title(f"2D fluid–rigid coupling  |  step {step}", loc="left", fontsize=16, color="#172f42")
+        ax.grid(True, color="#b9cbd6", alpha=0.55)
+        ax.legend(loc="upper right", framealpha=0.95)
         png_path.parent.mkdir(parents=True, exist_ok=True)
-        fig.tight_layout()
         fig.savefig(png_path, dpi=160)
         plt.close(fig)
         return png_path
