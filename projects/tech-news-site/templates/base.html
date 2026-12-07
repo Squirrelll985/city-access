@@ -40,13 +40,13 @@
             </span>
         </a>
         <form class="search-form" action="{{ url_for('front.search') }}" method="get">
-            <input type="text" name="q" placeholder="搜索新闻、通知或关键词" value="{{ request.args.get('q', '') }}">
+            <input type="search" name="q" aria-label="搜索专业新闻" placeholder="搜索新闻、通知或关键词" value="{{ request.args.get('q', '') }}">
             <button type="submit">搜索</button>
         </form>
     </div>
 </header>
 
-<nav class="main-nav">
+<nav class="main-nav" aria-label="网站栏目">
     <div class="wrap">
         <ul>
             <li><a href="{{ url_for('front.index') }}" class="{{ 'active' if request.endpoint == 'front.index' }}">首页</a></li>
@@ -92,7 +92,7 @@
             <div>
                 <h4>快速导航</h4>
                 <p><a href="{{ url_for('front.index') }}">网站首页</a></p>
-                <p><a href="{{ url_for('front.category', slug='tzgg') }}">通知公告</a></p>
+                {% for cat in nav_categories if cat.slug == 'tzgg' %}<p><a href="{{ url_for('front.category', slug=cat.slug) }}">通知公告</a></p>{% endfor %}
                 <p><a href="{{ url_for('front.message') }}">在线留言</a></p>
                 <p><a href="{{ url_for('admin.login') }}">管理入口</a></p>
             </div>

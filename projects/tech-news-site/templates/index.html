@@ -1,164 +1,48 @@
 {% extends 'base.html' %}
-{% block title %}首页 - {{ site.SITE_NAME }}{% endblock %}
+{% block title %}首页 · {{ site.SITE_NAME }}{% endblock %}
 
 {% block content %}
-<section class="hero">
-    <div class="wrap hero-grid">
-        <div class="slides">
-            {% for item in slides %}
-                <div class="slide {{ 'on' if loop.first }}"
-                     style="background-image:url('{{ url_for('static', filename=item.cover) }}');background-size:cover;background-position:center;">
-                    <span class="tag">{{ item.category_name }}</span>
-                    <h2><a href="{{ url_for('front.detail', nid=item.id) }}">{{ item.title }}</a></h2>
-                    <p>{{ item.summary }}</p>
-                    <div class="meta">{{ item.created_at|dt }} · 浏览 {{ item.views }} 次</div>
-                </div>
-            {% endfor %}
-            <div class="dots">
-                {% for item in slides %}<i class="{{ 'on' if loop.first }}"></i>{% endfor %}
-            </div>
-        </div>
-
-        <aside class="panel notice-panel">
-            <div class="panel-head">
-                <h3>通知公告</h3>
-                <a class="more" href="{{ url_for('front.category', slug='tzgg') }}">更多 +</a>
-            </div>
-            <div class="panel-body">
-                <ul class="notice-list">
-                    {% for n in notices %}
-                        <li>
-                            <a href="{{ url_for('front.detail', nid=n.id) }}">
-                                <span class="dot"></span>
-                                <span class="txt">{{ n.title }}</span>
-                                <span class="date">{{ n.created_at|mmdd }}</span>
-                            </a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </aside>
+<main class="wrap editorial-home">
+    <div class="editorial-mast">
+        <div><h1>专业新闻与通知</h1><p>查阅教学通知、学术活动与学生工作动态。</p></div>
+        <time>{{ today }}</time>
     </div>
-</section>
-
-<main class="main">
-    <div class="wrap main-grid">
-        <div>
-            <section class="panel section">
-                <div class="panel-head">
-                    <h3>最新动态</h3>
-                    <a class="more" href="{{ url_for('front.category', slug='xyxw') }}">更多 +</a>
-                </div>
-                <ul class="text-news">
-                    {% for n in latest %}
-                        <li>
-                            <span class="cat">{{ n.category_name }}</span>
-                            <a class="t" href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a>
-                            <span class="d">{{ n.created_at|date }}</span>
-                        </li>
-                    {% endfor %}
-                </ul>
+    {% set lead = headline or (latest|first if latest else none) %}
+    <div class="editorial-lead">
+        {% if lead %}
+        <article class="editorial-story">
+            <p class="editorial-category">{{ lead.category_name }}</p>
+            <h2><a href="{{ url_for('front.detail', nid=lead.id) }}">{{ lead.title }}</a></h2>
+            {% if lead.summary %}<p>{{ lead.summary }}</p>{% endif %}
+            <div class="editorial-meta"><span>{{ lead.created_at|date }}</span><a href="{{ url_for('front.detail', nid=lead.id) }}">阅读全文 →</a></div>
+        </article>
+        {% else %}
+        <section class="editorial-story is-empty"><h2>暂无发布内容</h2><p>已发布的新闻和通知会显示在这里。</p></section>
+        {% endif %}
+        <section class="editorial-notices" aria-labelledby="notices-title">
+            <h2 id="notices-title">通知公告</h2>
+            <ul>{% for n in notices %}
+                <li><span>{{ n.created_at|mmdd }}</span><a href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a></li>
+            {% else %}<li class="no-items">暂无通知。</li>{% endfor %}</ul>
+        </section>
+    </div>
+    <div class="editorial-columns">
+        <section class="editorial-list" aria-labelledby="latest-title">
+            <h2 id="latest-title">最近发布</h2>
+            <ul>{% for n in latest if not lead or n.id != lead.id %}
+                <li><span class="article-category">{{ n.category_name }}</span><a href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a><span class="article-date">{{ n.created_at|mmdd }}</span></li>
+            {% else %}<li class="no-items">暂无其他新闻。</li>{% endfor %}</ul>
+        </section>
+        <div class="editorial-sidebar">
+            {% for heading, entries in [('学术活动', academic), ('招生就业', jobs), ('学生工作', students), ('推荐阅读', recommend)] if entries %}
+            <section class="editorial-list">
+                <h2>{{ heading }}</h2>
+                <ul>{% for n in entries %}<li><a href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a><span class="article-date">{{ n.created_at|mmdd }}</span></li>{% endfor %}</ul>
             </section>
-
-            <section class="section">
-                <div class="panel-head" style="border:0;padding:0 0 12px;">
-                    <h3>推荐阅读</h3>
-                    <a class="more" href="{{ url_for('front.category', slug='xyxw') }}">浏览全部 +</a>
-                </div>
-                <div class="news-list">
-                    {% for n in recommend %}
-                        <article class="news-card">
-                            <a class="thumb" href="{{ url_for('front.detail', nid=n.id) }}">
-                                <img src="{{ url_for('static', filename=n.cover) }}" alt="{{ n.title }}">
-                            </a>
-                            <div class="body">
-                                <span class="cat">{{ n.category_name }}</span>
-                                <h3><a href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a></h3>
-                                <p>{{ n.summary }}</p>
-                                <div class="meta">
-                                    <span>{{ n.created_at|date }}</span>
-                                    <span>{{ n.views }} 次浏览</span>
-                                </div>
-                            </div>
-                        </article>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <div class="dual-grid">
-                <section class="panel">
-                    <div class="panel-head">
-                        <h3>招生就业</h3>
-                        <a class="more" href="{{ url_for('front.category', slug='zsjy') }}">更多 +</a>
-                    </div>
-                    <ul class="text-news compact">
-                        {% for n in jobs %}
-                            <li>
-                                <a class="t" href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a>
-                                <span class="d">{{ n.created_at|mmdd }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
-                <section class="panel">
-                    <div class="panel-head">
-                        <h3>学生工作</h3>
-                        <a class="more" href="{{ url_for('front.category', slug='xsgz') }}">更多 +</a>
-                    </div>
-                    <ul class="text-news compact">
-                        {% for n in students %}
-                            <li>
-                                <a class="t" href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a>
-                                <span class="d">{{ n.created_at|mmdd }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
-            </div>
+            {% else %}
+            <a class="editorial-message" href="{{ url_for('front.message') }}">进入留言板 →</a>
+            {% endfor %}
         </div>
-
-        <aside>
-            <section class="panel section">
-                <div class="panel-head">
-                    <h3>学术活动</h3>
-                    <a class="more" href="{{ url_for('front.category', slug='xshd') }}">更多 +</a>
-                </div>
-                <ul class="side-list">
-                    {% for n in academic %}
-                        <li>
-                            <a href="{{ url_for('front.detail', nid=n.id) }}">
-                                <span class="t">{{ n.title }}</span>
-                                <span class="m">
-                                    <span>{{ n.created_at|date }}</span>
-                                    <span class="badge">学术</span>
-                                </span>
-                            </a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </section>
-
-            <section class="panel section">
-                <div class="panel-head"><h3>本站数据</h3></div>
-                <div class="stat-grid">
-                    <div><b>{{ stats.news }}</b><span>新闻总数</span></div>
-                    <div><b>{{ stats.views }}</b><span>累计浏览</span></div>
-                    <div><b>{{ stats.messages }}</b><span>公开留言</span></div>
-                    <div><b>{{ stats.users }}</b><span>注册用户</span></div>
-                </div>
-            </section>
-
-            <section class="panel">
-                <div class="panel-head"><h3>快捷入口</h3></div>
-                <div class="quick-links">
-                    <a href="{{ url_for('front.category', slug='tzgg') }}">通知公告</a>
-                    <a href="{{ url_for('front.category', slug='zsjy') }}">招生简章</a>
-                    <a href="{{ url_for('front.message') }}">在线留言</a>
-                    <a href="{{ url_for('auth.register') }}">用户注册</a>
-                </div>
-            </section>
-        </aside>
     </div>
 </main>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/main.js') }}"></script>{% endblock %}

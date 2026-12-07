@@ -4,9 +4,47 @@
 
 ## 系统截图
 
-**新建站点首页**
+**专业新闻与通知**
 
-![新建站点首页](docs/screenshots/home.jpg)
+头条、通知与最近发布按阅读优先级组织，内容来自本地教学数据。
+
+![专业新闻与通知](docs/screenshots/workspace-home.webp)
+
+**新闻阅读页**
+
+核对正文、来源和发布时间。
+
+![新闻阅读页](docs/screenshots/workspace-detail.webp)
+
+**通知栏目**
+
+单独查看同一栏目下的报道和通知。
+
+![通知栏目](docs/screenshots/workspace-category.webp)
+
+**站内关键词检索**
+
+按关键词查找教学内容，并查看命中条目。
+
+![站内关键词检索](docs/screenshots/workspace-search.webp)
+
+**留言板**
+
+进入留言页，查看反馈入口。
+
+![留言板](docs/screenshots/workspace-message.webp)
+
+**关于与站点栏目**
+
+查看项目介绍与相关栏目入口。
+
+![关于与站点栏目](docs/screenshots/workspace-about.webp)
+
+**手机端专业新闻**
+
+在手机上依次阅读头条、公告和最新文章。
+
+![手机端专业新闻](docs/screenshots/workspace-mobile.webp)
 
 ## 本地运行
 

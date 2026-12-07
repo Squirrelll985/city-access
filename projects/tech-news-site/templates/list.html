@@ -25,10 +25,12 @@
 <div class="wrap list-layout">
     <div>
         {% for n in items %}
-            <article class="list-item">
+            <article class="list-item {{ 'no-cover' if not n.cover else '' }}">
+                {% if n.cover %}
                 <a class="thumb" href="{{ url_for('front.detail', nid=n.id) }}">
                     <img src="{{ url_for('static', filename=n.cover) }}" alt="{{ n.title }}">
                 </a>
+                {% endif %}
                 <div>
                     <h3><a href="{{ url_for('front.detail', nid=n.id) }}">{{ n.title }}</a></h3>
                     <p>{{ n.summary }}</p>
