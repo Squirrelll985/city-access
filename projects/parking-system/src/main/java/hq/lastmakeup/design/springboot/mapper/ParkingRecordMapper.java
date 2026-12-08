@@ -37,7 +37,7 @@ public interface ParkingRecordMapper {
             "  <if test='status != null and status != \"\"'> AND r.status = #{status} </if>" +
             "  <if test='lotId != null'> AND l.lot_id = #{lotId} </if>" +
             "</where>" +
-            " ORDER BY r.entry_time DESC" +
+            " ORDER BY r.entry_time DESC, r.record_id DESC" +
             "</script>")
     List<RecordVO> search(@Param("keyword") String keyword,
                           @Param("status") String status,
@@ -56,7 +56,7 @@ public interface ParkingRecordMapper {
     int insert(ParkingRecord record);
 
     @Update("UPDATE parking_record SET exit_time = #{exitTime}, duration_minutes = #{durationMinutes}, " +
-            "fee_amount = #{feeAmount}, status = 'COMPLETED' WHERE record_id = #{recordId}")
+            "fee_amount = #{feeAmount}, status = 'COMPLETED' WHERE record_id = #{recordId} AND status = 'PARKING'")
     int complete(ParkingRecord record);
 
     @Delete("<script>" +

@@ -4,6 +4,7 @@
 若配置为 mysql，则通过 PyMySQL 连接，SQL 语句保持通用写法（占位符统一使用 ?）。
 """
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from flask import current_app, g
@@ -57,9 +58,9 @@ def _sql(sql):
 
 
 def query(sql, args=(), one=False):
-    cur = get_db().execute(_sql(sql), args)
-    rows = cur.fetchall()
-    cur.close()
+    with closing(get_db().cursor()) as cur:
+        cur.execute(_sql(sql), args)
+        rows = cur.fetchall()
     if rows and not isinstance(rows[0], sqlite3.Row):
         rows = [dict(r) for r in rows]
     return (rows[0] if rows else None) if one else rows
@@ -67,20 +68,19 @@ def query(sql, args=(), one=False):
 
 def execute(sql, args=(), commit=True):
     db = get_db()
-    cur = db.execute(_sql(sql), args)
-    if commit:
-        db.commit()
-    last_id = cur.lastrowid
-    cur.close()
-    return last_id
+    with closing(db.cursor()) as cur:
+        cur.execute(_sql(sql), args)
+        if commit:
+            db.commit()
+        return cur.lastrowid
 
 
 def execute_many(sql, seq):
     db = get_db()
-    cur = db.executemany(_sql(sql), seq)
-    db.commit()
-    cur.close()
-    return cur.rowcount
+    with closing(db.cursor()) as cur:
+        cur.executemany(_sql(sql), seq)
+        db.commit()
+        return cur.rowcount
 
 
 def scalar(sql, args=()):

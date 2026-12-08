@@ -58,6 +58,9 @@ function postForm(url, data, success, fail) {
         if (error.message !== '登录已失效') {
             toast(error.message || '网络异常', 'error');
         }
+        if (fail) {
+            fail(error);
+        }
     });
 }
 

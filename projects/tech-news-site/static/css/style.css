@@ -473,3 +473,31 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; }
 }
 
 .list-item.no-cover { grid-template-columns: minmax(0, 1fr); }
+
+.search-filters {
+    display: grid;
+    grid-template-columns: minmax(145px, 1.5fr) minmax(104px, 1fr) minmax(110px, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 14px;
+    padding: 15px 16px;
+    border: 1px solid #dce7f1;
+}
+.search-filters label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; }
+.search-filters input, .search-filters select {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid #cfdcea;
+    border-radius: 5px;
+    background: #fff;
+    color: #25384d;
+    font: inherit;
+    font-weight: 400;
+}
+.search-filters .btn { min-height: 38px; }
+.search-filters > a { color: var(--blue); font-size: 13px; }
+@media (max-width: 720px) {
+    .search-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-filters label:first-child { grid-column: 1 / -1; }
+}

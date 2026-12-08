@@ -57,3 +57,21 @@ python app.py
 浏览器访问启动日志显示的本地地址。
 
 默认使用 SQLite。首次运行时初始化结构，新闻和账号数据从空库开始。
+
+## 近期功能更新
+
+新闻检索支持关键词、栏目和浏览量排序。分页保留筛选，百分号和下划线按字面查询，SQLite 和 MySQL 使用相同的筛选行为。
+
+### 操作截图
+
+**栏目与浏览量筛选**
+
+![栏目与浏览量筛选](docs/screenshots/workflow-filters.webp)
+
+**保留筛选的结果分页**
+
+![保留筛选的结果分页](docs/screenshots/workflow-pagination.webp)
+
+**手机端新闻搜索**
+
+![手机端新闻搜索](docs/screenshots/workflow-mobile.webp)

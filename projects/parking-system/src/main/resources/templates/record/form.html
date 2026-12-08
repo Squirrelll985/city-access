@@ -45,7 +45,7 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">确认入场</button>
+                    <button type="submit" class="btn btn-primary" id="saveRecord">确认入场</button>
                     <a class="btn btn-ghost" th:href="@{/record/list}">返回列表</a>
                 </div>
             </form>
@@ -80,6 +80,7 @@
 
     function loadSpaces(lotId) {
         var spaceSelect = document.getElementById('spaceId');
+        var requestId = ++spaceRequest;
         spaceSelect.innerHTML = '<option value="">加载中...</option>';
         spaceSelect.disabled = true;
         if (!lotId) {
@@ -87,6 +88,7 @@
             return;
         }
         getJson('/api/spaces?lotId=' + encodeURIComponent(lotId), function (list) {
+            if (requestId !== spaceRequest) return;
             spaceSelect.innerHTML = '<option value="">请选择空闲车位</option>';
             if (!list || list.length === 0) {
                 spaceSelect.innerHTML = '<option value="">该停车场暂无空闲车位</option>';
@@ -102,17 +104,21 @@
         });
     }
 
+    var spaceRequest = 0;
     document.getElementById('lotId').addEventListener('change', function () {
         loadSpaces(this.value);
     });
 
     document.getElementById('recordForm').addEventListener('submit', function (event) {
         event.preventDefault();
+        var button = document.getElementById('saveRecord');
+        if (button.disabled) return;
+        button.disabled = true;
         postForm('/record/save', formToObject(this), function () {
             setTimeout(function () {
                 window.location.href = '/record/list';
             }, 500);
-        });
+        }, function () { button.disabled = false; });
     });
 
     document.getElementById('entryTime').value = nowForInput();

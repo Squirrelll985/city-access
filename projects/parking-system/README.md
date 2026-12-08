@@ -32,3 +32,21 @@ mvn spring-boot:run
 ## 课堂数据准备
 
 仓库提供可公开的源码和结构文件。使用完整菜单、历史记录或角色功能时，请先准备相应的教学账号、主数据和业务记录。
+
+## 近期功能更新
+
+入场登记以数据库状态占用空闲车位，同时到达的请求只允许一条有效登记。结算成功后才释放车位，重复结算会被拒绝。
+
+### 操作截图
+
+**停车中记录筛选**
+
+![停车中记录筛选](docs/screenshots/workflow-filter.webp)
+
+**入场登记与空闲车位**
+
+![入场登记与空闲车位](docs/screenshots/workflow-entry.webp)
+
+**停车结算记录**
+
+![停车结算记录](docs/screenshots/workflow-settlement.webp)

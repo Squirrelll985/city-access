@@ -12,13 +12,14 @@ front_bp = Blueprint("front", __name__)
 NEWS_FIELDS = ("n.id, n.title, n.summary, n.cover, n.views, n.created_at, n.is_top, "
                "n.is_recommend, n.source, n.author_id, c.name AS category_name, "
                "c.slug AS category_slug")
+SEARCH_ORDERS = {"latest": "n.created_at DESC", "popular": "n.views DESC, n.created_at DESC"}
 
 
 def fetch_news(where="", params=(), order="n.created_at DESC", limit=10, offset=0):
     sql = ("SELECT " + NEWS_FIELDS +
            " FROM news n JOIN categories c ON n.category_id = c.id"
            " WHERE n.status = 1 " + where +
-           " ORDER BY " + order + " LIMIT ? OFFSET ?")
+           " ORDER BY " + order + ", n.id DESC LIMIT ? OFFSET ?")
     return query(sql, tuple(params) + (limit, offset))
 
 
@@ -101,21 +102,31 @@ def detail(nid):
 
 @front_bp.route("/search")
 def search():
-    keyword = (request.args.get("q") or "").strip()
+    keyword = (request.args.get("q") or "").strip()[:100]
+    category_filter = request.args.get("category", type=int)
+    sort = request.args.get("sort", "latest")
+    sort = sort if sort in SEARCH_ORDERS else "latest"
     page = request.args.get("page", 1, type=int)
-    if not keyword:
-        return render_template("list.html", items=[], pager=build_pagination(0, 1, 8),
-                               current=None, hot=fetch_news(order="n.views DESC", limit=5),
-                               keyword="")
-    like = "%" + keyword + "%"
-    where = "AND (n.title LIKE ? OR n.summary LIKE ? OR n.content LIKE ?)"
-    params = (like, like, like)
-    total = count_news(where, params)
+    categories = query("SELECT id, name FROM categories ORDER BY sort_order, id")
+    if category_filter not in {row["id"] for row in categories}:
+        category_filter = None
+    where, params = [], []
+    if keyword:
+        literal = keyword.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        like = f"%{literal}%"
+        where.append("AND (n.title LIKE ? ESCAPE '!' OR n.summary LIKE ? ESCAPE '!' OR n.content LIKE ? ESCAPE '!')")
+        params.extend([like] * 3)
+    if category_filter is not None:
+        where.append("AND n.category_id = ?")
+        params.append(category_filter)
+    conditions = " ".join(where)
+    total = count_news(conditions, params) if where else 0
     pager = build_pagination(total, page, 8)
-    items = fetch_news(where, params, limit=pager["per_page"], offset=pager["offset"])
+    items = fetch_news(conditions, params, order=SEARCH_ORDERS[sort],
+                       limit=pager["per_page"], offset=pager["offset"]) if total else []
     hot = fetch_news(order="n.views DESC", limit=5)
     return render_template("list.html", items=items, pager=pager, current=None, hot=hot,
-                           keyword=keyword)
+                           keyword=keyword, categories=categories, category_filter=category_filter, sort=sort)
 
 
 @front_bp.route("/message", methods=["GET", "POST"])

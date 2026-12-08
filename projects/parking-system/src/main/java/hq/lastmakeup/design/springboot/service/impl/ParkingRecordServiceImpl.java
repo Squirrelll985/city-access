@@ -4,7 +4,6 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import hq.lastmakeup.design.springboot.entity.ParkingLot;
 import hq.lastmakeup.design.springboot.entity.ParkingRecord;
-import hq.lastmakeup.design.springboot.entity.ParkingSpace;
 import hq.lastmakeup.design.springboot.mapper.ParkingLotMapper;
 import hq.lastmakeup.design.springboot.mapper.ParkingRecordMapper;
 import hq.lastmakeup.design.springboot.mapper.ParkingSpaceMapper;
@@ -18,6 +17,9 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * 停车记录业务实现。
@@ -55,25 +57,24 @@ public class ParkingRecordServiceImpl implements ParkingRecordService {
         if (record.getPlateNo() == null || record.getPlateNo().trim().isEmpty()) {
             throw new IllegalArgumentException("车牌号不能为空");
         }
-        ParkingSpace space = parkingSpaceMapper.findById(record.getSpaceId());
-        if (space == null) {
-            throw new IllegalArgumentException("车位不存在");
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime entry = record.getEntryTime() == null ? now : record.getEntryTime();
+        if (entry.isAfter(now)) {
+            throw new IllegalArgumentException("入场时间不能晚于当前时间");
         }
-        if (!"FREE".equals(space.getStatus())) {
-            throw new IllegalStateException("该车位不是空闲状态");
+        if (parkingSpaceMapper.occupyFree(record.getSpaceId()) == 0) {
+            throw new IllegalStateException("该车位已被占用、停用或不存在，请重新选择");
         }
         if (parkingRecordMapper.countActiveBySpace(record.getSpaceId()) > 0) {
             throw new IllegalStateException("该车位已有正在停车的记录");
         }
 
-        record.setPlateNo(record.getPlateNo().trim().toUpperCase());
-        record.setEntryTime(record.getEntryTime() == null ? LocalDateTime.now() : record.getEntryTime());
+        record.setPlateNo(record.getPlateNo().trim().toUpperCase(Locale.ROOT));
+        record.setEntryTime(entry);
         record.setStatus("PARKING");
         record.setFeeAmount(BigDecimal.ZERO);
         parkingRecordMapper.insert(record);
 
-        // 占车位：与新增记录在同一个事务中
-        parkingSpaceMapper.updateStatus(record.getSpaceId(), "OCCUPIED");
     }
 
     @Override
@@ -87,14 +88,13 @@ public class ParkingRecordServiceImpl implements ParkingRecordService {
         }
 
         LocalDateTime exitTime = LocalDateTime.now();
-        long minutes = Duration.between(record.getEntryTime(), exitTime).toMinutes();
-        if (minutes < 1) {
-            minutes = 1;
-        }
+        Duration elapsed = Duration.between(record.getEntryTime(), exitTime);
+        long minutes = Math.max(1, elapsed.toSeconds() / 60
+                + (elapsed.toSeconds() % 60 != 0 || elapsed.getNano() != 0 ? 1 : 0));
 
         ParkingLot lot = parkingLotMapper.findById(record.getLotId());
         BigDecimal rate = lot == null ? new BigDecimal("5.00") : lot.getHourlyRate();
-        long hours = (long) Math.ceil(minutes / 60.0);
+        long hours = 1 + (minutes - 1) / 60;
         BigDecimal fee = rate.multiply(BigDecimal.valueOf(hours)).setScale(2, RoundingMode.HALF_UP);
 
         ParkingRecord update = new ParkingRecord();
@@ -102,10 +102,12 @@ public class ParkingRecordServiceImpl implements ParkingRecordService {
         update.setExitTime(exitTime);
         update.setDurationMinutes((int) minutes);
         update.setFeeAmount(fee);
-        parkingRecordMapper.complete(update);
+        if (parkingRecordMapper.complete(update) == 0) {
+            throw new IllegalStateException("该记录已经完成，不能重复结算");
+        }
 
         // 释放车位：与结算在同一个事务中
-        parkingSpaceMapper.updateStatus(record.getSpaceId(), "FREE");
+        parkingSpaceMapper.releaseIfVacant(record.getSpaceId());
     }
 
     @Override
@@ -113,13 +115,15 @@ public class ParkingRecordServiceImpl implements ParkingRecordService {
         if (ids == null || ids.isEmpty()) {
             throw new IllegalArgumentException("请选择要删除的记录");
         }
+        Set<Long> spaces = new TreeSet<>();
         for (Long id : ids) {
             RecordVO record = parkingRecordMapper.findById(id);
             if (record != null && "PARKING".equals(record.getStatus())) {
-                parkingSpaceMapper.updateStatus(record.getSpaceId(), "FREE");
+                spaces.add(record.getSpaceId());
             }
         }
         parkingRecordMapper.batchDelete(ids);
+        spaces.forEach(parkingSpaceMapper::releaseIfVacant);
     }
 
     @Override

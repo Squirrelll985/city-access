@@ -13,10 +13,10 @@
         <p>
             {% if current %}
                 {{ current.description }}
-            {% elif keyword %}
-                关键词“{{ keyword }}”的检索结果，共 {{ pager.total }} 条
+            {% elif keyword or category_filter %}
+                {% if keyword %}关键词“{{ keyword }}”{% else %}所选栏目的新闻{% endif %}，共 {{ pager.total }} 条
             {% else %}
-                请输入关键词后检索站内新闻
+                输入关键词或选择栏目后查找新闻
             {% endif %}
         </p>
     </div>
@@ -24,6 +24,21 @@
 
 <div class="wrap list-layout">
     <div>
+        {% if not current %}
+        <form class="panel search-filters" action="{{ url_for('front.search') }}" method="get" aria-label="筛选新闻">
+            <label>关键词<input type="search" name="q" value="{{ keyword }}" maxlength="100" placeholder="搜索标题、摘要或正文"></label>
+            <label>栏目<select name="category">
+                <option value="">全部栏目</option>
+                {% for cat in categories %}<option value="{{ cat.id }}" {% if category_filter == cat.id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+            </select></label>
+            <label>排序<select name="sort">
+                <option value="latest" {% if sort == 'latest' %}selected{% endif %}>最新发布</option>
+                <option value="popular" {% if sort == 'popular' %}selected{% endif %}>浏览量最高</option>
+            </select></label>
+            <button class="btn" type="submit">搜索</button>
+            {% if keyword or category_filter %}<a href="{{ url_for('front.search') }}">清除筛选</a>{% endif %}
+        </form>
+        {% endif %}
         {% for n in items %}
             <article class="list-item {{ 'no-cover' if not n.cover else '' }}">
                 {% if n.cover %}

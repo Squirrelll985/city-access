@@ -14,18 +14,19 @@
 
                 <div class="search-form">
                     <form th:action="@{/record/list}" method="get" class="search-form">
-                        <input type="text" name="keyword" th:value="${keyword}" placeholder="车牌 / 车主 / 车位 / 停车场">
-                        <select name="lotId">
+                        <input type="search" name="keyword" aria-label="查找停车记录" th:value="${keyword}" placeholder="车牌 / 车主 / 车位 / 停车场">
+                        <select name="lotId" aria-label="停车场">
                             <option value="">全部停车场</option>
                             <option th:each="l : ${lots}" th:value="${l.lotId}" th:text="${l.lotName}"
                                     th:selected="${lotId != null and lotId == l.lotId}">停车场</option>
                         </select>
-                        <select name="status">
+                        <select name="status" aria-label="停车状态">
                             <option value="">全部状态</option>
                             <option value="PARKING" th:selected="${status == 'PARKING'}">停车中</option>
                             <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">已完成</option>
                         </select>
                         <button class="btn btn-ghost" type="submit">查询</button>
+                        <a class="btn btn-ghost" th:if="${keyword != '' or status != '' or lotId != null}" th:href="@{/record/list}">清除筛选</a>
                     </form>
                     <a class="btn btn-primary" th:href="@{/record/add}">+ 入场登记</a>
                 </div>

@@ -80,6 +80,13 @@ public interface ParkingSpaceMapper {
     @Update("UPDATE parking_space SET status = #{status} WHERE space_id = #{spaceId}")
     int updateStatus(@Param("spaceId") Long spaceId, @Param("status") String status);
 
+    @Update("UPDATE parking_space SET status = 'OCCUPIED' WHERE space_id = #{spaceId} AND status = 'FREE'")
+    int occupyFree(@Param("spaceId") Long spaceId);
+
+    @Update("UPDATE parking_space SET status = 'FREE' WHERE space_id = #{spaceId} AND status = 'OCCUPIED' "
+            + "AND NOT EXISTS (SELECT 1 FROM parking_record WHERE space_id = #{spaceId} AND status = 'PARKING')")
+    int releaseIfVacant(@Param("spaceId") Long spaceId);
+
     /**
      * 批量删除，使用 <foreach> 生成 IN (...)。
      */
