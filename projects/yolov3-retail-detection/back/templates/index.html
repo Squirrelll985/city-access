@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>商品目标检测</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f2f5f2;font:16px/1.6 system-ui;color:#172a26}header{background:#173d39;color:white;padding:22px max(18px,calc((100% - 1140px)/2))}h1,h2,p{margin:0}h1{font-size:30px}main{max-width:1180px;margin:auto;padding:22px 18px;display:grid;gap:14px}.panel{background:white;border:1px solid #dce6e0;border-radius:8px;padding:15px 16px}form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}button{background:#256657;color:white;border:0;padding:7px 16px;border-radius:5px;font:inherit}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0}figcaption{padding-bottom:8px;font-weight:650}img{display:block;width:100%;max-height:370px;object-fit:contain;background:#eff4f1}img:not([src]){height:260px;visibility:hidden}.note{margin:6px 0;color:#42615a}@media(max-width:600px){.grid{grid-template-columns:1fr}}</style>
+<header><p>YOLOv3-tiny · 课程实验</p><h1>商品目标检测</h1></header>
+<main><section class="panel"><form><input type="file" name="file" accept="image/*" aria-label="商品图片" required><button>开始检测</button></form><p class="note" role="status">{{ "模型权重已配置" if ready else "需配置商品检测专用权重" }}</p></section><div class="grid"><figure class="panel"><figcaption>输入原图</figcaption><img id="before" alt="输入原图"></figure><figure class="panel"><figcaption>标注结果</figcaption><img id="after" alt="标注结果"></figure></div></main>
+<script>
+const form=document.querySelector("form"),status=document.querySelector("[role=status]"),button=form.querySelector("button");
+const before=document.querySelector("#before"),after=document.querySelector("#after");
+let preview;
+form.file.addEventListener("change",()=>{
+ if(preview)URL.revokeObjectURL(preview);
+ before.removeAttribute("src");after.removeAttribute("src");
+ if(form.file.files[0]){preview=URL.createObjectURL(form.file.files[0]);before.src=preview}
+});
+form.addEventListener("submit",async event=>{
+ event.preventDefault();button.disabled=true;status.textContent="处理中";after.removeAttribute("src");
+ try{
+  const response=await fetch("/upload",{method:"POST",body:new FormData(form)});
+  const result=await response.json(); if(!response.ok)throw new Error(result.message);
+  before.src=result.image_url;after.src=result.draw_url;
+  const groups=Object.entries(result.image_info);
+  status.textContent=groups.length?groups.map(([name,meta])=>name+" "+meta.join(" · ")).join(" / "):"未发现目标";
+ }catch(error){status.textContent=error.message||"上传失败";}finally{button.disabled=false;}
+});
+</script></html>
