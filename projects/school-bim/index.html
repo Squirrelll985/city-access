@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>综合楼模型交付台账</title>
+ <style>:root{--accent:#2e5b54}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#172825;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}header{background:var(--accent);color:white}
+.wrap{max-width:1264px;margin:auto;padding:0 26px}.banner{padding-block:21px 23px;display:flex;align-items:center;justify-content:space-between;gap:16px}.banner p,h1,h2{margin:0}.banner p{color:#edf3ef;font-size:14px}.banner h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.035em;line-height:1.22}.sample{padding:5px 10px;border:1px solid #ffffff65;border-radius:4px;white-space:nowrap;font-size:13px}
+main.wrap{padding-block:27px 40px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.metric{min-width:0;background:white;border:1px solid #d9e2dd;border-radius:7px;padding:12px 15px}.metric span{display:block;color:#4b615a}.metric strong{font-size:clamp(20px,3vw,29px);font-variant-numeric:tabular-nums;color:var(--accent)}
+.panel{background:white;border:1px solid #d9e2dd;border-radius:8px;overflow:hidden}.toolbar{padding:14px 17px 16px;display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar div{margin-right:auto}.toolbar h2{font-size:18px}.toolbar p{margin:2px 0 0;color:#54645f}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls input,.controls select,button{font:inherit;min-height:38px;padding:4px 9px;color:#23352e;border:1px solid #b9cbc3;border-radius:5px;background:white}button{cursor:pointer}.primary{background:var(--accent);color:white;border-color:var(--accent)}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:start;padding:9px 12px;border-top:1px solid #e3ebe6;white-space:nowrap}th{background:#edf3ef;color:#374a42;font-size:13px}.pick{border:0;padding:0;min-height:30px;color:var(--accent);text-align:start;font-weight:650;background:transparent;text-decoration:underline;text-underline-offset:3px}.active td{background:#eff5f0}.cell-num{width:96px;padding:4px 6px;font:inherit;color:inherit;border:1px solid #bdccc5;border-radius:4px}.value{font-variant-numeric:tabular-nums}.tag{display:inline-block;padding:2px 7px;border-radius:4px;background:#eef0ef;color:#52605b}.tag.ok{background:#dcefe4;color:#195135}.tag.check{background:#faebcd;color:#71501b}
+.detail{padding:15px 18px;border-top:1px solid #d9e2dd;background:#f8faf8}.detail h2{font-size:16px}.detail p{margin:3px 0;color:#4b615a}.empty{text-align:center;color:#52625a;padding:28px}
+@media(max-width:650px){.wrap{padding-inline:13px}.banner{padding-block:16px}.metrics{gap:7px}.metric{padding:7px 8px}.metric span{font-size:12px}.metric strong{font-size:clamp(15px,4.1vw,20px);overflow-wrap:anywhere}.panel{min-width:0}.toolbar{padding:12px}.controls{max-width:100%}.controls input{max-width:155px}main.wrap{padding-top:15px}.sample{display:none}}
+</style>
+ <header><div class="wrap banner"><div><p>BIM 工程管理 · 教学数据</p><h1>综合楼模型交付台账</h1></div><span class="sample">课程演示</span></div></header>
+ <main class="wrap"><div id="metrics" class="metrics" aria-live="polite"></div>
+ <section class="panel" aria-labelledby="directory"><div class="toolbar"><div><h2 id="directory">项目记录</h2><p>按专业查找模型和交付物，点击记录核对版本、验收项与交付状态。</p></div>
+ <div class="controls"><input type="search" id="query" aria-label="搜索记录" placeholder="搜索编号或名称"><select id="filter" aria-label="筛选分组"><option value="">全部专业</option></select><button type="button" id="reset">重置</button></div></div>
+ <div class="scroll" tabindex="0" aria-label="项目记录表，可横向滚动"><table><thead><tr id="heads"></tr></thead><tbody></tbody></table></div><div class="detail" id="detail" aria-live="polite"></div></section></main>
+ <script id="spec" type="application/json">{"name": "综合楼模型交付台账", "subtitle": "BIM 工程管理 · 教学数据", "note": "按专业查找模型和交付物，点击记录核对版本、验收项与交付状态。", "columns": ["编号", "交付物", "专业", "状态", "版本", "验收项"], "filter": 2, "status": 3, "rows": [["B-101", "首层平面与房间", "建筑", "已复核", "R03", "房间编号"], ["B-102", "外围护与门窗表", "建筑", "待复核", "R02", "门窗洞口"], ["B-201", "轴网与主体框架", "结构", "已复核", "R03", "层高与轴网"], ["B-202", "基础构件清单", "结构", "进行中", "R01", "构件尺寸"], ["B-301", "公共区消防管线", "机电", "待复核", "R02", "净高与碰撞"], ["B-302", "综合管线走廊", "机电", "进行中", "R01", "管综协调"], ["B-401", "施工组织分段图", "施工组织", "已复核", "R02", "工序接口"], ["B-402", "专业交付汇总", "施工组织", "待复核", "R01", "模型及清单版本"]], "details": ["核对楼层标高、房间定位与编号唯一性。", "核对门窗规格，并抽查墙体洞口与门窗表对应关系。", "核对轴网基点、构件定位和楼层标高。", "抽查构件编号、规格以及工程量口径。", "从楼层图回查管线穿梁与净高控制点。", "逐项记录碰撞位置、整改责任和复查日期。", "核对工序先后与作业面交接。", "核对模型文件、图纸与工程量表的版本一致性。"], "mode": "bim", "accent": "#2e5b54"}</script><script>
+const spec=JSON.parse(document.querySelector("#spec").textContent);
+const rows=spec.rows.map(row=>row.slice());
+const query=document.querySelector("#query");
+const filter=document.querySelector("#filter");
+const body=document.querySelector("tbody");
+const heads=document.querySelector("#heads");
+const detail=document.querySelector("#detail");
+const metrics=document.querySelector("#metrics");
+const bid=spec.mode==="bid";
+const fmt=new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2,minimumFractionDigits:2});
+let current=0;
+const money=row=>Math.round(Number(row[4])*Number(row[5])*100)/100;
+const display=(value)=>String(value);
+function child(tag,text,cls) {
+ const element=document.createElement(tag);
+ if(text!==undefined) element.textContent=display(text);
+ if(cls) element.className=cls;
+ return element;
+}
+function entries() {
+ const term=query.value.trim().toLowerCase();
+ return rows.map((row,index)=>({row,index})).filter(({row})=>(!filter.value||row[spec.filter]===filter.value)&&row.join(" ").toLowerCase().includes(term));
+}
+function updateMetrics() {
+ const values=bid ? [
+   ["清单项目",rows.length],["当前筛选",entries().length],["全部合计（元）",fmt.format(rows.reduce((sum,row)=>sum+money(row),0))]
+ ] : [
+   [spec.mode==="bim"?"交付物":"登记设备",rows.length],
+   [spec.mode==="bim"?"已复核":"正常",rows.filter(row=>row[spec.status]===(spec.mode==="bim"?"已复核":"正常")).length],
+   ["待复核",rows.filter(row=>row[spec.status]==="待复核").length]
+ ];
+ metrics.replaceChildren(...values.map(([label,value])=>{
+  const card=child("div",undefined,"metric");
+  card.append(child("span",label),child("strong",value));
+  return card;
+ }));
+}
+function setCurrent(index) {
+ current=index;
+ for(const tr of body.rows) tr.classList.toggle("active",Number(tr.dataset.index)===index);
+ const row=rows[index];
+ detail.replaceChildren(child("h2",row[0]+" · "+row[1]),child("p",spec.details[index]));
+ if(!bid) detail.append(child("p",row[spec.filter]+" · "+row[spec.status]));
+}
+function render() {
+ const selected=entries();
+ body.replaceChildren();
+ for(const {row,index} of selected) {
+  const tr=child("tr"); tr.dataset.index=index;
+  row.forEach((value,column)=>{
+   const cell=child("td");
+   if(column===1) {
+    const control=child("button",value,"pick");
+    control.type="button";
+    control.addEventListener("click",()=>setCurrent(index));
+    cell.append(control);
+   } else if(bid && (column===4||column===5)) {
+    const input=child("input",undefined,"cell-num");
+    input.type="number"; input.step="0.01"; input.min="0"; input.required=true; input.value=value;
+    input.setAttribute("aria-label",row[0]+" "+spec.columns[column]);
+    input.addEventListener("input",()=>{
+     if(!input.validity.valid) return;
+     row[column]=Number(input.value);
+     tr.lastElementChild.textContent=fmt.format(money(row));
+     updateMetrics();
+    });
+    cell.append(input);
+   } else if(column===spec.status) {
+    const style=["已复核","正常"].includes(value)?"ok":value==="待复核"?"check":"";
+    cell.append(child("span",value,"tag "+style));
+   } else cell.textContent=value;
+   tr.append(cell);
+  });
+  if(bid) tr.append(child("td",fmt.format(money(row)),"value"));
+  body.append(tr);
+ }
+ if(!selected.length) {
+  const row=child("tr"),cell=child("td","当前筛选没有匹配记录","empty");
+  cell.colSpan=spec.columns.length; row.append(cell); body.append(row);
+  detail.replaceChildren();
+ } else setCurrent(selected.some(item=>item.index===current)?current:selected[0].index);
+ updateMetrics();
+}
+spec.columns.forEach(label=>heads.append(child("th",label)));
+[...new Set(rows.map(row=>row[spec.filter]))].forEach(name=>filter.append(new Option(name,name)));
+query.addEventListener("input",render);
+filter.addEventListener("change",render);
+document.querySelector("#reset").addEventListener("click",()=>{
+ for(let i=0;i<rows.length;i++) rows[i]=spec.rows[i].slice();
+ query.value=filter.value="";current=0;render();
+});
+document.querySelector("#export")?.addEventListener("click",()=>{
+ const escape=(value)=>'"'+String(value).replaceAll('"','""')+'"';
+ const output=[spec.columns,...entries().map(({row})=>[...row,money(row).toFixed(2)])].map(row=>row.map(escape).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\uFEFF",output],{type:"text/csv;charset=utf-8"}));
+ const link=document.createElement("a");link.href=url;link.download="报价清单.csv";link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+render();
+</script></html>
